@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f6f7fb">
+<title>Bulk Push for GitHub</title>
+<style>
+:root{--bg:#f6f7fb;--surf:#fff;--fg:#1c2024;--mute:#68717a;--line:#dde1e6;--hov:#eef0f3;--ac:#536dfe;--onac:#fff;--soft:#e8ecff;--bad:#c62828;--ok:#1b7f4b;--r:10px;--row:34px;--fs:14px;--side-w:320px;--insp-w:380px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:var(--fs)/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sp{flex:1}a{color:var(--ac)}#acct{display:inline-block;padding:4px 12px;border:1px solid var(--line);border-radius:99px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9em;color:var(--mute)}.mute{color:var(--mute)}.err{color:var(--bad)}[hidden]{display:none!important}
+header{height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--surf);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-size:1.1em}.brand span{background:var(--ac);color:var(--onac);border-radius:var(--r);width:32px;height:32px;display:grid;place-items:center}
+.ib{width:36px;height:36px;display:grid;place-items:center;border:0;background:none;border-radius:var(--r);color:var(--mute);position:relative;flex:none}
+.ib:hover{background:var(--hov);color:var(--fg)}.ib.on{background:var(--soft);color:var(--ac)}
+.ib svg{width:20px;height:20px}
+.bd{position:absolute;top:2px;right:0;background:var(--ac);color:var(--onac);border-radius:9px;font-size:11px;padding:0 5px;min-width:18px;text-align:center}
+.btn{padding:7px 14px;border-radius:calc(var(--r) - 2px);border:1px solid var(--line);background:var(--surf);display:inline-flex;gap:6px;align-items:center}
+.btn:hover{background:var(--hov)}.btn.p{background:var(--ac);color:var(--onac);border-color:var(--ac);font-weight:600}.btn.p:hover{filter:brightness(1.08)}.btn.d{color:var(--bad)}.btn:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=password],input[type=number],input[type=search],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:calc(var(--r) - 2px);background:var(--bg)}
+#ws{flex:1;display:flex;min-height:0}
+#rail{width:58px;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:6px;background:var(--surf);border-right:1px solid var(--line)}
+#side,#insp{overflow:hidden;background:var(--surf);transition:width .28s;flex:none}
+#side{width:var(--side-w);border-right:1px solid var(--line)}#insp{width:var(--insp-w);border-left:1px solid var(--line)}
+.noside #side,.noinsp #insp{width:0;border:0}.noside #rzS,.noinsp #rzI{display:none}
+.pn{width:var(--side-w);height:100%;display:flex;flex-direction:column}#insp .pn{width:var(--insp-w)}
+.ph{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}.ph h2{margin:0;font-size:1.05em}
+.cnt{background:var(--hov);border-radius:9px;padding:0 7px;font-size:12px}
+.pb{flex:1;overflow:auto;padding:6px 8px}.pf{padding:12px 14px;border-top:1px solid var(--line)}
+.rz{width:8px;margin:0 -4px;z-index:3;cursor:ew-resize;flex:none;touch-action:none}.rz:hover,.rz.on,.rz:focus-visible{background:color-mix(in srgb,var(--ac) 35%,transparent)}
+body.drag{user-select:none;cursor:ew-resize}body.drag #side,body.drag #insp{transition:none}
+.row{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--row);padding:4px 10px;border:0;background:none;border-radius:calc(var(--r) - 2px);text-align:left}
+.row:hover{background:var(--hov)}.row.on{background:var(--soft);font-weight:600}.row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row small{color:var(--mute)}
+#main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;overflow:auto}
+#main.over::after{content:"Drop to add files or folders";position:absolute;inset:8px;border:2px dashed var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);display:grid;place-items:center;font-weight:600;border-radius:var(--r);z-index:5}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surf);position:sticky;top:0;z-index:2}
+.bar select{width:auto;max-width:200px}.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;flex:1;min-width:160px}
+.crumb button{border:0;background:none;padding:3px 6px;border-radius:6px}.crumb button:hover{background:var(--hov)}.crumb button:last-child{font-weight:700}.crumb i{color:var(--mute);font-style:normal}
+.card{max-width:640px;margin:7vh auto;padding:24px;background:var(--surf);border:1px solid var(--line);border-radius:calc(var(--r) + 4px)}
+.card h2{margin:0 0 6px}.step{display:flex;gap:10px;align-items:center;padding:8px 0}.step .k{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}.step.done .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.k svg{width:14px;height:14px}
+.tf{display:flex;gap:8px;margin-top:8px}
+.list{border:1px solid var(--line);border-radius:var(--r);overflow:auto;max-height:260px}.list .it{display:flex;gap:8px;justify-content:space-between;padding:4px 10px;border-bottom:1px solid var(--line);font-size:13px}.list .it:last-child{border:0}.it span{overflow-wrap:anywhere}
+.prog{height:8px;background:var(--hov);border-radius:6px;overflow:hidden;margin:10px 0 4px}.prog div{height:100%;width:0;background:var(--ac);transition:width .15s}
+label.l{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
+#sb{height:28px;display:flex;gap:12px;align-items:center;padding:0 14px;font-size:12px;color:var(--mute);background:var(--surf);border-top:1px solid var(--line)}
+#toasts{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:60;align-items:center}
+.toast{background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:var(--r);box-shadow:0 6px 24px #0004}.toast.err{background:var(--bad);color:#fff}
+/* settings (from settings-ui skill) */
+.settings{width:min(860px,94vw);height:min(640px,88dvh);padding:0;border:1px solid var(--line);border-radius:calc(var(--r) + 4px);background:var(--surf);color:var(--fg)}
+.settings[open]{display:flex;flex-direction:column}.settings::backdrop{background:#0007}
+.sh{display:grid;grid-template-columns:1fr minmax(0,320px) auto;grid-template-areas:"t s c";align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sh h2{grid-area:t;margin:0;font-size:1.15em}.ss{grid-area:s;display:flex;align-items:center;border:1px solid var(--line);border-radius:8px}.ss:focus-within{outline:2px solid var(--ac)}
+.ss input{border:0;outline:0;background:none;flex:1;min-width:0;height:36px;padding:0 10px;font:inherit;color:inherit}
+#sc{grid-area:c}.sh .ib{font-size:1.2em}
+.sbody{flex:1;min-height:0;display:grid;grid-template-columns:200px 1fr}
+.snav{display:flex;flex-direction:column;gap:4px;padding:12px;border-right:1px solid var(--line);overflow:auto}
+.snav button{display:flex;justify-content:space-between;padding:9px 12px;border:0;border-radius:8px;background:none;text-align:left;white-space:nowrap}
+.snav button[aria-current]{background:var(--soft);font-weight:600}.snav button[data-count]::after{content:attr(data-count);opacity:.7}.snav button[data-count="0"]{opacity:.45}
+.scont{overflow:auto;padding:16px 20px}.scont h3{margin:0 0 8px}
+.setting{padding:12px;border-radius:8px}.setting .sl{display:block;font-weight:600}.setting .sh2{margin:2px 0 8px;color:var(--mute)}
+.setting.found{background:var(--soft);outline:2px solid var(--ac)}
+.rg{margin:12px 0 4px;font-size:.8em;font-weight:600;color:var(--mute)}.res{padding:10px 12px;border-radius:8px;border-left:3px solid transparent;cursor:pointer}.res[aria-selected=true]{background:var(--soft);border-left-color:var(--ac)}.res small{display:block;color:var(--mute)}.res mark{background:none;color:inherit;text-decoration:underline 2px var(--ac)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:10px;max-height:250px;overflow:auto;padding:2px}
+.tc{border:2px solid var(--line);border-radius:var(--r);padding:6px;background:var(--surf);text-align:left;font-size:12px}.tc[aria-pressed=true]{border-color:var(--ac)}
+.tp{height:44px;border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px;margin-bottom:4px}.tp i{display:block;height:6px;border-radius:3px}
+.sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sw button{width:26px;height:26px;border-radius:50%;border:2px solid var(--surf);box-shadow:0 0 0 1px var(--line)}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--fg)}
+.chips{display:flex;gap:6px;margin:8px 0}.chips button{border:1px solid var(--line);background:none;border-radius:99px;padding:3px 12px}.chips button[aria-pressed=true]{background:var(--soft);border-color:var(--ac)}
+@media(max-width:900px){#insp{position:fixed;right:0;top:56px;bottom:28px;width:100%!important;z-index:20}#insp .pn{width:100%}.noinsp #insp{display:none}#rzI{display:none}}
+@media(max-width:700px){#ws{flex-direction:column}#rail{order:3;flex-direction:row;width:auto;height:56px;padding:0 12px;border:0;border-top:1px solid var(--line)}
+#side{position:fixed;left:0;right:0;bottom:56px;height:46vh;width:100%!important;z-index:15;border-top:1px solid var(--line)}.pn{width:100%}.noside #side{display:none}#rzS{display:none}
+#sb #sbr{display:none}.sh{grid-template-columns:1fr auto;grid-template-areas:"t c" "s s"}.settings{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+.sbody{display:flex;flex-direction:column}.snav{flex-direction:row;border:0;border-bottom:1px solid var(--line)}.ss input{height:44px;font-size:16px}}
+@media(pointer:coarse){.ib,.btn,.row,select{min-height:44px;min-width:44px}}
+.reduce *,.reduce *::before{transition:none!important;animation:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body class="noinsp">
+<header>
+<div class="brand"><span id="lg"></span><b>Bulk Push</b></div><span class="sp"></span>
+<output id="acct" title="Selected account"></output>
+<button class="ib" id="tMode" aria-label="Switch colour mode"></button>
+<button class="ib" id="tInsp" aria-label="Toggle upload panel" title="Upload panel"><span class="bd" id="nb" hidden></span></button>
+</header>
+<div id="ws">
+<nav id="rail" aria-label="Sections"><button class="ib on" id="rRepo" aria-label="Repositories" title="Repositories"></button><button class="ib" id="rAcct" aria-label="Accounts" title="Accounts"></button><span class="sp"></span><button class="ib" id="rSet" aria-label="Settings" title="Settings"></button></nav>
+<aside id="side"><div class="pn" id="vRepo">
+<div class="ph"><h2>Repositories</h2><span class="cnt" id="rc">0</span><span class="sp"></span><button class="ib" id="rn" aria-label="New repository" title="New repository"></button><button class="ib" id="rr" aria-label="Refresh repositories" title="Refresh"></button></div>
+<div style="padding:4px 14px 8px"><input id="q" type="search" placeholder="Filter repositories" aria-label="Filter repositories"></div>
+<div class="pb" id="rl"></div></div><div class="pn" id="vAcct" hidden><div class="ph"><h2>Accounts</h2><span class="cnt" id="ac">0</span></div><div class="pb" id="al"></div></div></aside>
+<div class="rz" id="rzS" role="separator" aria-orientation="vertical" aria-label="Resize repositories panel" tabindex="0"></div>
+<main id="main"></main>
+<div class="rz" id="rzI" role="separator" aria-orientation="vertical" aria-label="Resize upload panel" tabindex="0"></div>
+<aside id="insp"><div class="pn" id="ib"></div></aside>
+</div>
+<footer id="sb"><span id="sbl">No account</span><span class="sp"></span><span id="sbr"></span></footer>
+<div id="toasts" role="status" aria-live="polite"></div>
+<input id="fIn" type="file" multiple hidden><input id="dIn" type="file" webkitdirectory hidden>
+<dialog id="nr" class="settings" style="height:auto;width:min(440px,94vw)" aria-label="New repository"></dialog>
+<dialog id="settings" class="settings" aria-labelledby="st">
+<header class="sh" style="height:auto;background:none"><h2 id="st">Settings</h2>
+<div class="ss"><input id="sq" type="text" role="combobox" autocomplete="off" aria-label="Search settings" aria-controls="sres" aria-expanded="false" aria-autocomplete="list" placeholder="Search settings"><button class="ib" id="sx" aria-label="Clear search" hidden>&times;</button></div>
+<button class="ib" id="sc" aria-label="Close settings">&times;</button></header>
+<div class="sbody"><nav class="snav" id="snav" aria-label="Settings categories"></nav>
+<div class="scont" id="scont"><p id="sstat" role="status" class="mute" style="margin:0 0 8px"></p><div id="sres" role="listbox" aria-label="Matching settings" hidden></div><div id="spanels"></div></div></div>
+</dialog>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a){const v=a[n];n==='class'?e.className=v:n[0]==='o'&&n[1]==='n'?e[n]=v:n==='text'?e.textContent=v:e.setAttribute(n,v)}e.append(...k);return e};
+const IC={repo:'<path d="M6 3h12v15H8a2 2 0 0 0-2 2z"/><path d="M6 20h12"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',sync:'<path d="M20 11A8 8 0 0 0 5 8M4 4v4h4M4 13a8 8 0 0 0 15 3M20 20v-4h-4"/>',check:'<path d="M5 12l5 5 9-10"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.innerHTML=IC[n];return s};
+const clean=p=>p.replace(/\\/g,'/').split('/').filter(s=>s&&s!=='.').join('/');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sz=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+const enc=p=>p.split('/').map(encodeURIComponent).join('/');
+
+/* ---------- storage ---------- */
+const D={mode:'system',theme:'Classic Light',accent:'',density:'comfortable',radius:'rounded',fs:'14',motion:'system',keep:'.gitkeep',per:500,par:4,junk:true,msg:'Add files via Bulk Push',acct:'',sideW:320,inspW:380,side:true};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Browser storage is unavailable, so changes will not persist.','err')}};
+let P={...D,...load('ghu.prefs',{})},ACCTS=load('ghu.tokens',[]);
+const sp=()=>save('ghu.prefs',P);
+function toast(m,c=''){const t=el('div',{class:'toast '+c,text:m});$('#toasts').append(t);setTimeout(()=>t.remove(),c?6500:2600)}
+
+/* ---------- themes: name:background:accent ---------- */
+const TH=`Classic Light:f6f7fb:536dfe|Classic Dark:15171c:7c8cff|Soft Grey:e9ebee:5b6573|Graphite:23262b:9aa4b2|Slate:1e2630:6c8ebf|Charcoal:17181a:e0b04c|Midnight:0b1020:5b8cff|Monochrome:ffffff:111111|Paper:f4f1ea:8a5a2b|Office Blue:eef3fa:1f5fbf|Corporate Navy:0e1e3a:4aa3ff|Steel:dfe5ea:3d6b8c|Platinum:e5e4e2:6a5acd|Minimal:fafafa:222222|Warm Paper:f7efe0:b5532a|Ocean Blue:e8f4fb:0a7bbd|Deep Ocean:07202e:21b6e6|Arctic:f0f9ff:0284c7|Ice:e6f2f7:3aa0c9|Sky:eaf6ff:2f8fe8|Azure:0d2238:2f9bff|Cobalt:0a1a3d:3d6bff|Sapphire:101a40:6a7dff|Denim:1d2b3f:5f9bd8|Pacific:e3f1f2:0e8a96|Lagoon:062a2e:2dd4c0|Glacier:f2fafc:4a90a4|Lavender:f1edfa:7a5bd6|Soft Lilac:f6f0fb:9b6fd1|Violet:1b1233:9d7bff|Royal Purple:22103d:b48aff|Orchid:fbeefa:c04fb3|Plum:2b1228:e07acb|Grape:1f1030:a24bd6|Magenta:2a0f22:ff3fa4|Rose:fdeff1:d6336c|Blush:fdf1f0:e0707a|Raspberry:2c0f1c:f0467e|Cosmic:0f0a24:7f5af0|Forest:11231a:4fbf7d|Sage:eef2ea:5f8f62|Mint:ecfbf3:14a37f|Seafoam:e8f7f4:2aa198|Emerald:06241a:10d58c|Jade:0c2a24:2fc8a0|Moss:e9eddc:5d7a2a|Olive:25270f:a3b43c|Fern:edf6e8:3f8f3a|Pine:0f2a22:5fbf9a|Eucalyptus:e3eee9:4a8c7a|Celadon:ecf4ea:6aa88e|Sand:f3ead7:b07a2e|Desert:efe0cc:c26b3a|Terracotta:2a1713:e0764a|Clay:efe3dc:a65a3c|Copper:241510:d98a4e|Amber:1f1707:ffb62e|Honey:fbf1d6:c98a00|Sunset:2a1420:ff7a59|Coral:fff1ee:f0604d|Peach:fff3e8:f28c4b|Coffee:211812:c59a6d|Burgundy:2a0d14:d9455f|Wine:2b1018:c2506e|High Contrast Light:ffffff:0000ee|High Contrast Dark:000000:ffd400|Neon:08080f:39ff14|Cyberpunk:120b26:ff2a6d|Synthwave:1a1033:ff5ecb|Matrix:020a04:00ff41|Terminal:0c0c0c:33ff66|Retro Amber:1a1000:ffb000|Arcade:10102a:ffe14d|Solarized Light:fdf6e3:268bd2|Solarized Dark:002b36:2aa198|Nord:2e3440:88c0d0|Dracula-inspired:282a36:bd93f9|Gruvbox-inspired:282828:fabd2f|Tokyo Night-inspired:1a1b26:7aa2f7|Monokai-inspired:272822:a6e22e|Pastel:fdf4ff:c084fc|Candy:fff0f6:ff4d9d`.split('|').map(s=>{const[n,b,a]=s.split(':');return{n,b:'#'+b,a:'#'+a}});
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const hx=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const x=rgb(a),y=rgb(b);return hx(x.map((v,i)=>v+(y[i]-v)*t))};
+const lum=h=>{const[r,g,b]=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const isDark=t=>lum(t.b)<.3;
+function applyTheme(){
+ const t=TH.find(x=>x.n===P.theme)||TH[0],sys=matchMedia('(prefers-color-scheme:dark)').matches;
+ const want=P.mode==='system'?(sys?'dark':'light'):P.mode;let bg=t.b,ac=P.accent||t.a,dark=isDark(t);
+ if(want==='dark'&&!dark){bg=mix('#141619',ac,.1);dark=true}else if(want==='light'&&dark){bg=mix('#f7f8fa',ac,.07);dark=false}
+ const fg=dark?'#e9edf0':'#1c2024',s=document.documentElement.style;
+ const v={bg,surf:dark?mix(bg,'#ffffff',.06):mix(bg,'#ffffff',.7),fg,mute:mix(fg,bg,.4),line:mix(fg,bg,.84),hov:mix(fg,bg,.92),ac,onac:lum(ac)>.35?'#111111':'#ffffff',soft:mix(ac,bg,.85),bad:dark?'#ff8a80':'#c62828',ok:dark?'#4cc38a':'#1b7f4b'};
+ for(const k in v)s.setProperty('--'+k,v[k]);
+ s.colorScheme=dark?'dark':'light';$('meta[name=theme-color]').content=bg;
+ s.setProperty('--r',{sharp:'3px',subtle:'6px',rounded:'10px',pill:'18px'}[P.radius]);
+ s.setProperty('--row',{compact:'28px',comfortable:'34px',spacious:'42px'}[P.density]);s.setProperty('--fs',P.fs+'px');
+ s.setProperty('--side-w',P.sideW+'px');s.setProperty('--insp-w',P.inspW+'px');
+ document.body.classList.toggle('reduce',P.motion==='reduced');
+}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>P.mode==='system'&&applyTheme());
+
+/* ---------- GitHub API ---------- */
+let A=null,R=null,BR='',PATH='',DIR=null,REPOS=[],BRS=[];const ST=new Map();let busy=false;
+async function api(path,o={}){
+ const r=await fetch('https://api.github.com'+path,{method:o.method||'GET',headers:{Authorization:'Bearer '+(o.token||A.token),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o.body?{'Content-Type':'application/json'}:{})},body:o.body?JSON.stringify(o.body):undefined});
+ if(!r.ok){let m='';try{m=(await r.json()).message}catch{}const e=new Error(r.status+' '+(m||r.statusText));e.status=r.status;throw e}
+ return r.json()}
+const rp=(p,m,b)=>api('/repos/'+R.full_name+p,{method:m,body:b});
+async function retry(f,n=4){for(let i=0;;i++){try{return await f()}catch(e){if(i>=n-1||(e.status&&e.status<500&&e.status!==403&&e.status!==429))throw e;await sleep(1500*(i+1))}}}
+
+/* ---------- accounts ---------- */
+async function addToken(tok){
+ tok=tok.trim();if(!tok)return;
+ try{const u=await api('/user',{token:tok});ACCTS=ACCTS.filter(a=>a.login!==u.login);ACCTS.push({login:u.login,token:tok});save('ghu.tokens',ACCTS);toast('Saved token for '+u.login);selectAcct(u.login);return true}
+ catch(e){toast('Token rejected: '+e.message,'err');return false}}
+function tokenForm(){const i=el('input',{type:'password',autocomplete:'off',placeholder:'github_pat_… or ghp_…','aria-label':'Personal access token'});
+ const b=el('button',{class:'btn p',text:'Save token',onclick:async()=>{b.disabled=true;if(await addToken(i.value))i.value='';b.disabled=false;buildAcct();renderSettingsAccts?.()}});
+ return el('div',{},el('div',{class:'tf'},i,b),el('p',{class:'mute',style:'font-size:12.5px;margin:6px 0 0'},'Needs Contents: read and write (fine-grained) or repo (classic). Stored in this browser only, as plain text. Get a token: ',el('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener noreferrer',text:'fine-grained (recommended)'}),' or ',el('a',{href:'https://github.com/settings/tokens/new?scopes=repo&description=Bulk%20Push',target:'_blank',rel:'noopener noreferrer',text:'classic'}),'.'))}
+function buildAcct(){$('#acct').textContent=A?A.login:'No account';renderAcctView()}
+function removeAcct(a){if(!confirm('Remove the saved token for '+a.login+'?'))return;ACCTS=ACCTS.filter(x=>x!==a);save('ghu.tokens',ACCTS);
+ if(A===a){A=null;R=null;REPOS=[];ST.clear();if(ACCTS[0])return selectAcct(ACCTS[0].login);renderMain();renderRepos();renderInsp();setStat()}buildAcct();renderSettingsAccts?.()}
+function renderAcctView(){const L=$('#al');if(!L)return;$('#ac').textContent=ACCTS.length;
+ L.replaceChildren(...ACCTS.map(a=>{const on=A&&A.login===a.login;return el('div',{class:'row'+(on?' on':''),style:'padding:2px 4px 2px 10px'},
+  el('button',{style:'flex:1;min-width:0;border:0;background:none;text-align:left;display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:inherit',onclick:()=>selectAcct(a.login),'aria-current':on?'true':'false'},ic('user'),el('span',{class:'n',text:a.login+(on?' (selected)':'')})),
+  el('button',{class:'ib',title:'Remove token','aria-label':'Remove token for '+a.login,onclick:()=>removeAcct(a)},ic('x')))}),
+  el('div',{style:'padding:10px'},el('label',{class:'l',text:ACCTS.length?'Add another account':'Add your first account'}),tokenForm()))}
+function selectAcct(l){A=ACCTS.find(a=>a.login===l);if(!A)return;P.acct=l;sp();R=null;ST.clear();PATH='';DIR=null;buildAcct();loadRepos();renderMain();renderInsp();setStat()}
+async function loadRepos(){
+ REPOS=[];renderRepos('Loading repositories…');
+ try{for(let p=1;p<=10;p++){const r=await api(`/user/repos?per_page=100&page=${p}&sort=pushed&affiliation=owner,collaborator,organization_member`);REPOS.push(...r);if(r.length<100)break}renderRepos()}
+ catch(e){renderRepos();toast('Could not list repositories: '+e.message,'err')}}
+function renderRepos(msg){
+ const f=$('#q').value.toLowerCase(),L=$('#rl');L.replaceChildren();
+ if(!ACCTS.length){L.append(el('div',{style:'padding:8px'},el('p',{text:'Add a GitHub token to list your repositories.'}),tokenForm()));$('#rc').textContent=0;return}
+ if(msg){L.append(el('p',{class:'mute',style:'padding:8px',text:msg}));return}
+ const rs=REPOS.filter(r=>r.name.toLowerCase().includes(f));$('#rc').textContent=REPOS.length;$('#rc').title=rs.length+' shown';
+ if(!rs.length)L.append(el('p',{class:'mute',style:'padding:8px',text:REPOS.length?'No repository matches that filter.':'No repositories found.'}));
+ for(const r of rs)L.append(el('button',{class:'row'+(R&&R.id===r.id?' on':''),onclick:()=>openRepo(r)},ic(r.private?'lock':'repo'),el('span',{class:'n',text:r.name,title:r.full_name}),el('small',{text:new Date(r.pushed_at||r.updated_at).toLocaleDateString()})));}
+$('#q').oninput=()=>renderRepos();$('#rr').onclick=()=>A&&loadRepos();
+function openRepo(r){
+ if(ST.size)toast(`Cleared ${ST.size} staged item(s) when switching repository.`);ST.clear();
+ R=r;BR=r.default_branch;PATH='';BRS=[BR];renderRepos();renderInsp();loadDir();setStat();
+ rp('/branches?per_page=100').then(b=>{BRS=b.map(x=>x.name);renderMain()}).catch(()=>{});
+ if(innerWidth<=700){document.body.classList.add('noside');syncRail()}}
+async function loadDir(){
+ DIR=null;renderMain();
+ try{const d=await rp('/contents/'+enc(PATH)+'?ref='+encodeURIComponent(BR));DIR=Array.isArray(d)?d:[]}
+ catch(e){DIR=[];if(e.status!==404)toast('Could not read folder: '+e.message,'err')}
+ renderMain();setStat()}
+function go(p){PATH=p;loadDir()}
+
+/* ---------- main ---------- */
+const main=$('#main');
+function renderMain(){
+ main.replaceChildren();
+ if(!R){const st=(d,t,b)=>el('div',{class:'step'+(d?' done':'')},el('span',{class:'k'},d?ic('check'):''),el('span',{},t),...(b?[el('span',{class:'sp'}),b]:[]));
+  main.append(el('div',{class:'card'},el('h2',{text:'Push many files in one commit'}),el('p',{class:'mute',text:'Upload past the 100-file web limit and keep empty folders with a placeholder file.'}),
+  st(ACCTS.length,'Save a GitHub token',ACCTS.length?null:el('button',{class:'btn',text:'Add token',onclick:()=>setView('acct')})),
+  st(0,'Choose a repository from the list'),st(0,'Drop files or folders, then upload'),
+  el('p',{class:'mute',style:'font-size:12.5px;margin-bottom:0',text:'Tip: you can drop folders anywhere on this page once a repository is open.'})));return}
+ const bs=el('select',{'aria-label':'Branch',onchange:e=>{if(ST.size)toast('Staged items will upload to '+e.target.value);BR=e.target.value;PATH='';loadDir();renderInsp()}},...BRS.map(b=>el('option',{value:b,text:b})));bs.value=BR;
+ const cr=el('div',{class:'crumb'},el('button',{text:R.name,onclick:()=>go('')}));
+ PATH.split('/').filter(Boolean).forEach((s,i,a)=>cr.append(el('i',{text:'/'}),el('button',{text:s,onclick:()=>go(a.slice(0,i+1).join('/'))})));
+ const nf=el('input',{type:'text',placeholder:'New empty folder',style:'width:170px','aria-label':'New empty folder name'});
+ const addF=()=>{if(clean(nf.value)){stage(clean(nf.value)+'/'+keep(),null);nf.value='';afterStage()}};nf.onkeydown=e=>e.key==='Enter'&&addF();
+ main.append(el('div',{class:'bar'},bs,cr,el('button',{class:'btn',onclick:()=>$('#fIn').click()},ic('file'),'Add files'),el('button',{class:'btn',onclick:()=>$('#dIn').click()},ic('folder'),'Add folder'),nf,el('button',{class:'btn',onclick:addF,text:'Create'})));
+ const body=el('div',{style:'padding:12px 16px'});
+ if(DIR===null)body.append(el('p',{class:'mute',text:'Loading…'}));
+ else{
+  if(PATH)body.append(el('button',{class:'row',onclick:()=>go(PATH.split('/').slice(0,-1).join('/'))},ic('folder'),el('span',{class:'n',text:'..'})));
+  const s=[...DIR].sort((a,b)=>(a.type==='dir'?0:1)-(b.type==='dir'?0:1)||a.name.localeCompare(b.name));
+  for(const f of s)body.append(f.type==='dir'?el('button',{class:'row',onclick:()=>go(f.path)},ic('folder'),el('span',{class:'n',text:f.name})):el('div',{class:'row mute'},ic('file'),el('span',{class:'n',text:f.name}),el('small',{text:sz(f.size||0)})));
+  if(!DIR.length)body.append(el('p',{class:'mute',text:'This folder is empty or does not exist yet. Files you add will create it.'}))}
+ main.append(body);}
+let dc=0;
+main.ondragover=e=>{e.preventDefault();if(R)main.classList.add('over')};
+main.ondragleave=e=>{if(!main.contains(e.relatedTarget))main.classList.remove('over')};
+main.ondrop=async e=>{e.preventDefault();main.classList.remove('over');if(!R)return;
+ const en=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+ for(const x of en)await walk(x,'');afterStage()};
+const readAll=r=>new Promise((a,b)=>r.readEntries(a,b));
+async function walk(en,pre){
+ if(en.isFile)stage(pre+en.name,await new Promise((a,b)=>en.file(a,b)));
+ else if(en.isDirectory){const rd=en.createReader();let all=[],b;do{b=await readAll(rd);all=all.concat(b)}while(b.length);
+  if(!all.length)stage(pre+en.name+'/'+keep(),null);for(const c of all)await walk(c,pre+en.name+'/')}}
+const keep=()=>clean(P.keep)||'.gitkeep';
+function stage(rel,f){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(rel)))return;ST.set(clean(PATH+'/'+rel),f)}
+function afterStage(){renderInsp();if(ST.size)document.body.classList.remove('noinsp')}
+$('#fIn').onchange=e=>{for(const f of e.target.files)stage(f.name,f);e.target.value='';afterStage()};
+$('#dIn').onchange=e=>{for(const f of e.target.files)stage(f.webkitRelativePath||f.name,f);e.target.value='';afterStage()};
+
+/* ---------- upload panel ---------- */
+let MSG=null;
+function renderInsp(){
+ const b=$('#ib');b.replaceChildren();const n=ST.size;$('#nb').hidden=!n;$('#nb').textContent=n;
+ const paths=[...ST.keys()].sort();
+ const msg=el('input',{type:'text',value:MSG??P.msg,'aria-label':'Commit message',oninput:e=>MSG=e.target.value});
+ const list=el('div',{class:'list',hidden:''});list.hidden=!n;
+ for(const p of paths){const f=ST.get(p);list.append(el('div',{class:'it'},el('span',{text:p}),el('span',{class:'mute'},f?sz(f.size)+' ':'folder ',el('button',{class:'ib',style:'width:22px;height:22px;display:inline-grid',title:'Remove','aria-label':'Remove '+p,onclick:()=>{ST.delete(p);renderInsp()}},ic('x')))))}
+ const up=el('button',{class:'btn p',disabled:!n||!R||busy?'':null,onclick:upload},ic('up'),'Upload to GitHub');if(!(!n||!R||busy))up.removeAttribute('disabled');
+ b.append(el('div',{class:'ph'},el('h2',{text:'Upload'}),el('span',{class:'cnt',text:n}),el('span',{class:'sp'}),el('button',{class:'ib',onclick:()=>document.body.classList.add('noinsp'),'aria-label':'Close upload panel'},ic('x'))),
+  el('div',{class:'pb',style:'padding:6px 14px'},el('p',{class:'mute',style:'margin:0',text:R?`${R.name} on ${BR}`:'Choose a repository first.'}),
+   el('label',{class:'l',text:'Commit message'}),msg,el('label',{class:'l',text:n?`${n} staged item(s) — empty folders get a ${keep()} file`:'Nothing staged yet'}),list),
+  el('div',{class:'pf'},el('div',{class:'prog'},el('div',{id:'pg'})),el('div',{class:'row',style:'padding:0;min-height:0;gap:8px'},el('button',{class:'btn d',text:'Clear',onclick:()=>{ST.clear();renderInsp()}}),el('span',{class:'sp'}),up)))}
+function prog(p,t){const g=$('#pg');if(g)g.style.width=p+'%';$('#sbr').textContent=t||''}
+const b64=f=>new Promise((a,b)=>{const r=new FileReader();r.onload=()=>a(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>b(r.error);r.readAsDataURL(f)});
+async function upload(){
+ if(!R||!ST.size||busy)return;const big=[...ST].filter(([p,f])=>f&&f.size>5e7);
+ if(big.length)return toast(`${big[0][0]} exceeds 50 MB. Remove it or use Git LFS.`,'err');
+ const E=[...ST].sort((a,b)=>a[0].localeCompare(b[0])).map(([path,file])=>({path,file})),per=Math.max(1,+P.per||500),msg=($('#ib input')?.value||P.msg).trim()||P.msg;
+ busy=true;renderInsp();let done=0;const T=E.length,ref0=enc(BR);
+ try{
+  let ref;try{ref=await rp('/git/ref/heads/'+ref0)}catch(e){throw new Error(e.status===409?'This repository is empty. Create one file on GitHub first, then retry.':e.status===404?`Branch "${BR}" was not found, or the token cannot access it.`:e.message)}
+  let parent=ref.object.sha;const nb=Math.ceil(T/per);
+  for(let b=0;b<nb;b++){
+   const ch=E.slice(b*per,(b+1)*per),tag=nb>1?` (commit ${b+1}/${nb})`:'',base=await retry(()=>rp('/git/commits/'+parent)),tree=new Array(ch.length);let i=0;
+   await Promise.all(Array.from({length:Math.min(+P.par||4,ch.length)},async()=>{while(i<ch.length){const k=i++,e=ch[k],c=e.file?await b64(e.file):'';
+    const bl=await retry(()=>rp('/git/blobs','POST',{content:c,encoding:'base64'}));tree[k]={path:e.path,mode:'100644',type:'blob',sha:bl.sha};done++;prog(done/T*95,`Uploading ${done}/${T}${tag}`)}}));
+   prog(95,'Creating commit'+tag);
+   const nt=await retry(()=>rp('/git/trees','POST',{base_tree:base.tree.sha,tree})),cm=await retry(()=>rp('/git/commits','POST',{message:nb>1?`${msg} (${b+1}/${nb})`:msg,tree:nt.sha,parents:[parent]}));
+   await retry(()=>rp('/git/refs/heads/'+ref0,'PATCH',{sha:cm.sha,force:false}));parent=cm.sha}
+  prog(100,'Done');toast(`Uploaded ${T} item(s) to ${R.full_name}@${BR}`);ST.clear();MSG=null;loadDir()}
+ catch(e){prog(0,'');toast('Upload stopped: '+e.message+(done?` (${done}/${T} sent; no commit was made for the unfinished batch)`:''),'err')}
+ finally{busy=false;renderInsp()}}
+function setStat(){$('#sbl').textContent=A?`${A.login}${R?` · ${R.name}@${BR}${PATH?'/'+PATH:''}`:''}`:'No account'}
+
+/* ---------- shell: icons, toggles, resizing ---------- */
+$('#lg').append(ic('up'));$('#rRepo').append(ic('repo'));$('#rSet').append(ic('gear'));$('#rr').append(ic('sync'));$('#rAcct').append(ic('user'));$('#rn').append(ic('plus'));$('#tMode').append(ic('moon'));$('#tInsp').prepend(ic('panel'));
+let VIEW='repo';
+function syncRail(){const o=!document.body.classList.contains('noside');$('#vRepo').hidden=VIEW!=='repo';$('#vAcct').hidden=VIEW!=='acct';$('#rRepo').classList.toggle('on',o&&VIEW==='repo');$('#rAcct').classList.toggle('on',o&&VIEW==='acct')}
+function setView(v){const b=document.body.classList;if(!b.contains('noside')&&VIEW===v)b.add('noside');else{b.remove('noside');VIEW=v}syncRail()}
+$('#rRepo').onclick=()=>setView('repo');$('#rAcct').onclick=()=>setView('acct');$('#rn').onclick=newRepo;
+function newRepo(){
+ if(!A)return toast('Add a token first.','err');
+ const d=$('#nr'),nm=el('input',{type:'text',placeholder:'my-new-repo','aria-label':'Repository name'}),ds=el('input',{type:'text',placeholder:'Description (optional)','aria-label':'Description'}),
+  pv=el('input',{type:'checkbox',id:'nrp',checked:''}),rd=el('input',{type:'checkbox',id:'nrr',checked:''}),
+  ck=(i,t)=>el('label',{for:i.id,style:'display:flex;gap:8px;align-items:center;margin:10px 0 0'},i,t);
+ const go=el('button',{class:'btn p',text:'Create repository',onclick:async()=>{
+  const n=nm.value.trim();if(!/^[\w.-]+$/.test(n))return toast('Use letters, numbers, dots, dashes or underscores for the name.','err');
+  go.disabled=true;
+  try{const r=await api('/user/repos',{method:'POST',body:{name:n,description:ds.value.trim(),private:pv.checked,auto_init:rd.checked}});REPOS.unshift(r);d.close();renderRepos();openRepo(r);toast('Created '+r.name)}
+  catch(e){toast('Could not create repository: '+e.message+(e.status===403||e.status===404?' (a classic token with the repo scope works best)':''),'err');go.disabled=false}}});
+ d.replaceChildren(el('div',{style:'padding:20px;width:100%'},el('h2',{style:'margin:0 0 4px',text:'New repository'}),el('p',{class:'mute',style:'margin:0 0 10px',text:'Created under '+A.login+'.'}),
+  el('label',{class:'l',text:'Name'}),nm,el('label',{class:'l',text:'Description'}),ds,ck(pv,'Private'),ck(rd,'Add a README (recommended: GitHub needs one commit before files can be pushed)'),
+  el('div',{class:'tf',style:'justify-content:flex-end;margin-top:16px'},el('button',{class:'btn',text:'Cancel',onclick:()=>d.close()}),go)));
+ d.showModal();nm.focus()}
+$('#nr').onclick=e=>{if(e.target===e.currentTarget)e.currentTarget.close()};
+$('#tInsp').onclick=()=>document.body.classList.toggle('noinsp');
+$('#tMode').onclick=()=>{P.mode={system:'light',light:'dark',dark:'system'}[P.mode];sp();applyTheme();toast('Colour mode: '+P.mode)};
+$('#rSet').onclick=()=>openSettings();
+document.addEventListener('click',e=>{if(innerWidth<=900&&!document.body.classList.contains('noinsp')&&!e.target.closest('#insp,#tInsp,.btn,.it,dialog'))document.body.classList.add('noinsp')});
+function resizer(h,panel,key,min,max,def,dir){
+ const set=v=>{v=Math.max(min,Math.min(Math.min(max,innerWidth*.5),v));P[key]=v;document.documentElement.style.setProperty(key==='sideW'?'--side-w':'--insp-w',v+'px');h.setAttribute('aria-valuenow',v)};
+ h.setAttribute('aria-valuemin',min);h.setAttribute('aria-valuemax',max);h.setAttribute('aria-valuenow',P[key]);
+ h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);h.dragging=1;h.classList.add('on');document.body.classList.add('drag')};
+ h.onpointermove=e=>{if(!h.dragging)return;const r=panel.getBoundingClientRect();set(dir>0?e.clientX-r.left:r.right-e.clientX)};
+ h.onpointerup=()=>{h.dragging=0;h.classList.remove('on');document.body.classList.remove('drag');sp()};
+ h.ondblclick=()=>{set(def);sp()};
+ h.onkeydown=e=>{const st=e.shiftKey?48:16,c=P[key];let v=null;if(e.key==='ArrowRight')v=c+st*dir;else if(e.key==='ArrowLeft')v=c-st*dir;else if(e.key==='Home')v=min;else if(e.key==='End')v=max;if(v!==null){e.preventDefault();set(v);sp()}}}
+resizer($('#rzS'),$('#side'),'sideW',220,600,320,1);resizer($('#rzI'),$('#insp'),'inspW',320,560,380,-1);
+
+/* ---------- settings (registry drives rendering and search) ---------- */
+const CATS=[['accounts','Accounts'],['appearance','Appearance'],['upload','Upload'],['data','Data'],['about','About']];
+const sel=(key,l,h,k,o)=>({c:'appearance',key,l,h,k,t:'select',o});
+const S=[
+ {c:'accounts',l:'Saved tokens',h:'Tokens stay in this browser. Pick one from the header to switch account.',k:'pat token login account sign in github',t:'accounts'},
+ sel('mode','Colour mode','Follow the device or choose a fixed mode.','dark night light theme system',[['system','System'],['light','Light'],['dark','Dark']]),
+ {c:'appearance',l:'Theme',h:`Choose from ${TH.length} themes. Picking one also sets the mode to match it.`,k:'palette colours '+TH.map(t=>t.n).join(' '),t:'themes'},
+ {c:'appearance',l:'Accent colour',h:'Overrides the theme accent for buttons, links and focus rings.',k:'color highlight custom',t:'accent'},
+ sel('density','Density','Row height in lists.','compact spacing',[['compact','Compact'],['comfortable','Comfortable'],['spacious','Spacious']]),
+ sel('radius','Corners','Roundness of buttons and cards.','radius shape',[['sharp','Sharp'],['subtle','Subtle'],['rounded','Rounded'],['pill','Pill']]),
+ sel('fs','Text size','Base font size.','font larger bigger',[['13','Small'],['14','Default'],['16','Large'],['18','Extra large']]),
+ sel('motion','Motion','Turn off panel animation.','animation reduce',[['system','System'],['reduced','Reduced']]),
+ {c:'upload',key:'keep',l:'Placeholder file name',h:'Added inside empty folders, since Git cannot store them.',k:'gitkeep empty folder',t:'text'},
+ {c:'upload',key:'per',l:'Files per commit',h:'Larger uploads are split into several commits of this size.',k:'batch limit 100',t:'number'},
+ {c:'upload',key:'par',l:'Parallel uploads',h:'Lower this if GitHub reports rate limits.',k:'concurrency speed',t:'select',o:[['2','2'],['4','4'],['8','8']]},
+ {c:'upload',key:'junk',l:'Skip system files',h:'Ignore .DS_Store, Thumbs.db and desktop.ini.',k:'ignore junk',t:'toggle'},
+ {c:'upload',key:'msg',l:'Default commit message',h:'Used when you do not type one in the upload panel.',k:'commit',t:'text'},
+ {c:'data',l:'Forget all tokens',h:'Removes every saved token from this browser.',k:'delete remove sign out clear',t:'btn',bt:'Forget tokens',a:()=>{if(confirm('Remove all saved tokens from this browser?')){ACCTS=[];A=null;R=null;save('ghu.tokens',[]);buildAcct();renderRepos();renderMain();renderInsp();setStat();renderSettingsAccts?.();toast('Tokens removed')}}},
+ {c:'data',l:'Reset settings',h:'Restores appearance and upload preferences. Tokens are kept.',k:'default restore',t:'btn',bt:'Reset settings',a:()=>{if(confirm('Reset all settings to defaults?')){P={...D,acct:P.acct};sp();applyTheme();location.reload()}}},
+ {c:'about',l:'About',h:'Bulk Push uploads through the GitHub Git Data API, so one commit can hold any number of files. Everything runs in your browser.',k:'version help info',t:'none'}];
+let renderSettingsAccts;
+function acctPanel(){const w=el('div');renderSettingsAccts=()=>{w.replaceChildren(...ACCTS.map(a=>el('div',{class:'row',style:'padding-left:0'},el('span',{class:'n',text:a.login+(A&&A.login===a.login?' (in use)':'')}),el('button',{class:'btn',text:'Use',onclick:()=>{selectAcct(a.login);renderSettingsAccts()}}),el('button',{class:'btn d',text:'Remove',onclick:()=>{if(confirm('Remove the token for '+a.login+'?')){ACCTS=ACCTS.filter(x=>x!==a);save('ghu.tokens',ACCTS);if(A===a){A=null;R=null;renderMain();renderRepos()}buildAcct();renderSettingsAccts()}}}))),ACCTS.length?'':el('p',{class:'mute',text:'No saved tokens yet.'}),el('label',{class:'l',text:'Add a personal access token'}),tokenForm())};renderSettingsAccts();return w}
+function themePanel(){let q='',f='all';const w=el('div'),g=el('div',{class:'tg'}),qi=el('input',{type:'search','aria-label':'Search themes',placeholder:'Search themes',oninput:e=>{q=e.target.value.toLowerCase();draw()}}),ch=el('div',{class:'chips'});
+ const draw=()=>{const L=TH.filter(t=>t.n.toLowerCase().includes(q)&&(f==='all'||(f==='dark')===isDark(t)));cnt.textContent=L.length+' themes';
+  g.replaceChildren(...L.map(t=>{const d=isDark(t),fg=d?'#e9edf0':'#1c2024';return el('button',{class:'tc','aria-pressed':String(P.theme===t.n),onclick:()=>{P.theme=t.n;P.mode=d?'dark':'light';sp();applyTheme();draw();toast(`${t.n} (${P.mode})`)}},el('div',{class:'tp',style:`background:${t.b}`},el('i',{style:`width:60%;background:${fg};opacity:.7`}),el('i',{style:`width:35%;background:${t.a}`})),(P.theme===t.n?'✓ ':'')+t.n)}));
+  $$('button',ch).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)))};
+ const cnt=el('span',{class:'mute'});for(const[v,t]of[['all','All'],['light','Light'],['dark','Dark']])ch.append(el('button',{'data-f':v,text:t,onclick:()=>{f=v;draw()}}));ch.append(cnt);
+ w.append(qi,ch,g);draw();return w}
+function accentPanel(){const w=el('div',{class:'sw'}),draw=()=>{w.replaceChildren(...'536dfe 2563eb 7c3aed c026d3 e11d48 ef4444 f97316 f59e0b 16a34a 0d9488 0891b2 475569'.split(' ').map(c=>el('button',{style:'background:#'+c,'aria-label':'Accent #'+c,'aria-pressed':String(P.accent==='#'+c),onclick:()=>{P.accent='#'+c;sp();applyTheme();draw()}})),el('input',{type:'color','aria-label':'Custom accent',value:P.accent||'#536dfe',oninput:e=>{P.accent=e.target.value;sp();applyTheme()}}),el('button',{class:'btn',text:'Reset',onclick:()=>{P.accent='';sp();applyTheme();draw()}}))};draw();return w}
+function ctl(s,id){
+ if(s.t==='accounts')return acctPanel();if(s.t==='themes')return themePanel();if(s.t==='accent')return accentPanel();if(s.t==='none')return el('span');
+ if(s.t==='btn')return el('button',{class:'btn d',text:s.bt,onclick:s.a});
+ if(s.t==='toggle'){const i=el('input',{type:'checkbox',id,onchange:()=>{P[s.key]=i.checked;sp()}});i.checked=!!P[s.key];return i}
+ if(s.t==='select'){const i=el('select',{id,onchange:()=>{P[s.key]=i.value;sp();applyTheme()}},...s.o.map(o=>el('option',{value:o[0],text:o[1]})));i.value=String(P[s.key]);return i}
+ const i=el('input',{type:s.t,id,value:P[s.key],oninput:()=>{P[s.key]=s.t==='number'?+i.value:i.value;sp()}});return i}
+const dlg=$('#settings'),sq=$('#sq'),sres=$('#sres'),sstat=$('#sstat'),scont=$('#scont');let cat='accounts',hits=[],act=0,searching=false,saved=0,ft;
+const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+function initSettings(){
+ const nav=$('#snav'),pan=$('#spanels');
+ CATS.forEach(([id,l])=>{nav.append(el('button',{type:'button','data-cat':id,text:l,onclick:()=>{endSearch(false);showCat(id)}}));
+  const p=el('section',{'data-panel':id,hidden:''},el('h3',{text:l}));
+  S.filter(s=>s.c===id).forEach((s,i)=>{s.cl=l;const id2='set-'+id+i;s.row=el('div',{class:'setting'},el('label',{class:'sl',for:id2,text:s.l}),el('p',{class:'sh2',text:s.h}),ctl(s,id2));p.append(s.row)});pan.append(p)});
+ showCat('accounts')}
+function showCat(id){cat=id;$$('#snav button').forEach(b=>b.dataset.cat===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$$('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==id);scont.scrollTop=0}
+function score(s,w){const F=[[s.l,50],[s.k,30],[(s.o||[]).map(o=>o[1]).join(' '),20],[s.cl,10],[s.h,5]].map(([t,x])=>[fold(t),x]);let t=0;for(const x of w){const h=F.find(([a])=>a.includes(x));if(!h)return 0;t+=h[1]}const l=F[0][0],ph=w.join(' ');return t+(l===ph?100:l.startsWith(ph)?50:0)}
+function mark(t,w){const i=t.toLowerCase().indexOf(w),sp2=el('span');if(i<0){sp2.textContent=t;return sp2}sp2.append(t.slice(0,i),el('mark',{text:t.slice(i,i+w.length)}),t.slice(i+w.length));return sp2}
+function doSearch(){
+ const w=fold(sq.value).split(/\s+/).filter(Boolean);$('#sx').hidden=!sq.value;if(!w.length)return endSearch();
+ if(!searching){saved=scont.scrollTop;searching=true}
+ const H=S.map(s=>({s,sc:score(s,w)})).filter(x=>x.sc).sort((a,b)=>b.sc-a.sc),G=new Map();H.forEach(h=>G.set(h.s.c,[...(G.get(h.s.c)||[]),h]));hits=[...G.values()].flat().map(h=>h.s);
+ sres.replaceChildren(...[...G.values()].map(it=>el('div',{role:'group','aria-label':it[0].s.cl},el('div',{class:'rg','aria-hidden':'true',text:it[0].s.cl}),...it.map(h=>{const i=hits.indexOf(h.s);return el('div',{class:'res',id:'sr'+i,'data-i':i,role:'option'},mark(h.s.l,w[0]),el('small',{text:h.s.h}))}))));
+ $$('[data-panel]').forEach(p=>p.hidden=true);$$('#snav button').forEach(b=>{b.dataset.count=G.get(b.dataset.cat)?.length||0;b.removeAttribute('aria-current')});
+ sres.hidden=!hits.length;sq.setAttribute('aria-expanded',String(!!hits.length));
+ sstat.textContent=hits.length?`${hits.length} matching setting${hits.length===1?'':'s'}`:`No settings match "${sq.value.trim()}". Try another word.`;scont.scrollTop=0;pick(0)}
+function pick(i){if(!hits.length)return sq.removeAttribute('aria-activedescendant');act=(i+hits.length)%hits.length;$$('.res',sres).forEach(o=>o.setAttribute('aria-selected',String(+o.dataset.i===act)));sq.setAttribute('aria-activedescendant','sr'+act);$('#sr'+act).scrollIntoView({block:'nearest'})}
+function endSearch(restore=true){sq.value='';$('#sx').hidden=true;sres.hidden=true;sres.replaceChildren();sstat.textContent='';hits=[];sq.setAttribute('aria-expanded','false');sq.removeAttribute('aria-activedescendant');$$('#snav button').forEach(b=>delete b.dataset.count);if(!searching)return;searching=false;showCat(cat);if(restore)scont.scrollTop=saved}
+function jump(s){if(!s)return;endSearch(false);showCat(s.c);$$('.found').forEach(r=>r.classList.remove('found'));clearTimeout(ft);s.row.classList.add('found');ft=setTimeout(()=>s.row.classList.remove('found'),2000);
+ let t=$('input,select,button',s.row);if(!t){t=s.row;t.tabIndex=-1}t.focus({preventScroll:true});s.row.scrollIntoView({block:'center'})}
+function openSettings(c){if(!dlg.open)dlg.showModal();if(c){endSearch(false);showCat(c)}renderSettingsAccts?.();if(matchMedia('(pointer:coarse)').matches)$(`#snav [data-cat=${cat}]`).focus();else sq.focus()}
+$('#sc').onclick=()=>dlg.close();$('#sx').onclick=()=>{endSearch();sq.focus()};sq.oninput=doSearch;
+sq.onkeydown=e=>{if(e.isComposing)return;if(e.key==='ArrowDown'&&hits.length){e.preventDefault();pick(act+1)}else if(e.key==='ArrowUp'&&hits.length){e.preventDefault();pick(act-1)}else if(e.key==='Enter'){e.preventDefault();jump(hits[act])}else if(e.key==='Escape'&&sq.value){e.preventDefault();e.stopPropagation();endSearch()}};
+sres.onpointermove=e=>{const o=e.target.closest('.res');if(o&&+o.dataset.i!==act)pick(+o.dataset.i)};sres.onmousedown=e=>e.preventDefault();sres.onclick=e=>{const o=e.target.closest('.res');if(o)jump(hits[+o.dataset.i])};
+dlg.onkeydown=e=>{if(e.key==='/'&&!e.target.matches('input,textarea,select')){e.preventDefault();sq.focus()}};
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};dlg.onclose=()=>endSearch();
+
+/* ---------- start ---------- */
+applyTheme();initSettings();buildAcct();renderMain();renderInsp();renderRepos();
+if(window.innerWidth<=900)document.body.classList.add('noinsp');
+const first=ACCTS.find(a=>a.login===P.acct)||ACCTS[0];if(first)selectAcct(first.login);
+</script></body></html>
