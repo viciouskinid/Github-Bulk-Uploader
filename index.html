@@ -75,6 +75,7 @@ label.l{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 #sb #sbr{display:none}.sh{grid-template-columns:1fr auto;grid-template-areas:"t c" "s s"}.settings{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
 .sbody{display:flex;flex-direction:column}.snav{flex-direction:row;border:0;border-bottom:1px solid var(--line)}.ss input{height:44px;font-size:16px}}
 @media(pointer:coarse){.ib,.btn,.row,select{min-height:44px;min-width:44px}}
+a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.code{margin:0;flex:1;min-height:0;overflow:auto;padding:14px 16px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;background:var(--surf)}.code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36ch}#acct[data-l]{cursor:pointer;color:var(--bad)}
 .reduce *,.reduce *::before{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
@@ -100,6 +101,7 @@ label.l{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 <div id="toasts" role="status" aria-live="polite"></div>
 <input id="fIn" type="file" multiple hidden><input id="dIn" type="file" webkitdirectory hidden>
 <dialog id="nr" class="settings" style="height:auto;width:min(440px,94vw)" aria-label="New repository"></dialog>
+<dialog id="lk" class="settings" style="height:auto;width:min(460px,94vw)" aria-label="Token protection"></dialog>
 <dialog id="settings" class="settings" aria-labelledby="st">
 <header class="sh" style="height:auto;background:none"><h2 id="st">Settings</h2>
 <div class="ss"><input id="sq" type="text" role="combobox" autocomplete="off" aria-label="Search settings" aria-controls="sres" aria-expanded="false" aria-autocomplete="list" placeholder="Search settings"><button class="ib" id="sx" aria-label="Clear search" hidden>&times;</button></div>
@@ -112,6 +114,7 @@ label.l{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a){const v=a[n];n==='class'?e.className=v:n[0]==='o'&&n[1]==='n'?e[n]=v:n==='text'?e.textContent=v:e.setAttribute(n,v)}e.append(...k);return e};
 const IC={repo:'<path d="M6 3h12v15H8a2 2 0 0 0-2 2z"/><path d="M6 20h12"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',sync:'<path d="M20 11A8 8 0 0 0 5 8M4 4v4h4M4 13a8 8 0 0 0 15 3M20 20v-4h-4"/>',check:'<path d="M5 12l5 5 9-10"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+IC.ext='<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';IC.copy='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>';IC.back='<path d="M15 5l-7 7 7 7"/>';
 const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.innerHTML=IC[n];return s};
 const clean=p=>p.replace(/\\/g,'/').split('/').filter(s=>s&&s!=='.').join('/');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -119,7 +122,7 @@ const sz=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixe
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
 
 /* ---------- storage ---------- */
-const D={mode:'system',theme:'Classic Light',accent:'',density:'comfortable',radius:'rounded',fs:'14',motion:'system',keep:'.gitkeep',per:500,par:4,junk:true,msg:'Add files via Bulk Push',acct:'',sideW:320,inspW:380,side:true};
+const D={mode:'system',theme:'Classic Light',accent:'',density:'comfortable',radius:'rounded',fs:'14',motion:'system',keep:'.gitkeep',lockMin:'15',viewMax:'1048576',wrap:false,per:500,par:4,junk:true,msg:'Add files via Bulk Push',acct:'',sideW:320,inspW:380,side:true};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Browser storage is unavailable, so changes will not persist.','err')}};
 let P={...D,...load('ghu.prefs',{})},ACCTS=load('ghu.tokens',[]);
@@ -149,7 +152,7 @@ function applyTheme(){
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>P.mode==='system'&&applyTheme());
 
 /* ---------- GitHub API ---------- */
-let A=null,R=null,BR='',PATH='',DIR=null,REPOS=[],BRS=[];const ST=new Map();let busy=false;
+let A=null,R=null,BR='',PATH='',DIR=null,REPOS=[],BRS=[],VF=null,vctl=null;const ST=new Map();let busy=false;
 async function api(path,o={}){
  const r=await fetch('https://api.github.com'+path,{method:o.method||'GET',headers:{Authorization:'Bearer '+(o.token||A.token),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o.body?{'Content-Type':'application/json'}:{})},body:o.body?JSON.stringify(o.body):undefined});
  if(!r.ok){let m='';try{m=(await r.json()).message}catch{}const e=new Error(r.status+' '+(m||r.statusText));e.status=r.status;throw e}
@@ -159,14 +162,14 @@ async function retry(f,n=4){for(let i=0;;i++){try{return await f()}catch(e){if(i
 
 /* ---------- accounts ---------- */
 async function addToken(tok){
- tok=tok.trim();if(!tok)return;
- try{const u=await api('/user',{token:tok});ACCTS=ACCTS.filter(a=>a.login!==u.login);ACCTS.push({login:u.login,token:tok});save('ghu.tokens',ACCTS);toast('Saved token for '+u.login);selectAcct(u.login);return true}
+ tok=tok.trim();if(!tok)return;if(LOCKED){toast('Unlock your tokens first.','err');return false}
+ try{const u=await api('/user',{token:tok});ACCTS=ACCTS.filter(a=>a.login!==u.login);ACCTS.push({login:u.login,token:tok});saveTokens();if(LOCKED)return toast('Unlock your tokens first.','err');toast('Saved token for '+u.login);if(!KEY&&!$('#lk').open)setTimeout(()=>showLock('found'),500);selectAcct(u.login);return true}
  catch(e){toast('Token rejected: '+e.message,'err');return false}}
 function tokenForm(){const i=el('input',{type:'password',autocomplete:'off',placeholder:'github_pat_… or ghp_…','aria-label':'Personal access token'});
  const b=el('button',{class:'btn p',text:'Save token',onclick:async()=>{b.disabled=true;if(await addToken(i.value))i.value='';b.disabled=false;buildAcct();renderSettingsAccts?.()}});
  return el('div',{},el('div',{class:'tf'},i,b),el('p',{class:'mute',style:'font-size:12.5px;margin:6px 0 0'},'Needs Contents: read and write (fine-grained) or repo (classic). Stored in this browser only, as plain text. Get a token: ',el('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener noreferrer',text:'fine-grained (recommended)'}),' or ',el('a',{href:'https://github.com/settings/tokens/new?scopes=repo&description=Bulk%20Push',target:'_blank',rel:'noopener noreferrer',text:'classic'}),'.'))}
-function buildAcct(){$('#acct').textContent=A?A.login:'No account';renderAcctView()}
-function removeAcct(a){if(!confirm('Remove the saved token for '+a.login+'?'))return;ACCTS=ACCTS.filter(x=>x!==a);save('ghu.tokens',ACCTS);
+function buildAcct(){const a=$('#acct');a.textContent=LOCKED?'Locked (click to unlock)':A?A.login:'No account';LOCKED?a.setAttribute('data-l',''):a.removeAttribute('data-l');renderAcctView()}
+function removeAcct(a){if(!confirm('Remove the saved token for '+a.login+'?'))return;ACCTS=ACCTS.filter(x=>x!==a);saveTokens();
  if(A===a){A=null;R=null;REPOS=[];ST.clear();if(ACCTS[0])return selectAcct(ACCTS[0].login);renderMain();renderRepos();renderInsp();setStat()}buildAcct();renderSettingsAccts?.()}
 function renderAcctView(){const L=$('#al');if(!L)return;$('#ac').textContent=ACCTS.length;
  L.replaceChildren(...ACCTS.map(a=>{const on=A&&A.login===a.login;return el('div',{class:'row'+(on?' on':''),style:'padding:2px 4px 2px 10px'},
@@ -179,16 +182,17 @@ async function loadRepos(){
  try{for(let p=1;p<=10;p++){const r=await api(`/user/repos?per_page=100&page=${p}&sort=pushed&affiliation=owner,collaborator,organization_member`);REPOS.push(...r);if(r.length<100)break}renderRepos()}
  catch(e){renderRepos();toast('Could not list repositories: '+e.message,'err')}}
 function renderRepos(msg){
+ if(LOCKED){const L=$('#rl');L.replaceChildren(el('div',{style:'padding:10px'},el('p',{class:'mute',text:'Your tokens are locked.'}),el('button',{class:'btn p',text:'Unlock',onclick:()=>showLock('locked')})));$('#rc').textContent=0;return}
  const f=$('#q').value.toLowerCase(),L=$('#rl');L.replaceChildren();
  if(!ACCTS.length){L.append(el('div',{style:'padding:8px'},el('p',{text:'Add a GitHub token to list your repositories.'}),tokenForm()));$('#rc').textContent=0;return}
  if(msg){L.append(el('p',{class:'mute',style:'padding:8px',text:msg}));return}
  const rs=REPOS.filter(r=>r.name.toLowerCase().includes(f));$('#rc').textContent=REPOS.length;$('#rc').title=rs.length+' shown';
  if(!rs.length)L.append(el('p',{class:'mute',style:'padding:8px',text:REPOS.length?'No repository matches that filter.':'No repositories found.'}));
- for(const r of rs)L.append(el('button',{class:'row'+(R&&R.id===r.id?' on':''),onclick:()=>openRepo(r)},ic(r.private?'lock':'repo'),el('span',{class:'n',text:r.name,title:r.full_name}),el('small',{text:new Date(r.pushed_at||r.updated_at).toLocaleDateString()})));}
+ for(const r of rs)L.append(el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},el('button',{class:'row'+(R&&R.id===r.id?' on':''),style:'flex:1;min-width:0',onclick:()=>openRepo(r)},ic(r.private?'lock':'repo'),el('span',{class:'n',text:r.name,title:r.full_name}),el('small',{text:new Date(r.pushed_at||r.updated_at).toLocaleDateString()})),ghLink(r.html_url||'https://github.com/'+r.full_name,'ib','Open '+r.name+' on GitHub',ic('ext'))));}
 $('#q').oninput=()=>renderRepos();$('#rr').onclick=()=>A&&loadRepos();
 function openRepo(r){
  if(ST.size)toast(`Cleared ${ST.size} staged item(s) when switching repository.`);ST.clear();
- R=r;BR=r.default_branch;PATH='';BRS=[BR];renderRepos();renderInsp();loadDir();setStat();
+ R=r;BR=r.default_branch;PATH='';VF=null;vctl?.abort();BRS=[BR];renderRepos();renderInsp();loadDir();setStat();
  rp('/branches?per_page=100').then(b=>{BRS=b.map(x=>x.name);renderMain()}).catch(()=>{});
  if(innerWidth<=700){document.body.classList.add('noside');syncRail()}}
 async function loadDir(){
@@ -196,12 +200,12 @@ async function loadDir(){
  try{const d=await rp('/contents/'+enc(PATH)+'?ref='+encodeURIComponent(BR));DIR=Array.isArray(d)?d:[]}
  catch(e){DIR=[];if(e.status!==404)toast('Could not read folder: '+e.message,'err')}
  renderMain();setStat()}
-function go(p){PATH=p;loadDir()}
+function go(p){VF=null;PATH=p;loadDir()}
 
 /* ---------- main ---------- */
 const main=$('#main');
 function renderMain(){
- main.replaceChildren();
+ main.replaceChildren();if(R&&VF)return renderViewer();
  if(!R){const st=(d,t,b)=>el('div',{class:'step'+(d?' done':'')},el('span',{class:'k'},d?ic('check'):''),el('span',{},t),...(b?[el('span',{class:'sp'}),b]:[]));
   main.append(el('div',{class:'card'},el('h2',{text:'Push many files in one commit'}),el('p',{class:'mute',text:'Upload past the 100-file web limit and keep empty folders with a placeholder file.'}),
   st(ACCTS.length,'Save a GitHub token',ACCTS.length?null:el('button',{class:'btn',text:'Add token',onclick:()=>setView('acct')})),
@@ -212,13 +216,15 @@ function renderMain(){
  PATH.split('/').filter(Boolean).forEach((s,i,a)=>cr.append(el('i',{text:'/'}),el('button',{text:s,onclick:()=>go(a.slice(0,i+1).join('/'))})));
  const nf=el('input',{type:'text',placeholder:'New empty folder',style:'width:170px','aria-label':'New empty folder name'});
  const addF=()=>{if(clean(nf.value)){stage(clean(nf.value)+'/'+keep(),null);nf.value='';afterStage()}};nf.onkeydown=e=>e.key==='Enter'&&addF();
- main.append(el('div',{class:'bar'},bs,cr,el('button',{class:'btn',onclick:()=>$('#fIn').click()},ic('file'),'Add files'),el('button',{class:'btn',onclick:()=>$('#dIn').click()},ic('folder'),'Add folder'),nf,el('button',{class:'btn',onclick:addF,text:'Create'})));
+ main.append(el('div',{class:'bar'},bs,cr,ghLink(ghUrl('tree',PATH),'ib',PATH?'Open this folder on GitHub':'Open this repository on GitHub',ic('ext')),el('button',{class:'btn',onclick:()=>$('#fIn').click()},ic('file'),'Add files'),el('button',{class:'btn',onclick:()=>$('#dIn').click()},ic('folder'),'Add folder'),nf,el('button',{class:'btn',onclick:addF,text:'Create'})));
  const body=el('div',{style:'padding:12px 16px'});
  if(DIR===null)body.append(el('p',{class:'mute',text:'Loading…'}));
  else{
   if(PATH)body.append(el('button',{class:'row',onclick:()=>go(PATH.split('/').slice(0,-1).join('/'))},ic('folder'),el('span',{class:'n',text:'..'})));
   const s=[...DIR].sort((a,b)=>(a.type==='dir'?0:1)-(b.type==='dir'?0:1)||a.name.localeCompare(b.name));
-  for(const f of s)body.append(f.type==='dir'?el('button',{class:'row',onclick:()=>go(f.path)},ic('folder'),el('span',{class:'n',text:f.name})):el('div',{class:'row mute'},ic('file'),el('span',{class:'n',text:f.name}),el('small',{text:sz(f.size||0)})));
+  for(const f of s){const d=f.type==='dir';body.append(el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},
+   el('button',{class:'row',style:'flex:1;min-width:0',onclick:()=>d?go(f.path):openFile(f)},ic(d?'folder':'file'),el('span',{class:'n',text:f.name}),...(d?[]:[el('small',{text:sz(f.size||0)})])),
+   el('button',{class:'ib',title:d?'Copy path':'Copy raw file path','aria-label':(d?'Copy path of ':'Copy raw file path of ')+f.name,onclick:()=>d?copy(f.path,'Path copied'):copy(rawUrl(f),'Raw file path copied')},ic('copy')),ghLink(ghUrl(d?'tree':'blob',f.path),'ib','Open '+f.name+' on GitHub',ic('ext'))))}
   if(!DIR.length)body.append(el('p',{class:'mute',text:'This folder is empty or does not exist yet. Files you add will create it.'}))}
  main.append(body);}
 let dc=0;
@@ -237,6 +243,45 @@ function stage(rel,f){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_Store|Thumbs
 function afterStage(){renderInsp();if(ST.size)document.body.classList.remove('noinsp')}
 $('#fIn').onchange=e=>{for(const f of e.target.files)stage(f.name,f);e.target.value='';afterStage()};
 $('#dIn').onchange=e=>{for(const f of e.target.files)stage(f.webkitRelativePath||f.name,f);e.target.value='';afterStage()};
+
+/* ---------- open on GitHub ---------- */
+const ghUrl=(kind,path)=>`https://github.com/${R.full_name}/${kind}/${enc(BR)}${path?'/'+enc(path):''}`;
+const rawUrl=f=>f.download_url||`https://raw.githubusercontent.com/${R.full_name}/${enc(BR)}/${enc(f.path)}`;
+const ghLink=(href,cls,label,...k)=>el('a',{class:cls,href,target:'_blank',rel:'noopener noreferrer',title:label,'aria-label':label},...k);
+
+/* ---------- file viewer ---------- */
+const BIN=/\.(png|jpe?g|gif|webp|bmp|ico|pdf|zip|gz|tgz|7z|rar|tar|exe|dll|so|dylib|bin|woff2?|ttf|otf|eot|mp[34]|mov|avi|mkv|wav|flac|ogg|webm|psd|class|jar|wasm|pyc|sqlite|db)$/i;
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m||'Copied')}catch{toast('The browser blocked clipboard access.','err')}}
+function openFile(f){
+ if(f.type!=='file')return toast('Only regular files can be previewed.');
+ vctl?.abort();VF={f,k:'load'};
+ if(BIN.test(f.name))VF.k='bin';else if(!f.size)VF.k='empty';else if(f.size>+P.viewMax)VF.k='big';else{loadFile();return}
+ renderViewer()}
+async function loadFile(){
+ const f=VF.f,c=vctl=new AbortController(),cap=Math.min(f.size,+P.viewMax);VF.k='load';renderViewer();
+ try{
+  const r=await fetch('https://api.github.com/repos/'+R.full_name+'/contents/'+enc(f.path)+'?ref='+encodeURIComponent(BR),{signal:c.signal,headers:{Authorization:'Bearer '+A.token,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'}});
+  if(!r.ok)throw new Error(r.status+' '+r.statusText);
+  const rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(got>=cap){rd.cancel().catch(()=>{});break}}
+  const u=new Uint8Array(Math.min(got,cap));let o=0;for(const x of parts){if(o>=u.length)break;const y=x.subarray(0,u.length-o);u.set(y,o);o+=y.length}
+  const t=u.subarray(0,8192).includes(0)?null:new TextDecoder().decode(u),h=t&&t.slice(0,20000);
+  if(t===null||(h.match(/\uFFFD/g)||[]).length>h.length*.02)VF.k='bin';
+  else{VF.k='text';VF.text=t;VF.note=f.size>cap?`Showing the first ${sz(cap)} of ${sz(f.size)}.`:''}
+ }catch(e){if(e.name==='AbortError')return;VF.k='err';VF.msg=e.message}
+ if(VF&&VF.f===f)renderViewer()}
+function renderViewer(){
+ const f=VF.f,k=VF.k;main.replaceChildren();
+ const wr=el('input',{type:'checkbox',id:'vwr',onchange:e=>{P.wrap=e.target.checked;sp();$('.code')?.classList.toggle('wrap',P.wrap)}});wr.checked=!!P.wrap;
+ main.append(el('div',{class:'bar'},el('button',{class:'btn',onclick:()=>{vctl?.abort();VF=null;renderMain()}},ic('back'),'Back'),el('strong',{text:f.name,title:f.path}),el('small',{class:'mute',text:sz(f.size||0)}),el('span',{class:'sp'}),
+  el('label',{for:'vwr',class:'mute',style:'display:flex;gap:6px;align-items:center'},wr,'Wrap'),
+  el('button',{class:'btn',onclick:()=>copy(rawUrl(f),'Raw file path copied')},ic('copy'),'Copy raw path'),
+  ghLink(ghUrl('blob',f.path),'btn','Open this file on GitHub',ic('ext'),'Open on GitHub'),
+  el('button',{class:'btn',onclick:()=>copy(f.path,'Repo path copied'),text:'Copy repo path'}),
+  ...(k==='text'?[el('button',{class:'btn',onclick:()=>copy(VF.text,'Text copied'),text:'Copy text'})]:[])));
+ if(k==='text'){if(VF.note)main.append(el('div',{class:'mute',style:'padding:8px 16px;border-bottom:1px solid var(--line)',text:VF.note}));main.append(el('pre',{class:'code'+(P.wrap?' wrap':''),tabindex:'0','aria-label':'File contents',text:VF.text}));return}
+ const m={load:'Loading…',big:`${f.name} is ${sz(f.size)}, above your ${sz(+P.viewMax)} preview limit. Only the first ${sz(+P.viewMax)} would be loaded.`,bin:'This looks like a binary file, so it is not shown as text.',empty:'This file is empty.',err:'Could not load the file: '+(VF.msg||'')}[k];
+ main.append(el('div',{style:'padding:24px 16px'},el('p',{class:k==='err'?'err':'mute',text:m}),...(k==='big'?[el('button',{class:'btn p',text:'Load first '+sz(+P.viewMax),onclick:loadFile})]:[]))) }
 
 /* ---------- upload panel ---------- */
 let MSG=null;
@@ -309,10 +354,12 @@ function resizer(h,panel,key,min,max,def,dir){
 resizer($('#rzS'),$('#side'),'sideW',220,600,320,1);resizer($('#rzI'),$('#insp'),'inspW',320,560,380,-1);
 
 /* ---------- settings (registry drives rendering and search) ---------- */
-const CATS=[['accounts','Accounts'],['appearance','Appearance'],['upload','Upload'],['data','Data'],['about','About']];
+const CATS=[['accounts','Accounts'],['appearance','Appearance'],['upload','Upload'],['viewer','File viewer'],['data','Data'],['about','About']];
 const sel=(key,l,h,k,o)=>({c:'appearance',key,l,h,k,t:'select',o});
 const S=[
  {c:'accounts',l:'Saved tokens',h:'Tokens stay in this browser. Pick one from the header to switch account.',k:'pat token login account sign in github',t:'accounts'},
+ {c:'accounts',l:'Token encryption',h:'Encrypt saved tokens with Windows Hello (or a passphrase).',k:'lock security passkey windows hello passphrase encrypt protect',t:'security'},
+ {c:'accounts',key:'lockMin',l:'Auto-lock',h:'Lock encrypted tokens after this long without activity.',k:'timeout idle inactivity',t:'select',o:[['0','Never'],['5','5 minutes'],['15','15 minutes'],['30','30 minutes'],['60','1 hour']]},
  sel('mode','Colour mode','Follow the device or choose a fixed mode.','dark night light theme system',[['system','System'],['light','Light'],['dark','Dark']]),
  {c:'appearance',l:'Theme',h:`Choose from ${TH.length} themes. Picking one also sets the mode to match it.`,k:'palette colours '+TH.map(t=>t.n).join(' '),t:'themes'},
  {c:'appearance',l:'Accent colour',h:'Overrides the theme accent for buttons, links and focus rings.',k:'color highlight custom',t:'accent'},
@@ -325,11 +372,13 @@ const S=[
  {c:'upload',key:'par',l:'Parallel uploads',h:'Lower this if GitHub reports rate limits.',k:'concurrency speed',t:'select',o:[['2','2'],['4','4'],['8','8']]},
  {c:'upload',key:'junk',l:'Skip system files',h:'Ignore .DS_Store, Thumbs.db and desktop.ini.',k:'ignore junk',t:'toggle'},
  {c:'upload',key:'msg',l:'Default commit message',h:'Used when you do not type one in the upload panel.',k:'commit',t:'text'},
- {c:'data',l:'Forget all tokens',h:'Removes every saved token from this browser.',k:'delete remove sign out clear',t:'btn',bt:'Forget tokens',a:()=>{if(confirm('Remove all saved tokens from this browser?')){ACCTS=[];A=null;R=null;save('ghu.tokens',[]);buildAcct();renderRepos();renderMain();renderInsp();setStat();renderSettingsAccts?.();toast('Tokens removed')}}},
+ {c:'viewer',key:'viewMax',l:'Preview size limit',h:'Larger files are never loaded automatically; you can load just the first part. This protects the browser from huge files.',k:'text file viewer large memory crash',t:'select',o:[['262144','256 KB'],['1048576','1 MB'],['5242880','5 MB']]},
+ {c:'viewer',key:'wrap',l:'Wrap long lines',h:'Wrap lines in the file viewer instead of scrolling sideways.',k:'word wrap text',t:'toggle'},
+ {c:'data',l:'Forget all tokens',h:'Removes every saved token from this browser.',k:'delete remove sign out clear',t:'btn',bt:'Forget tokens',a:()=>{if(confirm('Remove all saved tokens from this browser?')){ACCTS=[];A=null;R=null;saveTokens();buildAcct();renderRepos();renderMain();renderInsp();setStat();renderSettingsAccts?.();toast('Tokens removed')}}},
  {c:'data',l:'Reset settings',h:'Restores appearance and upload preferences. Tokens are kept.',k:'default restore',t:'btn',bt:'Reset settings',a:()=>{if(confirm('Reset all settings to defaults?')){P={...D,acct:P.acct};sp();applyTheme();location.reload()}}},
  {c:'about',l:'About',h:'Bulk Push uploads through the GitHub Git Data API, so one commit can hold any number of files. Everything runs in your browser.',k:'version help info',t:'none'}];
 let renderSettingsAccts;
-function acctPanel(){const w=el('div');renderSettingsAccts=()=>{w.replaceChildren(...ACCTS.map(a=>el('div',{class:'row',style:'padding-left:0'},el('span',{class:'n',text:a.login+(A&&A.login===a.login?' (in use)':'')}),el('button',{class:'btn',text:'Use',onclick:()=>{selectAcct(a.login);renderSettingsAccts()}}),el('button',{class:'btn d',text:'Remove',onclick:()=>{if(confirm('Remove the token for '+a.login+'?')){ACCTS=ACCTS.filter(x=>x!==a);save('ghu.tokens',ACCTS);if(A===a){A=null;R=null;renderMain();renderRepos()}buildAcct();renderSettingsAccts()}}}))),ACCTS.length?'':el('p',{class:'mute',text:'No saved tokens yet.'}),el('label',{class:'l',text:'Add a personal access token'}),tokenForm())};renderSettingsAccts();return w}
+function acctPanel(){const w=el('div');renderSettingsAccts=()=>{w.replaceChildren(...ACCTS.map(a=>el('div',{class:'row',style:'padding-left:0'},el('span',{class:'n',text:a.login+(A&&A.login===a.login?' (in use)':'')}),el('button',{class:'btn',text:'Use',onclick:()=>{selectAcct(a.login);renderSettingsAccts()}}),el('button',{class:'btn d',text:'Remove',onclick:()=>{if(confirm('Remove the token for '+a.login+'?')){ACCTS=ACCTS.filter(x=>x!==a);saveTokens();if(A===a){A=null;R=null;renderMain();renderRepos()}buildAcct();renderSettingsAccts()}}}))),ACCTS.length?'':el('p',{class:'mute',text:'No saved tokens yet.'}),el('label',{class:'l',text:'Add a personal access token'}),tokenForm())};renderSettingsAccts();return w}
 function themePanel(){let q='',f='all';const w=el('div'),g=el('div',{class:'tg'}),qi=el('input',{type:'search','aria-label':'Search themes',placeholder:'Search themes',oninput:e=>{q=e.target.value.toLowerCase();draw()}}),ch=el('div',{class:'chips'});
  const draw=()=>{const L=TH.filter(t=>t.n.toLowerCase().includes(q)&&(f==='all'||(f==='dark')===isDark(t)));cnt.textContent=L.length+' themes';
   g.replaceChildren(...L.map(t=>{const d=isDark(t),fg=d?'#e9edf0':'#1c2024';return el('button',{class:'tc','aria-pressed':String(P.theme===t.n),onclick:()=>{P.theme=t.n;P.mode=d?'dark':'light';sp();applyTheme();draw();toast(`${t.n} (${P.mode})`)}},el('div',{class:'tp',style:`background:${t.b}`},el('i',{style:`width:60%;background:${fg};opacity:.7`}),el('i',{style:`width:35%;background:${t.a}`})),(P.theme===t.n?'✓ ':'')+t.n)}));
@@ -338,7 +387,7 @@ function themePanel(){let q='',f='all';const w=el('div'),g=el('div',{class:'tg'}
  w.append(qi,ch,g);draw();return w}
 function accentPanel(){const w=el('div',{class:'sw'}),draw=()=>{w.replaceChildren(...'536dfe 2563eb 7c3aed c026d3 e11d48 ef4444 f97316 f59e0b 16a34a 0d9488 0891b2 475569'.split(' ').map(c=>el('button',{style:'background:#'+c,'aria-label':'Accent #'+c,'aria-pressed':String(P.accent==='#'+c),onclick:()=>{P.accent='#'+c;sp();applyTheme();draw()}})),el('input',{type:'color','aria-label':'Custom accent',value:P.accent||'#536dfe',oninput:e=>{P.accent=e.target.value;sp();applyTheme()}}),el('button',{class:'btn',text:'Reset',onclick:()=>{P.accent='';sp();applyTheme();draw()}}))};draw();return w}
 function ctl(s,id){
- if(s.t==='accounts')return acctPanel();if(s.t==='themes')return themePanel();if(s.t==='accent')return accentPanel();if(s.t==='none')return el('span');
+ if(s.t==='accounts')return acctPanel();if(s.t==='security')return secPanel();if(s.t==='themes')return themePanel();if(s.t==='accent')return accentPanel();if(s.t==='none')return el('span');
  if(s.t==='btn')return el('button',{class:'btn d',text:s.bt,onclick:s.a});
  if(s.t==='toggle'){const i=el('input',{type:'checkbox',id,onchange:()=>{P[s.key]=i.checked;sp()}});i.checked=!!P[s.key];return i}
  if(s.t==='select'){const i=el('select',{id,onchange:()=>{P[s.key]=i.value;sp();applyTheme()}},...s.o.map(o=>el('option',{value:o[0],text:o[1]})));i.value=String(P[s.key]);return i}
@@ -373,8 +422,71 @@ sres.onpointermove=e=>{const o=e.target.closest('.res');if(o&&+o.dataset.i!==act
 dlg.onkeydown=e=>{if(e.key==='/'&&!e.target.matches('input,textarea,select')){e.preventDefault();sq.focus()}};
 dlg.onclick=e=>{if(e.target===dlg)dlg.close()};dlg.onclose=()=>endSearch();
 
+/* ---------- token protection (Windows Hello via WebAuthn PRF, or passphrase) ---------- */
+let KEY=null,VAULT=null,LOCKED=false,secDraw=null,idle;
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n)),b64e=u=>btoa(String.fromCharCode(...u)),b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const aes=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+async function passKey(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(key,obj){const iv=rnd(12),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return{i:b64e(iv),d:b64e(new Uint8Array(ct))}}
+async function openV(key,v){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(v.i)},key,b64d(v.d))))}
+const originOk=()=>location.protocol==='https:'||/^(.+\.)?localhost$/.test(location.hostname);
+const originName=()=>location.protocol==='file:'?'a local file (file://)':location.origin;
+const badOrigin=()=>`This page is running from ${originName()}, and browsers only allow Windows Hello on HTTPS pages (such as your github.io address) or http://localhost. Open the page from its GitHub Pages address instead of from a file.`;
+const canHello=async()=>{try{return originOk()&&!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch{return false}};
+async function prfKey(id,salt){
+ const a=await navigator.credentials.get({publicKey:{challenge:rnd(32),rpId:location.hostname,allowCredentials:[{type:'public-key',id}],userVerification:'required',timeout:60000,extensions:{prf:{eval:{first:salt}}}}});
+ const r=a.getClientExtensionResults().prf?.results?.first;if(!r)throw new Error('PRF unsupported');return aes(r)}
+async function makeCred(){
+ const c=await navigator.credentials.create({publicKey:{rp:{name:'Bulk Push',id:location.hostname},user:{id:rnd(16),name:'bulk-push',displayName:'Bulk Push tokens'},challenge:rnd(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,extensions:{prf:{}}}});
+ if(c.getClientExtensionResults().prf?.enabled===false)throw new Error('PRF unsupported');return new Uint8Array(c.rawId)}
+async function saveTokens(){
+ if(LOCKED)return;
+ if(KEY){try{VAULT={...VAULT,...await seal(KEY,ACCTS)};save('ghu.vault',VAULT)}catch(e){toast('Could not encrypt tokens: '+e.message,'err')}}
+ else save('ghu.tokens',ACCTS)}
+async function protect(mode,pw){
+ const v={v:1,m:mode,s:b64e(rnd(32))};let key;
+ if(mode==='prf'){const id=await makeCred();v.c=b64e(id);key=await prfKey(id,b64d(v.s))}else key=await passKey(pw,b64d(v.s));
+ Object.assign(v,await seal(key,ACCTS));
+ if(JSON.stringify(await openV(key,v))!==JSON.stringify(ACCTS))throw new Error('Verification failed, nothing was changed.');
+ save('ghu.vault',v);try{localStorage.removeItem('ghu.tokens')}catch{}
+ KEY=key;VAULT=v;secDraw?.();bump();toast('Tokens encrypted with '+(mode==='prf'?'Windows Hello':'your passphrase'))}
+async function unlock(pw){
+ const v=VAULT,key=v.m==='prf'?await prfKey(b64d(v.c),b64d(v.s)):await passKey(pw||'',b64d(v.s));let t;
+ try{t=await openV(key,v)}catch{throw new Error(v.m==='pass'?'Wrong passphrase.':'Could not decrypt with this passkey.')}
+ KEY=key;ACCTS=t;LOCKED=false;buildAcct();renderRepos();const f=ACCTS.find(a=>a.login===P.acct)||ACCTS[0];if(f)selectAcct(f.login);secDraw?.();bump()}
+function lockNow(){
+ if(!KEY)return;if(busy){bump();return}
+ ACCTS=[];A=null;R=null;REPOS=[];VF=null;ST.clear();PATH='';KEY=null;LOCKED=true;buildAcct();renderRepos();renderMain();renderInsp();setStat();secDraw?.();showLock('locked')}
+function turnOff(){if(!KEY||!confirm('Store tokens unencrypted again?'))return;save('ghu.tokens',ACCTS);try{localStorage.removeItem('ghu.vault')}catch{}KEY=VAULT=null;secDraw?.();toast('Encryption turned off')}
+function forget(){if(!confirm('Delete the encrypted tokens? You will need to add your GitHub tokens again.'))return;try{localStorage.removeItem('ghu.vault')}catch{}VAULT=null;KEY=null;LOCKED=false;ACCTS=[];$('#lk').close();buildAcct();renderRepos();renderMain();secDraw?.()}
+const bump=()=>{clearTimeout(idle);if(KEY&&+P.lockMin)idle=setTimeout(lockNow,P.lockMin*6e4)};
+['pointerdown','keydown'].forEach(e=>addEventListener(e,bump,{passive:true}));
+$('#acct').onclick=()=>LOCKED&&showLock('locked');
+$('#lk').oncancel=e=>{if(LOCKED)e.preventDefault()};$('#lk').onclose=()=>{if(LOCKED)setTimeout(()=>showLock('locked'),0)};
+function secPanel(){const w=el('div'),draw=()=>{
+ const m=LOCKED?'Locked':KEY?(VAULT.m==='prf'?'Encrypted with Windows Hello':'Encrypted with a passphrase'):'Not encrypted';
+ w.replaceChildren(el('p',{style:'margin:0 0 8px',text:'Status: '+m}),el('div',{class:'tf'},...(LOCKED?[el('button',{class:'btn p',text:'Unlock',onclick:()=>{dlg.close();showLock('locked')}})]:KEY?[el('button',{class:'btn',text:'Lock now',onclick:()=>{dlg.close();lockNow()}}),el('button',{class:'btn d',text:'Turn off encryption',onclick:turnOff})]:[el('button',{class:'btn p',text:'Encrypt tokens',onclick:()=>{dlg.close();showLock('found')}})])))};
+ secDraw=draw;draw();return w}
+async function showLock(st,msg,auto){
+ const d=$('#lk'),err=el('p',{class:'err',style:'min-height:1.4em;margin:8px 0',text:msg||''});let on=0;
+ const run=async f=>{if(on)return;on=1;err.textContent='';try{await f();d.close()}catch(e){err.textContent=e.name==='SecurityError'||/HTTPS origins/.test(e.message)?badOrigin():e.name==='NotAllowedError'?'Cancelled or timed out. Try again.':/PRF/.test(e.message)?'Windows Hello encryption is not supported by this Windows/browser combination. Update Windows (February 2026 or later) and Chrome/Edge 147+, or use a passphrase.':e.message}on=0};
+ const pw=ph=>el('input',{type:'password',autocomplete:'off',placeholder:ph,'aria-label':ph,style:'margin-top:8px'}),btn=(t,f,c='btn')=>el('button',{class:c,text:t,onclick:f}),
+  row=(...b)=>el('div',{class:'tf',style:'flex-wrap:wrap;justify-content:flex-end;margin-top:14px'},...b),
+  box=(...k)=>d.replaceChildren(el('div',{style:'padding:20px;width:100%'},...k)),h=t=>el('h2',{style:'margin:0 0 6px',text:t}),pp=t=>el('p',{class:'mute',style:'margin:0',text:t});
+ if(st==='found'){const ok=await canHello();
+  box(h('Encrypt your saved tokens'),pp(`${ACCTS.length} token(s) are stored unencrypted in this browser. Encrypt them so they can only be read after you verify with Windows Hello.`),...(ok?[]:[pp(originOk()?'Windows Hello is not available here. It needs to be set up on this device, and a browser that supports it.':badOrigin())]),err,
+   row(btn('Not now',()=>d.close()),btn('Use a passphrase',()=>showLock('setpass')),...(ok?[btn('Encrypt with Windows Hello',()=>run(()=>protect('prf')),'btn p')]:[])))}
+ else if(st==='setpass'){const a=pw('Passphrase (8+ characters)'),b=pw('Repeat passphrase');
+  box(h('Choose a passphrase'),pp('You type it each session. If you forget it the tokens cannot be recovered; you would add them again.'),a,b,err,
+   row(btn('Back',()=>showLock('found')),btn('Encrypt',()=>run(async()=>{if(a.value.length<8)throw new Error('Use at least 8 characters.');if(a.value!==b.value)throw new Error('The passphrases do not match.');await protect('pass',a.value)}),'btn p')))}
+ else{const isP=VAULT.m==='pass',a=pw('Passphrase'),go=()=>run(()=>unlock(a.value));a.onkeydown=e=>e.key==='Enter'&&go();
+  box(h('Tokens are locked'),pp(isP?'Enter your passphrase to unlock your saved tokens.':'Verify with Windows Hello to unlock your saved tokens.'),...(isP?[a]:[]),err,row(btn('Forget saved tokens',forget,'btn d'),btn(isP?'Unlock':'Unlock with Windows Hello',go,'btn p')));
+  if(auto&&!isP)setTimeout(go,200)}
+ if(!d.open)d.showModal()}
+
 /* ---------- start ---------- */
+VAULT=load('ghu.vault',null);if(VAULT){LOCKED=true;ACCTS=[]}
 applyTheme();initSettings();buildAcct();renderMain();renderInsp();renderRepos();
 if(window.innerWidth<=900)document.body.classList.add('noinsp');
-const first=ACCTS.find(a=>a.login===P.acct)||ACCTS[0];if(first)selectAcct(first.login);
+if(LOCKED)showLock('locked','',true);else{const first=ACCTS.find(a=>a.login===P.acct)||ACCTS[0];if(first)selectAcct(first.login);if(ACCTS.length)showLock('found')}
 </script></body></html>
