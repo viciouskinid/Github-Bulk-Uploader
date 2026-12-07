@@ -75,7 +75,7 @@ label.l{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 #sb #sbr{display:none}.sh{grid-template-columns:1fr auto;grid-template-areas:"t c" "s s"}.settings{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
 .sbody{display:flex;flex-direction:column}.snav{flex-direction:row;border:0;border-bottom:1px solid var(--line)}.ss input{height:44px;font-size:16px}}
 @media(pointer:coarse){.ib,.btn,.row,select{min-height:44px;min-width:44px}}
-a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.code{margin:0;flex:1;min-height:0;overflow:auto;padding:14px 16px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;background:var(--surf)}.code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36ch}#acct[data-l]{cursor:pointer;color:var(--bad)}
+a.ib,a.btn{text-decoration:none}a.btn{color:inherit}textarea.code{border:0;resize:none;color:inherit;display:block;width:100%;outline-offset:-2px}.code{margin:0;flex:1;min-height:0;overflow:auto;padding:14px 16px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;background:var(--surf)}.code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36ch}#acct[data-l]{cursor:pointer;color:var(--bad)}
 .reduce *,.reduce *::before{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
@@ -224,7 +224,7 @@ function renderMain(){
   const s=[...DIR].sort((a,b)=>(a.type==='dir'?0:1)-(b.type==='dir'?0:1)||a.name.localeCompare(b.name));
   for(const f of s){const d=f.type==='dir';body.append(el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},
    el('button',{class:'row',style:'flex:1;min-width:0',onclick:()=>d?go(f.path):openFile(f)},ic(d?'folder':'file'),el('span',{class:'n',text:f.name}),...(d?[]:[el('small',{text:sz(f.size||0)})])),
-   el('button',{class:'ib',title:d?'Copy path':'Copy raw file path','aria-label':(d?'Copy path of ':'Copy raw file path of ')+f.name,onclick:()=>d?copy(f.path,'Path copied'):copy(rawUrl(f),'Raw file path copied')},ic('copy')),ghLink(ghUrl(d?'tree':'blob',f.path),'ib','Open '+f.name+' on GitHub',ic('ext'))))}
+   ...(f.type==='file'?[el('button',{class:'ib',title:'Copy raw file path','aria-label':'Copy raw file path of '+f.name,onclick:()=>copy(rawUrl(f),'Raw file path copied')},ic('copy'))]:[]),ghLink(ghUrl(d?'tree':'blob',f.path),'ib','Open '+f.name+' on GitHub',ic('ext'))))}
   if(!DIR.length)body.append(el('p',{class:'mute',text:'This folder is empty or does not exist yet. Files you add will create it.'}))}
  main.append(body);}
 let dc=0;
@@ -267,21 +267,44 @@ async function loadFile(){
   const u=new Uint8Array(Math.min(got,cap));let o=0;for(const x of parts){if(o>=u.length)break;const y=x.subarray(0,u.length-o);u.set(y,o);o+=y.length}
   const t=u.subarray(0,8192).includes(0)?null:new TextDecoder().decode(u),h=t&&t.slice(0,20000);
   if(t===null||(h.match(/\uFFFD/g)||[]).length>h.length*.02)VF.k='bin';
-  else{VF.k='text';VF.text=t;VF.note=f.size>cap?`Showing the first ${sz(cap)} of ${sz(f.size)}.`:''}
+  else{VF.k='text';const cr=t.includes('\r'),crlf=cr&&!/(^|[^\r])\n/.test(t)&&!/\r(?!\n)/.test(t);
+  VF.crlf=crlf;VF.bom=u[0]===239&&u[1]===187&&u[2]===191;VF.text=crlf?t.replace(/\r\n/g,'\n'):t;VF.edit=false;
+  VF.why=f.size>cap?'the file is larger than the preview limit':t.includes('\uFFFD')?'the file is not valid UTF-8 text':cr&&!crlf?'the file has mixed line endings':!f.sha?'GitHub gave no version id for it':R.permissions&&R.permissions.push===false?'you do not have write access to this repository':'';
+  VF.note=f.size>cap?`Showing the first ${sz(cap)} of ${sz(f.size)}.`:''}
  }catch(e){if(e.name==='AbortError')return;VF.k='err';VF.msg=e.message}
  if(VF&&VF.f===f)renderViewer()}
+function dirty(){return !!(VF&&VF.edit&&VF.ta&&VF.ta.value!==VF.text)}
+addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
+const b64u8=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+async function saveEdit(btn){
+ const f=VF.f,v=VF.ta.value;if(v===VF.text)return toast('No changes to save.');
+ btn.disabled=true;
+ try{
+  const u=new TextEncoder().encode((VF.bom?'\uFEFF':'')+(VF.crlf?v.replace(/\n/g,'\r\n'):v));
+  const r=await rp('/contents/'+enc(f.path),'PUT',{message:(VF.cm||'').trim()||'Update '+f.name,content:b64u8(u),sha:f.sha,branch:BR});
+  f.sha=r.content.sha;f.size=u.length;VF.text=v;VF.edit=false;toast(`Saved as commit ${r.commit.sha.slice(0,7)} on ${BR}`);renderViewer()}
+ catch(e){toast('Could not save: '+(e.status===409?'the file changed on GitHub since you opened it. Copy your text, go Back, and reopen the file.':e.message),'err');btn.disabled=false}}
 function renderViewer(){
  const f=VF.f,k=VF.k;main.replaceChildren();
- const wr=el('input',{type:'checkbox',id:'vwr',onchange:e=>{P.wrap=e.target.checked;sp();$('.code')?.classList.toggle('wrap',P.wrap)}});wr.checked=!!P.wrap;
- main.append(el('div',{class:'bar'},el('button',{class:'btn',onclick:()=>{vctl?.abort();VF=null;renderMain()}},ic('back'),'Back'),el('strong',{text:f.name,title:f.path}),el('small',{class:'mute',text:sz(f.size||0)}),el('span',{class:'sp'}),
-  el('label',{for:'vwr',class:'mute',style:'display:flex;gap:6px;align-items:center'},wr,'Wrap'),
+ const wr=el('input',{type:'checkbox',id:'vwr',onchange:e=>{P.wrap=e.target.checked;sp();const c=$('.code');if(c){c.classList.toggle('wrap',P.wrap);c.setAttribute('wrap',P.wrap?'soft':'off')}}});wr.checked=!!P.wrap;
+ const wrap=el('label',{for:'vwr',class:'mute',style:'display:flex;gap:6px;align-items:center'},wr,'Wrap'),
+  back=el('button',{class:'btn',onclick:()=>{if(dirty()&&!confirm('Discard your unsaved changes?'))return;vctl?.abort();VF=null;renderMain()}},ic('back'),'Back');
+ if(k==='text'&&VF.edit){
+  const cm=el('input',{type:'text',value:VF.cm,'aria-label':'Commit message',style:'flex:1;min-width:160px;width:auto',oninput:e=>VF.cm=e.target.value}),
+   sv=el('button',{class:'btn p',text:'Save commit',onclick:()=>saveEdit(sv)}),
+   ta=el('textarea',{class:'code'+(P.wrap?' wrap':''),wrap:P.wrap?'soft':'off',spellcheck:'false','aria-label':'Edit file contents',onkeydown:e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveEdit(sv)}}});
+  ta.value=VF.text;VF.ta=ta;
+  main.append(el('div',{class:'bar'},back,el('strong',{text:f.name,title:f.path}),cm,wrap,el('button',{class:'btn',text:'Cancel',onclick:()=>{if(dirty()&&!confirm('Discard your unsaved changes?'))return;VF.edit=false;renderViewer()}}),sv),
+   el('div',{class:'mute',style:'padding:6px 16px;border-bottom:1px solid var(--line)',text:`Editing ${f.path}. Saving makes a commit on ${BR}.`}),ta);ta.focus();return}
+ main.append(el('div',{class:'bar'},back,el('strong',{text:f.name,title:f.path}),el('small',{class:'mute',text:sz(f.size||0)}),el('span',{class:'sp'}),wrap,
   el('button',{class:'btn',onclick:()=>copy(rawUrl(f),'Raw file path copied')},ic('copy'),'Copy raw path'),
   ghLink(ghUrl('blob',f.path),'btn','Open this file on GitHub',ic('ext'),'Open on GitHub'),
   el('button',{class:'btn',onclick:()=>copy(f.path,'Repo path copied'),text:'Copy repo path'}),
-  ...(k==='text'?[el('button',{class:'btn',onclick:()=>copy(VF.text,'Text copied'),text:'Copy text'})]:[])));
- if(k==='text'){if(VF.note)main.append(el('div',{class:'mute',style:'padding:8px 16px;border-bottom:1px solid var(--line)',text:VF.note}));main.append(el('pre',{class:'code'+(P.wrap?' wrap':''),tabindex:'0','aria-label':'File contents',text:VF.text}));return}
+  ...(k==='text'?[el('button',{class:'btn',onclick:()=>copy(VF.crlf?VF.text.replace(/\n/g,'\r\n'):VF.text,'Text copied'),text:'Copy text'}),
+   ...(VF.why?[]:[el('button',{class:'btn p',onclick:()=>{VF.edit=true;VF.cm='Update '+f.name;renderViewer()},text:'Edit'})])]:[])));
+ if(k==='text'){const n=[VF.note,VF.why&&'Read-only: '+VF.why+'.'].filter(Boolean).join(' ');if(n)main.append(el('div',{class:'mute',style:'padding:8px 16px;border-bottom:1px solid var(--line)',text:n}));main.append(el('pre',{class:'code'+(P.wrap?' wrap':''),tabindex:'0','aria-label':'File contents',text:VF.text}));return}
  const m={load:'Loading…',big:`${f.name} is ${sz(f.size)}, above your ${sz(+P.viewMax)} preview limit. Only the first ${sz(+P.viewMax)} would be loaded.`,bin:'This looks like a binary file, so it is not shown as text.',empty:'This file is empty.',err:'Could not load the file: '+(VF.msg||'')}[k];
- main.append(el('div',{style:'padding:24px 16px'},el('p',{class:k==='err'?'err':'mute',text:m}),...(k==='big'?[el('button',{class:'btn p',text:'Load first '+sz(+P.viewMax),onclick:loadFile})]:[]))) }
+ main.append(el('div',{style:'padding:24px 16px'},el('p',{class:k==='err'?'err':'mute',text:m}),...(k==='big'?[el('button',{class:'btn p',text:'Load first '+sz(+P.viewMax),onclick:loadFile})]:[])))}
 
 /* ---------- upload panel ---------- */
 let MSG=null;
@@ -455,7 +478,7 @@ async function unlock(pw){
  try{t=await openV(key,v)}catch{throw new Error(v.m==='pass'?'Wrong passphrase.':'Could not decrypt with this passkey.')}
  KEY=key;ACCTS=t;LOCKED=false;buildAcct();renderRepos();const f=ACCTS.find(a=>a.login===P.acct)||ACCTS[0];if(f)selectAcct(f.login);secDraw?.();bump()}
 function lockNow(){
- if(!KEY)return;if(busy){bump();return}
+ if(!KEY)return;if(busy||(VF&&VF.edit)){if(VF&&VF.edit)toast('Locking is postponed while you have an open edit.');bump();return}
  ACCTS=[];A=null;R=null;REPOS=[];VF=null;ST.clear();PATH='';KEY=null;LOCKED=true;buildAcct();renderRepos();renderMain();renderInsp();setStat();secDraw?.();showLock('locked')}
 function turnOff(){if(!KEY||!confirm('Store tokens unencrypted again?'))return;save('ghu.tokens',ACCTS);try{localStorage.removeItem('ghu.vault')}catch{}KEY=VAULT=null;secDraw?.();toast('Encryption turned off')}
 function forget(){if(!confirm('Delete the encrypted tokens? You will need to add your GitHub tokens again.'))return;try{localStorage.removeItem('ghu.vault')}catch{}VAULT=null;KEY=null;LOCKED=false;ACCTS=[];$('#lk').close();buildAcct();renderRepos();renderMain();secDraw?.()}
