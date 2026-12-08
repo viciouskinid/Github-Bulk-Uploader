@@ -75,7 +75,7 @@ label.l{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 #sb #sbr{display:none}.sh{grid-template-columns:1fr auto;grid-template-areas:"t c" "s s"}.settings{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
 .sbody{display:flex;flex-direction:column}.snav{flex-direction:row;border:0;border-bottom:1px solid var(--line)}.ss input{height:44px;font-size:16px}}
 @media(pointer:coarse){.ib,.btn,.row,select{min-height:44px;min-width:44px}}
-a.ib,a.btn{text-decoration:none}a.btn{color:inherit}textarea.code{border:0;resize:none;color:inherit;display:block;width:100%;outline-offset:-2px}.code{margin:0;flex:1;min-height:0;overflow:auto;padding:14px 16px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;background:var(--surf)}.code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36ch}#acct[data-l]{cursor:pointer;color:var(--bad)}
+a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.pw{position:relative;flex:1;min-width:0;display:flex}.pw input{padding-right:42px}.pw .ib{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:32px;height:32px}textarea.code{border:0;resize:none;color:inherit;display:block;width:100%;outline-offset:-2px}.code{margin:0;flex:1;min-height:0;overflow:auto;padding:14px 16px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;background:var(--surf)}.code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36ch}#acct[data-l]{cursor:pointer;color:var(--bad)}
 .reduce *,.reduce *::before{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
@@ -114,7 +114,7 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}textarea.code{border:0;resiz
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a){const v=a[n];n==='class'?e.className=v:n[0]==='o'&&n[1]==='n'?e[n]=v:n==='text'?e.textContent=v:e.setAttribute(n,v)}e.append(...k);return e};
 const IC={repo:'<path d="M6 3h12v15H8a2 2 0 0 0-2 2z"/><path d="M6 20h12"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',sync:'<path d="M20 11A8 8 0 0 0 5 8M4 4v4h4M4 13a8 8 0 0 0 15 3M20 20v-4h-4"/>',check:'<path d="M5 12l5 5 9-10"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
-IC.ext='<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';IC.copy='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>';IC.back='<path d="M15 5l-7 7 7 7"/>';
+IC.eye='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';IC.eyeoff='<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';IC.ext='<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';IC.copy='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>';IC.back='<path d="M15 5l-7 7 7 7"/>';
 const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.innerHTML=IC[n];return s};
 const clean=p=>p.replace(/\\/g,'/').split('/').filter(s=>s&&s!=='.').join('/');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -165,9 +165,13 @@ async function addToken(tok){
  tok=tok.trim();if(!tok)return;if(LOCKED){toast('Unlock your tokens first.','err');return false}
  try{const u=await api('/user',{token:tok});ACCTS=ACCTS.filter(a=>a.login!==u.login);ACCTS.push({login:u.login,token:tok});saveTokens();if(LOCKED)return toast('Unlock your tokens first.','err');toast('Saved token for '+u.login);if(!KEY&&!$('#lk').open)setTimeout(()=>showLock('found'),500);selectAcct(u.login);return true}
  catch(e){toast('Token rejected: '+e.message,'err');return false}}
-function tokenForm(){const i=el('input',{type:'password',autocomplete:'off',placeholder:'github_pat_… or ghp_…','aria-label':'Personal access token'});
+function pwField(label,ph,ac,st){
+ const i=el('input',{type:'password',autocomplete:ac,placeholder:ph,'aria-label':label,spellcheck:'false',autocapitalize:'off'}),b=el('button',{type:'button',class:'ib','aria-label':'Show '+label.toLowerCase(),'aria-pressed':'false',title:'Show'},ic('eye'));
+ b.onclick=()=>{const v=i.type==='password';i.type=v?'text':'password';b.replaceChildren(ic(v?'eyeoff':'eye'));b.setAttribute('aria-pressed',String(v));b.setAttribute('aria-label',(v?'Hide ':'Show ')+label.toLowerCase());b.title=v?'Hide':'Show';i.focus()};
+ return{box:el('div',{class:'pw',style:st||''},i,b),input:i}}
+function tokenForm(){const pf=pwField('Personal access token','github_pat_… or ghp_…','off'),i=pf.input;
  const b=el('button',{class:'btn p',text:'Save token',onclick:async()=>{b.disabled=true;if(await addToken(i.value))i.value='';b.disabled=false;buildAcct();renderSettingsAccts?.()}});
- return el('div',{},el('div',{class:'tf'},i,b),el('p',{class:'mute',style:'font-size:12.5px;margin:6px 0 0'},'Needs Contents: read and write (fine-grained) or repo (classic). Stored in this browser only, as plain text. Get a token: ',el('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener noreferrer',text:'fine-grained (recommended)'}),' or ',el('a',{href:'https://github.com/settings/tokens/new?scopes=repo&description=Bulk%20Push',target:'_blank',rel:'noopener noreferrer',text:'classic'}),'.'))}
+ return el('div',{},el('div',{class:'tf'},pf.box,b),el('p',{class:'mute',style:'font-size:12.5px;margin:6px 0 0'},'Needs Contents: read and write (fine-grained) or repo (classic). Stored in this browser only, as plain text. Get a token: ',el('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener noreferrer',text:'fine-grained (recommended)'}),' or ',el('a',{href:'https://github.com/settings/tokens/new?scopes=repo&description=Bulk%20Push',target:'_blank',rel:'noopener noreferrer',text:'classic'}),'.'))}
 function buildAcct(){const a=$('#acct');a.textContent=LOCKED?'Locked (click to unlock)':A?A.login:'No account';LOCKED?a.setAttribute('data-l',''):a.removeAttribute('data-l');renderAcctView()}
 function removeAcct(a){if(!confirm('Remove the saved token for '+a.login+'?'))return;ACCTS=ACCTS.filter(x=>x!==a);saveTokens();
  if(A===a){A=null;R=null;REPOS=[];ST.clear();if(ACCTS[0])return selectAcct(ACCTS[0].login);renderMain();renderRepos();renderInsp();setStat()}buildAcct();renderSettingsAccts?.()}
@@ -474,8 +478,10 @@ async function protect(mode,pw){
  save('ghu.vault',v);try{localStorage.removeItem('ghu.tokens')}catch{}
  KEY=key;VAULT=v;secDraw?.();bump();toast('Tokens encrypted with '+(mode==='prf'?'Windows Hello':'your passphrase'))}
 async function unlock(pw){
- const v=VAULT,key=v.m==='prf'?await prfKey(b64d(v.c),b64d(v.s)):await passKey(pw||'',b64d(v.s));let t;
- try{t=await openV(key,v)}catch{throw new Error(v.m==='pass'?'Wrong passphrase.':'Could not decrypt with this passkey.')}
+ const v=VAULT;let key=null,t;
+ if(v.m==='prf'){key=await prfKey(b64d(v.c),b64d(v.s));try{t=await openV(key,v)}catch{throw new Error('Could not decrypt with this passkey.')}}
+ else{pw=pw||'';for(const c of new Set([pw,pw.trim(),pw.normalize('NFC'),pw.normalize('NFKC')])){try{const k=await passKey(c,b64d(v.s));t=await openV(k,v);key=k;break}catch{}}
+  if(!key)throw new Error('Wrong passphrase. Use the eye icon to check what you typed.')}
  KEY=key;ACCTS=t;LOCKED=false;buildAcct();renderRepos();const f=ACCTS.find(a=>a.login===P.acct)||ACCTS[0];if(f)selectAcct(f.login);secDraw?.();bump()}
 function lockNow(){
  if(!KEY)return;if(busy||(VF&&VF.edit)){if(VF&&VF.edit)toast('Locking is postponed while you have an open edit.');bump();return}
@@ -491,21 +497,23 @@ function secPanel(){const w=el('div'),draw=()=>{
  w.replaceChildren(el('p',{style:'margin:0 0 8px',text:'Status: '+m}),el('div',{class:'tf'},...(LOCKED?[el('button',{class:'btn p',text:'Unlock',onclick:()=>{dlg.close();showLock('locked')}})]:KEY?[el('button',{class:'btn',text:'Lock now',onclick:()=>{dlg.close();lockNow()}}),el('button',{class:'btn d',text:'Turn off encryption',onclick:turnOff})]:[el('button',{class:'btn p',text:'Encrypt tokens',onclick:()=>{dlg.close();showLock('found')}})])))};
  secDraw=draw;draw();return w}
 async function showLock(st,msg,auto){
- const d=$('#lk'),err=el('p',{class:'err',style:'min-height:1.4em;margin:8px 0',text:msg||''});let on=0;
+ const d=$('#lk'),err=el('p',{class:'err',role:'alert',style:'min-height:1.4em;margin:8px 0',text:msg||''});let on=0,onSub=()=>{},fe=null;
  const run=async f=>{if(on)return;on=1;err.textContent='';try{await f();d.close()}catch(e){err.textContent=e.name==='SecurityError'||/HTTPS origins/.test(e.message)?badOrigin():e.name==='NotAllowedError'?'Cancelled or timed out. Try again.':/PRF/.test(e.message)?'Windows Hello encryption is not supported by this Windows/browser combination. Update Windows (February 2026 or later) and Chrome/Edge 147+, or use a passphrase.':e.message}on=0};
- const pw=ph=>el('input',{type:'password',autocomplete:'off',placeholder:ph,'aria-label':ph,style:'margin-top:8px'}),btn=(t,f,c='btn')=>el('button',{class:c,text:t,onclick:f}),
+ const btn=(t,f,c='btn')=>{if(c==='btn p'){onSub=f;return el('button',{class:c,type:'submit',text:t})}return el('button',{class:c,type:'button',text:t,onclick:f})},
   row=(...b)=>el('div',{class:'tf',style:'flex-wrap:wrap;justify-content:flex-end;margin-top:14px'},...b),
-  box=(...k)=>d.replaceChildren(el('div',{style:'padding:20px;width:100%'},...k)),h=t=>el('h2',{style:'margin:0 0 6px',text:t}),pp=t=>el('p',{class:'mute',style:'margin:0',text:t});
+  box=(...k)=>d.replaceChildren(el('form',{style:'padding:20px;width:100%',onsubmit:e=>{e.preventDefault();onSub()}},...k)),
+  h=t=>el('h2',{style:'margin:0 0 6px',text:t}),pp=t=>el('p',{class:'mute',style:'margin:0',text:t}),
+  user=()=>el('input',{type:'text',autocomplete:'username',value:'Bulk Push tokens',readonly:'',tabindex:'-1','aria-hidden':'true',style:'position:absolute;left:-9999px;width:1px'});
  if(st==='found'){const ok=await canHello();
   box(h('Encrypt your saved tokens'),pp(`${ACCTS.length} token(s) are stored unencrypted in this browser. Encrypt them so they can only be read after you verify with Windows Hello.`),...(ok?[]:[pp(originOk()?'Windows Hello is not available here. It needs to be set up on this device, and a browser that supports it.':badOrigin())]),err,
    row(btn('Not now',()=>d.close()),btn('Use a passphrase',()=>showLock('setpass')),...(ok?[btn('Encrypt with Windows Hello',()=>run(()=>protect('prf')),'btn p')]:[])))}
- else if(st==='setpass'){const a=pw('Passphrase (8+ characters)'),b=pw('Repeat passphrase');
-  box(h('Choose a passphrase'),pp('You type it each session. If you forget it the tokens cannot be recovered; you would add them again.'),a,b,err,
-   row(btn('Back',()=>showLock('found')),btn('Encrypt',()=>run(async()=>{if(a.value.length<8)throw new Error('Use at least 8 characters.');if(a.value!==b.value)throw new Error('The passphrases do not match.');await protect('pass',a.value)}),'btn p')))}
- else{const isP=VAULT.m==='pass',a=pw('Passphrase'),go=()=>run(()=>unlock(a.value));a.onkeydown=e=>e.key==='Enter'&&go();
-  box(h('Tokens are locked'),pp(isP?'Enter your passphrase to unlock your saved tokens.':'Verify with Windows Hello to unlock your saved tokens.'),...(isP?[a]:[]),err,row(btn('Forget saved tokens',forget,'btn d'),btn(isP?'Unlock':'Unlock with Windows Hello',go,'btn p')));
+ else if(st==='setpass'){const a=pwField('Passphrase','Passphrase (8+ characters)','new-password','margin-top:10px'),b=pwField('Repeat passphrase','Repeat passphrase','new-password','margin-top:8px');fe=a.input;
+  box(h('Choose a passphrase'),pp('You type it each session. If you forget it the tokens cannot be recovered; you would add them again. Use the eye icon to check what you typed.'),user(),a.box,b.box,err,
+   row(btn('Back',()=>showLock('found')),btn('Encrypt',()=>run(async()=>{const x=a.input.value;if(x.length<8)throw new Error('Use at least 8 characters.');if(x!==b.input.value)throw new Error('The passphrases do not match.');await protect('pass',x)}),'btn p')))}
+ else{const isP=VAULT.m==='pass',a=pwField('Passphrase','Passphrase','current-password','margin-top:10px'),go=()=>run(()=>unlock(a.input.value));fe=isP?a.input:null;
+  box(h('Tokens are locked'),pp(isP?'Enter your passphrase to unlock your saved tokens.':'Verify with Windows Hello to unlock your saved tokens.'),...(isP?[user(),a.box]:[]),err,row(btn('Forget saved tokens',forget,'btn d'),btn(isP?'Unlock':'Unlock with Windows Hello',go,'btn p')));
   if(auto&&!isP)setTimeout(go,200)}
- if(!d.open)d.showModal()}
+ if(!d.open)d.showModal();if(fe)fe.focus()}
 
 /* ---------- start ---------- */
 VAULT=load('ghu.vault',null);if(VAULT){LOCKED=true;ACCTS=[]}
