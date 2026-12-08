@@ -11,7 +11,7 @@ body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);fon
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.sp{flex:1}a{color:var(--ac)}#acct{display:inline-block;padding:4px 12px;border:1px solid var(--line);border-radius:99px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9em;color:var(--mute)}.mute{color:var(--mute)}.err{color:var(--bad)}[hidden]{display:none!important}
+.sp{flex:1}a{color:var(--ac)}#acct{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border:1px solid var(--line);border-radius:99px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9em;color:var(--mute)}.mute{color:var(--mute)}.err{color:var(--bad)}[hidden]{display:none!important}
 header{height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--surf);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:8px;font-size:1.1em}.brand span{background:var(--ac);color:var(--onac);border-radius:var(--r);width:32px;height:32px;display:grid;place-items:center}
 .ib{width:36px;height:36px;display:grid;place-items:center;border:0;background:none;border-radius:var(--r);color:var(--mute);position:relative;flex:none}
@@ -75,7 +75,7 @@ label.l{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 #sb #sbr{display:none}.sh{grid-template-columns:1fr auto;grid-template-areas:"t c" "s s"}.settings{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
 .sbody{display:flex;flex-direction:column}.snav{flex-direction:row;border:0;border-bottom:1px solid var(--line)}.ss input{height:44px;font-size:16px}}
 @media(pointer:coarse){.ib,.btn,.row,select{min-height:44px;min-width:44px}}
-a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mute);margin-right:6px;flex:none}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.run{background:#e8a317;animation:pl 1s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}.sdot:not(.ok):not(.bad):not(.run){display:none}.row.dt,.crumb button.dt{background:var(--soft);outline:2px solid var(--ac)}#build{white-space:nowrap}#ci{display:flex;align-items:center;color:inherit;text-decoration:none}#ci:hover{text-decoration:underline}.pw{position:relative;flex:1;min-width:0;display:flex}.pw input{padding-right:42px}.pw .ib{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:32px;height:32px}textarea.code{border:0;resize:none;color:inherit;display:block;width:100%;outline-offset:-2px}.code{margin:0;flex:1;min-height:0;overflow:auto;padding:14px 16px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;background:var(--surf)}.code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36ch}#acct[data-l]{cursor:pointer;color:var(--bad)}
+a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mute);margin-right:6px;flex:none}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.run{background:#e8a317;animation:pl 1s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}.sdot:not(.ok):not(.bad):not(.run){display:none}.av{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center;outline-offset:2px;flex:none}.av[aria-pressed=true]{outline:2px solid var(--ac)}.av:hover{filter:brightness(1.12)}.row.dt,.crumb button.dt{background:var(--soft);outline:2px solid var(--ac)}#build{white-space:nowrap}#ci{display:flex;align-items:center;color:inherit;text-decoration:none}#ci:hover{text-decoration:underline}.pw{position:relative;flex:1;min-width:0;display:flex}.pw input{padding-right:42px}.pw .ib{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:32px;height:32px}textarea.code{border:0;resize:none;color:inherit;display:block;width:100%;outline-offset:-2px}.code{margin:0;flex:1;min-height:0;overflow:auto;padding:14px 16px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;background:var(--surf)}.code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36ch}#acct[data-l]{cursor:pointer;color:var(--bad)}
 .reduce *,.reduce *::before{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
@@ -91,7 +91,7 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;wi
 <aside id="side"><div class="pn" id="vRepo">
 <div class="ph"><h2>Repositories</h2><span class="cnt" id="rc">0</span><span class="sp"></span><button class="ib" id="rn" aria-label="New repository" title="New repository"></button><button class="ib" id="rr" aria-label="Refresh repositories" title="Refresh"></button></div>
 <div style="padding:4px 14px 8px"><input id="q" type="search" placeholder="Filter repositories" aria-label="Filter repositories"></div>
-<div class="pb" id="rl"></div></div><div class="pn" id="vAcct" hidden><div class="ph"><h2>Accounts</h2><span class="cnt" id="ac">0</span></div><div class="pb" id="al"></div></div></aside>
+<div class="pb" id="rl"></div><div class="pf" id="af" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div><div class="pn" id="vAcct" hidden><div class="ph"><h2>Accounts</h2><span class="cnt" id="ac">0</span></div><div class="pb" id="al"></div></div></aside>
 <div class="rz" id="rzS" role="separator" aria-orientation="vertical" aria-label="Resize repositories panel" tabindex="0"></div>
 <main id="main"></main>
 <div class="rz" id="rzI" role="separator" aria-orientation="vertical" aria-label="Resize upload panel" tabindex="0"></div>
@@ -113,7 +113,7 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;wi
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-08 20:21:45'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-08 20:35:49'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 document.getElementById('build').textContent = BUILD_STAMP !== 'unknown'
@@ -162,7 +162,7 @@ function applyTheme(){
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>P.mode==='system'&&applyTheme());
 
 /* ---------- GitHub API ---------- */
-let A=null,R=null,BR='',PATH='',DIR=null,REPOS=[],BRS=[],VF=null,vctl=null,RUNS=null,PG=null,pollT=null,FAST=0;const ST=new Map(),RT=new Set();let busy=false;
+let A=null,R=null,BR='',PATH='',DIR=null,REPOS=[],BRS=[],VF=null,vctl=null,RUNS=null,PG=null,pollT=null,FAST=0;const ST=new Map(),RT=new Set(),ZC=new Map();let busy=false,UP=null,upT=null;
 async function api(path,o={}){
  const r=await fetch('https://api.github.com'+path,{method:o.method||'GET',headers:{Authorization:'Bearer '+(o.token||A.token),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o.body?{'Content-Type':'application/json'}:{})},body:o.body?JSON.stringify(o.body):undefined});
  if(!r.ok){let m='';try{m=(await r.json()).message}catch{}const e=new Error(r.status+' '+(m||r.statusText));e.status=r.status;throw e}
@@ -182,12 +182,21 @@ function pwField(label,ph,ac,st){
 function tokenForm(){const pf=pwField('Personal access token','github_pat_… or ghp_…','off'),i=pf.input;
  const b=el('button',{class:'btn p',text:'Save token',onclick:async()=>{b.disabled=true;if(await addToken(i.value))i.value='';b.disabled=false;buildAcct();renderSettingsAccts?.()}});
  return el('div',{},el('div',{class:'tf'},pf.box,b),el('p',{class:'mute',style:'font-size:12.5px;margin:6px 0 0'},'Needs Contents: read and write (fine-grained) or repo (classic). Add Actions: read and Pages: read to see build status and your site link. Stored in this browser only (encrypt it in Settings → Accounts). Get a token: ',el('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener noreferrer',text:'fine-grained (recommended)'}),' or ',el('a',{href:'https://github.com/settings/tokens/new?scopes=repo&description=Bulk%20Push',target:'_blank',rel:'noopener noreferrer',text:'classic'}),'.'))}
-function buildAcct(){const a=$('#acct');a.textContent=LOCKED?'Locked (click to unlock)':A?A.login:'No account';LOCKED?a.setAttribute('data-l',''):a.removeAttribute('data-l');renderAcctView()}
+const AVC=['#c62828','#ad1457','#6a1b9a','#4527a0','#283593','#1565c0','#00695c','#2e7d32','#bf360c','#4e342e','#37474f','#00838f'];
+function avatar(login,px=28){
+ let h=5381;for(const c of String(login).toLowerCase())h=((h<<5)+h+c.codePointAt(0))>>>0;
+ const NS='http://www.w3.org/2000/svg',mk=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
+ const s=mk('svg',{viewBox:'0 0 100 100','aria-hidden':'true'}),t=mk('text',{x:50,y:50,dy:'.35em','text-anchor':'middle','font-weight':700,'font-size':54,'font-family':'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',fill:'#ffffff'});
+ s.style.cssText=`stroke:none;width:${px}px;height:${px}px;display:block;flex:none`;t.textContent=(Array.from(String(login))[0]||'?').toUpperCase();
+ s.append(mk('circle',{cx:50,cy:50,r:50,fill:AVC[h%AVC.length]}),t);return s}
+function renderAvatars(){const f=$('#af');if(!f)return;f.hidden=!ACCTS.length;
+ f.replaceChildren(...ACCTS.map(a=>el('button',{class:'av',type:'button',title:a.login,'aria-label':'Switch to '+a.login,'aria-pressed':String(!!A&&A.login===a.login),onclick:()=>selectAcct(a.login)},avatar(a.login,32))),el('button',{class:'ib',type:'button',title:'Add account','aria-label':'Add account',onclick:()=>setView('acct')},ic('plus')))}
+function buildAcct(){const a=$('#acct');a.replaceChildren(...(A&&!LOCKED?[avatar(A.login,20)]:[]),LOCKED?'Locked (click to unlock)':A?A.login:'No account');LOCKED?a.setAttribute('data-l',''):a.removeAttribute('data-l');renderAcctView();renderAvatars()}
 function removeAcct(a){if(!confirm('Remove the saved token for '+a.login+'?'))return;ACCTS=ACCTS.filter(x=>x!==a);saveTokens();
  if(A===a){A=null;R=null;REPOS=[];ST.clear();if(ACCTS[0])return selectAcct(ACCTS[0].login);renderMain();renderRepos();renderInsp();setStat()}buildAcct();renderSettingsAccts?.()}
 function renderAcctView(){const L=$('#al');if(!L)return;$('#ac').textContent=ACCTS.length;
  L.replaceChildren(...ACCTS.map(a=>{const on=A&&A.login===a.login;return el('div',{class:'row'+(on?' on':''),style:'padding:2px 4px 2px 10px'},
-  el('button',{style:'flex:1;min-width:0;border:0;background:none;text-align:left;display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:inherit',onclick:()=>selectAcct(a.login),'aria-current':on?'true':'false'},ic('user'),el('span',{class:'n',text:a.login+(on?' (selected)':'')})),
+  el('button',{style:'flex:1;min-width:0;border:0;background:none;text-align:left;display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:inherit',onclick:()=>{selectAcct(a.login);setView('repo')},'aria-current':on?'true':'false'},avatar(a.login,24),el('span',{class:'n',text:a.login+(on?' (selected)':'')})),
   el('button',{class:'ib',title:'Remove token','aria-label':'Remove token for '+a.login,onclick:()=>removeAcct(a)},ic('x')))}),
   el('div',{style:'padding:10px'},el('label',{class:'l',text:ACCTS.length?'Add another account':'Add your first account'}),tokenForm()))}
 function selectAcct(l){A=ACCTS.find(a=>a.login===l);if(!A)return;P.acct=l;sp();R=null;ST.clear();PATH='';DIR=null;buildAcct();loadRepos();renderMain();renderInsp();setStat()}
@@ -202,7 +211,7 @@ function renderRepos(msg){
  if(msg){L.append(el('p',{class:'mute',style:'padding:8px',text:msg}));return}
  const rs=REPOS.filter(r=>r.name.toLowerCase().includes(f));$('#rc').textContent=REPOS.length;$('#rc').title=rs.length+' shown';
  if(!rs.length)L.append(el('p',{class:'mute',style:'padding:8px',text:REPOS.length?'No repository matches that filter.':'No repositories found.'}));
- for(const r of rs)L.append(el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},el('button',{class:'row'+(R&&R.id===r.id?' on':''),style:'flex:1;min-width:0',onclick:()=>openRepo(r)},ic(r.private?'lock':'repo'),el('span',{class:'n',text:r.name,title:r.full_name}),...(r.has_pages?[el('span',{title:'GitHub Pages enabled',class:'mute',style:'display:flex'},ic('globe'))]:[]),el('small',{text:new Date(r.pushed_at||r.updated_at).toLocaleDateString()})),ghLink(r.html_url||'https://github.com/'+r.full_name,'ib','Open '+r.name+' on GitHub',ic('ext'))));}
+ for(const r of rs)L.append(el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},el('button',{class:'row'+(R&&R.id===r.id?' on':''),style:'flex:1;min-width:0',onclick:()=>openRepo(r)},ic(r.private?'lock':'repo'),el('span',{class:'n',text:r.name,title:r.full_name}),el('small',{text:new Date(r.pushed_at||r.updated_at).toLocaleDateString()})),...(r.has_pages?[el('button',{class:'ib',type:'button',style:'color:var(--ac)',title:'Open GitHub Pages site','aria-label':`Open the GitHub Pages site for ${r.name}`,onclick:()=>openSite(r)},ic('globe'))]:[]),ghLink(r.html_url||'https://github.com/'+r.full_name,'ib','Open '+r.name+' on GitHub',ic('ext'))));}
 $('#q').oninput=()=>renderRepos();$('#rr').onclick=()=>A&&loadRepos();
 function openRepo(r){
  if(ST.size)toast(`Cleared ${ST.size} staged item(s) when switching repository.`);ST.clear();
@@ -261,8 +270,61 @@ async function walk(en,pre,base){
  else if(en.isDirectory){const rd=en.createReader();let all=[],b;do{b=await readAll(rd);all=all.concat(b)}while(b.length);
   if(!all.length)stage(pre+en.name+'/'+keep(),null,base);for(const c of all)await walk(c,pre+en.name+'/',base)}}
 const keep=()=>clean(P.keep)||'.gitkeep';
-const effRoots=()=>[...RT].filter(r=>[...ST.keys()].some(p=>r===''||p.startsWith(r+'/')));
-function stage(rel,f,base=PATH){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(rel)))return;ST.set(clean(base+'/'+rel),f)}
+const zdir=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):'',zbase=p=>p.split('/').pop().replace(/\.zip$/i,'');
+const zroot=p=>{const z=ZC.get(p);return z&&z.mode==='unpack'&&ST.get(p)?clean(zdir(p)+(z.folder?'/'+zbase(p):'')):null};
+const stagedPaths=()=>[...ST.keys()].map(p=>{const r=zroot(p);return r===null?p:(r?r+'/':'')+'x'});
+const effRoots=(paths=stagedPaths())=>{const set=new Set([...RT].filter(r=>paths.some(p=>r===''||p.startsWith(r+'/'))));for(const p of ST.keys()){const z=ZC.get(p);if(z&&z.mode==='unpack'&&z.folder&&ST.get(p))set.add(zroot(p))}return[...set]};
+/* ---------- zip reading (no library: uses the browser's DecompressionStream) ---------- */
+async function readZip(file){
+ const rd=async(a,b)=>new DataView(await file.slice(a,b).arrayBuffer()),tl=Math.min(file.size,65557),tail=await rd(file.size-tl,file.size);let e=-1;
+ for(let i=tl-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('this is not a valid zip file');
+ const cnt=tail.getUint16(e+10,true),cs0=tail.getUint32(e+12,true),co=tail.getUint32(e+16,true);
+ if(cnt===0xFFFF||co===0xFFFFFFFF||cs0===0xFFFFFFFF)throw new Error('Zip64 archives are not supported');
+ const cd=await rd(co,co+cs0),u8=new Uint8Array(cd.buffer),out=[];let q=0;
+ for(let i=0;i<cnt;i++){
+  if(cd.getUint32(q,true)!==0x02014b50)throw new Error('the zip directory is damaged');
+  const fl=cd.getUint16(q+8,true),m=cd.getUint16(q+10,true),cs=cd.getUint32(q+20,true),us=cd.getUint32(q+24,true),nl=cd.getUint16(q+28,true),xl=cd.getUint16(q+30,true),cl=cd.getUint16(q+32,true),off=cd.getUint32(q+42,true),nb=u8.subarray(q+46,q+46+nl);
+  if(cs===0xFFFFFFFF||us===0xFFFFFFFF||off===0xFFFFFFFF)throw new Error('Zip64 archives are not supported');
+  let name;try{name=new TextDecoder('utf-8',{fatal:true}).decode(nb)}catch{name=new TextDecoder('windows-1252').decode(nb)}
+  out.push({name,m,cs,us,off,enc:!!(fl&1)});q+=46+nl+xl+cl}
+ return out}
+function zipPlan(en){
+ const files=[],dirs=[];let skipped=0,total=0;
+ for(const e of en){const n=e.name.replace(/\\/g,'/').replace(/^\/+/,''),parts=n.split('/').filter(x=>x&&x!=='.');
+  if(!parts.length||parts[0]==='__MACOSX')continue;if(parts.includes('..')){skipped++;continue}
+  if(n.endsWith('/')){dirs.push(parts.join('/'));continue}
+  if(P.junk&&/^(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(parts[parts.length-1]))continue;
+  if(e.enc)return{err:'it is password-protected'};if(e.m!==0&&e.m!==8)return{err:'it uses an unsupported compression method'};
+  files.push({e,parts});total+=e.us}
+ if(!files.length&&!dirs.length)return{err:'the zip is empty'};if(total>5e8)return{err:'it is over 500 MB unpacked'};
+ const root=files.length&&files.every(f=>f.parts.length>1&&f.parts[0]===files[0].parts[0])?files[0].parts[0]:'';
+ return{files,dirs,skipped,total,n:files.length,root}}
+async function zipFile(file,ent){
+ const h=new DataView(await file.slice(ent.off,ent.off+30).arrayBuffer());if(h.getUint32(0,true)!==0x04034b50)throw new Error('damaged zip entry '+ent.name);
+ const st=ent.off+30+h.getUint16(26,true)+h.getUint16(28,true),data=file.slice(st,st+ent.cs);
+ return ent.m===0?data:await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()}
+async function expandZips(E,say){
+ const out=[];
+ for(const e of E){const z=ZC.get(e.path);if(!(e.file&&z&&z.mode==='unpack')){out.push(e);continue}
+  const I=z.info;if(!I||I.err)throw new Error(`${e.path}: ${I?I.err:'still being read'}`);
+  const base=zbase(e.path),pre=clean(zdir(e.path)+(z.folder?'/'+base:'')),strip=z.strip&&I.root,anc=new Set();let d=0,tot=0;
+  for(const f of I.files){const rel=(strip?f.parts.slice(1):f.parts).join('/'),path=clean(pre+'/'+rel);say(`Unpacking ${base}.zip ${++d}/${I.files.length}`);
+   const b=await zipFile(e.file,f.e);tot+=b.size;if(tot>5e8)throw new Error(base+'.zip is over 500 MB unpacked');
+   out.push({path,file:new File([b],f.parts[f.parts.length-1])});const ps=path.split('/');for(let i=1;i<ps.length;i++)anc.add(ps.slice(0,i).join('/'))}
+  for(const dn of I.dirs){const rel=(strip?dn.split('/').slice(1):dn.split('/')).join('/');if(!rel)continue;const path=clean(pre+'/'+rel);if(!anc.has(path))out.push({path:path+'/'+keep(),file:null})}}
+ return out}
+function zipCards(){
+ const out=[];
+ for(const p of [...ST.keys()].sort()){const f=ST.get(p),z=ZC.get(p);if(!f||!z)continue;
+  const I=z.info,nm=p.split('/').pop(),base=zbase(p),pre=clean(zdir(p)+(z.folder?'/'+base:''));
+  const sel=el('select',{'aria-label':'How to upload '+nm,onchange:e=>{z.mode=e.target.value;renderInsp()}},el('option',{value:'zip',text:'Upload the .zip file as it is'}),el('option',{value:'unpack',text:'Upload the unpacked contents',...(I&&!I.err?{}:{disabled:''})}));sel.value=z.mode;
+  const ck=(t,k)=>{const i=el('input',{type:'checkbox',id:'zc'+k+out.length,onchange:e=>{z[k]=e.target.checked;renderInsp()}});i.checked=!!z[k];return el('label',{for:i.id,style:'display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px'},i,t)};
+  out.push(el('div',{style:'border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-top:10px'},el('strong',{text:nm}),
+   el('p',{class:I&&I.err?'err':'mute',style:'margin:2px 0 8px;font-size:12.5px',text:!I?'Reading the zip…':I.err?'Cannot be unpacked: '+I.err:`${I.n} file(s), ${sz(I.total)} unpacked${I.skipped?`, ${I.skipped} unsafe path(s) skipped`:''}`}),sel,
+   ...(z.mode==='unpack'?[ck(`Put the contents in a folder named “${base}”`,'folder'),...(I.root?[ck(`Remove the zip’s top-level folder “${I.root}”`,'strip')]:[]),el('p',{class:'mute',style:'margin:8px 0 0;font-size:12.5px',text:`Files will be added under ${pre||'the repository root'}/`})]:[])))}
+ return out}
+function stage(rel,f,base=PATH){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(rel)))return;{const k=clean(base+'/'+rel);ST.set(k,f);if(f&&/\.zip$/i.test(rel)){ZC.set(k,{mode:'zip',folder:true,strip:true,info:null});readZip(f).then(en=>{const z=ZC.get(k);if(z&&ST.get(k)===f){z.info=zipPlan(en);renderInsp()}}).catch(e=>{const z=ZC.get(k);if(z){z.info={err:e.message};renderInsp()}})}}}
 function afterStage(){renderInsp();if(ST.size)document.body.classList.remove('noinsp')}
 $('#fIn').onchange=e=>{for(const f of e.target.files)stage(f.name,f);RT.add(clean(PATH));e.target.value='';afterStage()};
 $('#dIn').onchange=e=>{for(const f of e.target.files){const r=f.webkitRelativePath||f.name;stage(r,f);if(r.includes('/'))RT.add(clean(PATH+'/'+r.split('/')[0]))}e.target.value='';afterStage()};
@@ -286,6 +348,18 @@ async function pollRuns(){
  pollT=setTimeout(pollRuns,runs&&(runs.some(r=>r.status!=='completed')||Date.now()<FAST)?4000:runs?3e4:6e4)}
 function kick(){FAST=Date.now()+9e4;clearTimeout(pollT);pollT=setTimeout(pollRuns,1500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R)pollRuns()});
+
+/* ---------- open the Pages site for a repository ---------- */
+const PGU={};
+const pagesGuess=r=>{const o=(r.owner&&r.owner.login||r.full_name.split('/')[0]).toLowerCase();return r.name.toLowerCase()===o+'.github.io'?`https://${o}.github.io/`:`https://${o}.github.io/${r.name}/`};
+async function openSite(r){
+ let u=(R&&R.id===r.id&&PG&&PG.html_url)||PGU[r.full_name];
+ if(u){window.open(u,'_blank','noopener,noreferrer');return}
+ const w=window.open('','_blank');if(!w){toast('The browser blocked the new tab. Allow pop-ups for this page.','err');return}
+ try{w.opener=null}catch{}
+ let guessed=false;try{u=(await api('/repos/'+r.full_name+'/pages')).html_url}catch{}
+ if(!u){u=pagesGuess(r);guessed=true}else PGU[r.full_name]=u;
+ w.location.href=u;if(guessed)toast('Could not read the Pages settings, so the standard address was opened.')}
 
 /* ---------- open on GitHub ---------- */
 const ghUrl=(kind,path)=>`https://github.com/${R.full_name}/${kind}/${enc(BR)}${path?'/'+enc(path):''}`;
@@ -352,37 +426,49 @@ function renderViewer(){
 /* ---------- upload panel ---------- */
 let MSG=null;
 function renderInsp(){
- const b=$('#ib');b.replaceChildren();const n=ST.size;$('#nb').hidden=!n;$('#nb').textContent=n;
+ const b=$('#ib');b.replaceChildren();const n=ST.size;$('#nb').hidden=!n;$('#nb').textContent=n;if(UP)return renderUp(b);
  const paths=[...ST.keys()].sort();
  const msg=el('input',{type:'text',value:MSG??P.msg,'aria-label':'Commit message',oninput:e=>MSG=e.target.value});
  const rts=effRoots(),off=!n||!R||busy||(P.exist==='repl'&&rts.includes('')),
   exs=el('select',{'aria-label':'If a file already exists',onchange:e=>{P.exist=e.target.value;sp();renderInsp()}},...[['over','Overwrite same-named files'],['skip','Skip files that already exist'],['repl','Replace folder contents (deletes the rest)']].map(o=>el('option',{value:o[0],text:o[1]})));exs.value=P.exist;
  const exnote=el('p',{class:P.exist==='repl'?'err':'mute',style:'margin:6px 0 0;font-size:12.5px',text:P.exist==='repl'?(rts.includes('')?'Replace needs a folder. Drop onto a folder (or open one) instead of the repository root.':rts.length?`Replaces the contents of ${rts.join(', ')}. Files there that you are not uploading will be deleted (you will be asked to confirm).`:'Nothing to replace yet.'):P.exist==='skip'?'Files that already exist are left unchanged.':'Files with the same name are overwritten.'});
  const list=el('div',{class:'list',hidden:''});list.hidden=!n;
- for(const p of paths){const f=ST.get(p);list.append(el('div',{class:'it'},el('span',{text:p}),el('span',{class:'mute'},f?sz(f.size)+' ':'folder ',el('button',{class:'ib',style:'width:22px;height:22px;display:inline-grid',title:'Remove','aria-label':'Remove '+p,onclick:()=>{ST.delete(p);renderInsp()}},ic('x')))))}
+ for(const p of paths){const f=ST.get(p);list.append(el('div',{class:'it'},el('span',{text:p}),el('span',{class:'mute'},f?(zroot(p)!==null?'unpacks · ':'')+sz(f.size)+' ':'folder ',el('button',{class:'ib',style:'width:22px;height:22px;display:inline-grid',title:'Remove','aria-label':'Remove '+p,onclick:()=>{ST.delete(p);renderInsp()}},ic('x')))))}
  const up=el('button',{class:'btn p',disabled:off?'':null,onclick:upload},ic('up'),'Upload to GitHub');if(!off)up.removeAttribute('disabled');
  b.append(el('div',{class:'ph'},el('h2',{text:'Upload'}),el('span',{class:'cnt',text:n}),el('span',{class:'sp'}),el('button',{class:'ib',onclick:()=>document.body.classList.add('noinsp'),'aria-label':'Close upload panel'},ic('x'))),
   el('div',{class:'pb',style:'padding:6px 14px'},el('p',{class:'mute',style:'margin:0',text:R?`${R.name} on ${BR}`:'Choose a repository first.'}),
-   el('label',{class:'l',text:'Commit message'}),msg,el('label',{class:'l',text:'If a file already exists'}),exs,exnote,el('label',{class:'l',text:n?`${n} staged item(s) — empty folders get a ${keep()} file`:'Nothing staged yet'}),list),
+   el('label',{class:'l',text:'Commit message'}),msg,el('label',{class:'l',text:'If a file already exists'}),exs,exnote,el('label',{class:'l',text:n?`${n} staged item(s) — empty folders get a ${keep()} file`:'Nothing staged yet'}),list,...zipCards()),
   el('div',{class:'pf'},el('div',{class:'prog'},el('div',{id:'pg'})),el('div',{class:'row',style:'padding:0;min-height:0;gap:8px'},el('button',{class:'btn d',text:'Clear',onclick:()=>{ST.clear();RT.clear();renderInsp()}}),el('span',{class:'sp'}),up)))}
-function prog(p,t){const g=$('#pg');if(g)g.style.width=p+'%';$('#sbr').textContent=t||''}
+function prog(p,t){if(UP&&UP.k==='run'){UP.p=p;UP.t=t}const g=$('#pg');if(g)g.style.width=p+'%';const x=$('#pgt');if(x)x.textContent=t||'';$('#sbr').textContent=t||''}
+function closeUp(){clearTimeout(upT);UP=null;document.body.classList.add('noinsp');$('#sbr').textContent='';renderInsp()}
+function renderUp(b){
+ const U=UP,hd=t=>el('div',{class:'ph'},el('h2',{text:t}),el('span',{class:'sp'}),...(U.k==='run'?[]:[el('button',{class:'ib','aria-label':'Close upload panel',onclick:closeUp},ic('x'))]));
+ if(U.k==='run')b.append(hd('Uploading…'),el('div',{class:'pb',style:'padding:14px'},el('p',{class:'mute',style:'margin:0 0 10px',text:`${R?R.name:''} on ${BR}`}),el('div',{class:'prog',style:'height:12px'},el('div',{id:'pg',style:`width:${U.p||0}%`})),el('div',{id:'pgt',role:'status',text:U.t||'Preparing…'})));
+ else if(U.k==='done'){const ck=ic('check');ck.style.cssText='width:30px;height:30px;stroke-width:2.4;stroke:#fff';
+  b.append(hd('Done'),el('div',{class:'pb',style:'padding:28px 14px;text-align:center'},el('div',{style:'width:56px;height:56px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto 12px'},ck),
+   el('h2',{style:'margin:0 0 6px',role:'status',text:'Upload complete'}),el('p',{class:'mute',style:'margin:0 0 14px',text:`${U.n} item(s) added to ${U.repo} on ${U.br}${U.del?` · ${U.del} removed`:''}`}),
+   ghLink(`https://github.com/${U.full}/commit/${U.sha}`,'btn','View the commit on GitHub',ic('ext'),'Commit '+U.sha.slice(0,7)),
+   el('p',{class:'mute',style:'font-size:12.5px;margin:14px 0 0',text:'This panel closes automatically.'})))}
+ else b.append(hd('Upload stopped'),el('div',{class:'pb',style:'padding:14px'},el('p',{class:'err',role:'alert',text:U.msg}),el('p',{class:'mute',text:U.sent?`${U.sent} of ${U.total} file(s) had been sent. Files only appear once a commit completes, so an unfinished batch leaves the branch unchanged.`:'Nothing was changed.'}),
+   el('div',{class:'tf'},el('button',{class:'btn',text:'Back to files',onclick:()=>{UP=null;renderInsp()}}),el('button',{class:'btn p',text:'Try again',onclick:()=>{UP=null;upload()}}))))}
 const b64=f=>new Promise((a,b)=>{const r=new FileReader();r.onload=()=>a(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>b(r.error);r.readAsDataURL(f)});
 async function upload(){
- if(!R||!ST.size||busy)return;const big=[...ST].filter(([p,f])=>f&&f.size>5e7);
+ if(!R||!ST.size||busy)return;const big=[...ST].filter(([p,f])=>f&&f.size>5e7&&zroot(p)===null);
  if(big.length)return toast(`${big[0][0]} exceeds 50 MB. Remove it or use Git LFS.`,'err');
  let E=[...ST].sort((a,b)=>a[0].localeCompare(b[0])).map(([path,file])=>({path,file})),per=Math.max(1,+P.per||500),msg=($('#ib input')?.value||P.msg).trim()||P.msg;
- busy=true;renderInsp();let done=0;let T=E.length,dels=[];const ref0=enc(BR);
+ busy=true;clearTimeout(upT);UP={k:'run',p:0,t:'Preparing…'};document.body.classList.remove('noinsp');renderInsp();let done=0;let T=E.length,dels=[];const ref0=enc(BR);
  try{
+  if(E.some(e=>e.file&&ZC.get(e.path)&&ZC.get(e.path).mode==='unpack')){E=await expandZips(E,t=>prog(4,t));T=E.length;const bg=E.find(e=>e.file&&e.file.size>5e7);if(bg)throw new Error(`${bg.path} is over 50 MB, which GitHub does not accept. Remove it or use Git LFS.`)}
   let ref;try{ref=await rp('/git/ref/heads/'+ref0)}catch(e){throw new Error(e.status===409?'This repository is empty. Create one file on GitHub first, then retry.':e.status===404?`Branch "${BR}" was not found, or the token cannot access it.`:e.message)}
   let parent=ref.object.sha;
   if(P.exist!=='over'){
    const bc0=await retry(()=>rp('/git/commits/'+parent)),tr=await retry(()=>rp('/git/trees/'+bc0.tree.sha+'?recursive=1'));
    if(tr.truncated)throw new Error('GitHub could not list every file in this repository, so it cannot compare. Switch to "Overwrite".');
    const ex=new Map(tr.tree.filter(x=>x.type==='blob').map(x=>[x.path,x]));
-   if(P.exist==='skip'){const n0=E.length;E=E.filter(e=>!ex.has(e.path));T=E.length;if(!T){toast(`All ${n0} file(s) already exist, so nothing was uploaded.`);prog(0,'');return}if(n0>T)toast(`Skipping ${n0-T} file(s) that already exist.`)}
-   else{const roots=effRoots();if(roots.includes(''))throw new Error('Replace needs a folder, not the repository root.');
+   if(P.exist==='skip'){const n0=E.length;E=E.filter(e=>!ex.has(e.path));T=E.length;if(!T){toast(`All ${n0} file(s) already exist, so nothing was uploaded.`);UP=null;prog(0,'');return}if(n0>T)toast(`Skipping ${n0-T} file(s) that already exist.`)}
+   else{const roots=effRoots(E.map(e=>e.path));if(roots.includes(''))throw new Error('Replace needs a folder, not the repository root.');
     const kp=new Set(E.map(e=>e.path));dels=[...ex.values()].filter(x=>roots.some(r=>x.path.startsWith(r+'/'))&&!kp.has(x.path)).map(x=>({path:x.path,mode:x.mode,type:'blob',sha:null}));
-    if(dels.length&&!confirm(`Replace will permanently delete ${dels.length} file(s) from ${roots.join(', ')} that are not in your upload:\n\n${dels.slice(0,10).map(x=>x.path).join('\n')}${dels.length>10?'\n…':''}\n\nContinue?`)){prog(0,'');return}}}
+    if(dels.length&&!confirm(`Replace will permanently delete ${dels.length} file(s) from ${roots.join(', ')} that are not in your upload:\n\n${dels.slice(0,10).map(x=>x.path).join('\n')}${dels.length>10?'\n…':''}\n\nContinue?`)){UP=null;prog(0,'');return}}}
   const nb=Math.ceil(T/per);
   for(let b=0;b<nb;b++){
    const ch=E.slice(b*per,(b+1)*per),tag=nb>1?` (commit ${b+1}/${nb})`:'',base=await retry(()=>rp('/git/commits/'+parent)),tree=new Array(ch.length);let i=0;
@@ -391,8 +477,8 @@ async function upload(){
    if(b===0&&dels.length)tree.push(...dels);prog(95,'Creating commit'+tag);
    const nt=await retry(()=>rp('/git/trees','POST',{base_tree:base.tree.sha,tree})),cm=await retry(()=>rp('/git/commits','POST',{message:nb>1?`${msg} (${b+1}/${nb})`:msg,tree:nt.sha,parents:[parent]}));
    await retry(()=>rp('/git/refs/heads/'+ref0,'PATCH',{sha:cm.sha,force:false}));parent=cm.sha}
-  prog(100,'Done');toast(`Uploaded ${T} item(s) to ${R.full_name}@${BR}${dels.length?` and removed ${dels.length}`:''}`);ST.clear();RT.clear();MSG=null;loadDir();kick()}
- catch(e){prog(0,'');toast('Upload stopped: '+e.message+(done?` (${done}/${T} sent; no commit was made for the unfinished batch)`:''),'err')}
+  prog(100,'Done');toast(`Uploaded ${T} item(s) to ${R.full_name}@${BR}${dels.length?` and removed ${dels.length}`:''}`);ST.clear();RT.clear();MSG=null;UP={k:'done',n:T,del:dels.length,sha:parent,repo:R.name,full:R.full_name,br:BR};renderInsp();clearTimeout(upT);upT=setTimeout(()=>{if(UP&&UP.k==='done')closeUp()},2200);loadDir();kick()}
+ catch(e){prog(0,'');UP={k:'err',msg:e.message,sent:done,total:T};document.body.classList.remove('noinsp');toast('Upload stopped: '+e.message+(done?` (${done}/${T} sent; no commit was made for the unfinished batch)`:''),'err')}
  finally{busy=false;renderInsp()}}
 function setStat(){updateCI();$('#sbl').textContent=A?`${A.login}${R?` · ${R.name}@${BR}${PATH?'/'+PATH:''}`:''}`:'No account'}
 
