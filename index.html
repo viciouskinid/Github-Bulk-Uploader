@@ -35,7 +35,7 @@ body.drag{user-select:none;cursor:ew-resize}body.drag #side,body.drag #insp{tran
 .row{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--row);padding:4px 10px;border:0;background:none;border-radius:calc(var(--r) - 2px);text-align:left}
 .row:hover{background:var(--hov)}.row.on{background:var(--soft);font-weight:600}.row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row small{color:var(--mute)}
 #main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;overflow:auto}
-#main.over::after{content:"Drop to add files or folders";position:absolute;inset:8px;border:2px dashed var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);display:grid;place-items:center;font-weight:600;border-radius:var(--r);z-index:5}
+#main.over::after{content:attr(data-drop);pointer-events:none;position:absolute;inset:8px;border:2px dashed var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);display:grid;place-items:center;font-weight:600;border-radius:var(--r);z-index:5}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surf);position:sticky;top:0;z-index:2}
 .bar select{width:auto;max-width:200px}.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px;flex:1;min-width:160px}
 .crumb button{border:0;background:none;padding:3px 6px;border-radius:6px}.crumb button:hover{background:var(--hov)}.crumb button:last-child{font-weight:700}.crumb i{color:var(--mute);font-style:normal}
@@ -75,7 +75,7 @@ label.l{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 #sb #sbr{display:none}.sh{grid-template-columns:1fr auto;grid-template-areas:"t c" "s s"}.settings{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
 .sbody{display:flex;flex-direction:column}.snav{flex-direction:row;border:0;border-bottom:1px solid var(--line)}.ss input{height:44px;font-size:16px}}
 @media(pointer:coarse){.ib,.btn,.row,select{min-height:44px;min-width:44px}}
-a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.pw{position:relative;flex:1;min-width:0;display:flex}.pw input{padding-right:42px}.pw .ib{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:32px;height:32px}textarea.code{border:0;resize:none;color:inherit;display:block;width:100%;outline-offset:-2px}.code{margin:0;flex:1;min-height:0;overflow:auto;padding:14px 16px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;background:var(--surf)}.code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36ch}#acct[data-l]{cursor:pointer;color:var(--bad)}
+a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mute);margin-right:6px;flex:none}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.run{background:#e8a317;animation:pl 1s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}.sdot:not(.ok):not(.bad):not(.run){display:none}.row.dt,.crumb button.dt{background:var(--soft);outline:2px solid var(--ac)}#build{white-space:nowrap}#ci{display:flex;align-items:center;color:inherit;text-decoration:none}#ci:hover{text-decoration:underline}.pw{position:relative;flex:1;min-width:0;display:flex}.pw input{padding-right:42px}.pw .ib{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:32px;height:32px}textarea.code{border:0;resize:none;color:inherit;display:block;width:100%;outline-offset:-2px}.code{margin:0;flex:1;min-height:0;overflow:auto;padding:14px 16px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;background:var(--surf)}.code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36ch}#acct[data-l]{cursor:pointer;color:var(--bad)}
 .reduce *,.reduce *::before{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
@@ -97,7 +97,7 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.pw{position:relative;flex:1
 <div class="rz" id="rzI" role="separator" aria-orientation="vertical" aria-label="Resize upload panel" tabindex="0"></div>
 <aside id="insp"><div class="pn" id="ib"></div></aside>
 </div>
-<footer id="sb"><span id="sbl">No account</span><span class="sp"></span><span id="sbr"></span></footer>
+<footer id="sb"><span id="sbl">No account</span><span class="sp"></span><a id="ci" hidden target="_blank" rel="noopener noreferrer" aria-live="polite"></a><span id="sbr"></span><span id="build" class="status-build" title="Build date and time (local)"></span></footer>
 <div id="toasts" role="status" aria-live="polite"></div>
 <input id="fIn" type="file" multiple hidden><input id="dIn" type="file" webkitdirectory hidden>
 <dialog id="nr" class="settings" style="height:auto;width:min(440px,94vw)" aria-label="New repository"></dialog>
@@ -111,10 +111,20 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.pw{position:relative;flex:1
 </dialog>
 
 <script>
+/* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
+   If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
+const BUILD_STAMP   = '2026-12-08 20:21:45'; // BUILD_STAMP
+const BUILD_VERSION = null;         // BUILD_VERSION
+const BUILD_NOTE    = 'AI had no clock access — version bumped.';
+document.getElementById('build').textContent = BUILD_STAMP !== 'unknown'
+  ? 'Build ' + BUILD_STAMP
+  : 'Build unknown · v' + BUILD_VERSION + ' (' + BUILD_NOTE + ')';
+</script>
+<script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a){const v=a[n];n==='class'?e.className=v:n[0]==='o'&&n[1]==='n'?e[n]=v:n==='text'?e.textContent=v:e.setAttribute(n,v)}e.append(...k);return e};
 const IC={repo:'<path d="M6 3h12v15H8a2 2 0 0 0-2 2z"/><path d="M6 20h12"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',sync:'<path d="M20 11A8 8 0 0 0 5 8M4 4v4h4M4 13a8 8 0 0 0 15 3M20 20v-4h-4"/>',check:'<path d="M5 12l5 5 9-10"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
-IC.eye='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';IC.eyeoff='<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';IC.ext='<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';IC.copy='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>';IC.back='<path d="M15 5l-7 7 7 7"/>';
+IC.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>';IC.eye='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';IC.eyeoff='<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';IC.ext='<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';IC.copy='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>';IC.back='<path d="M15 5l-7 7 7 7"/>';
 const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.innerHTML=IC[n];return s};
 const clean=p=>p.replace(/\\/g,'/').split('/').filter(s=>s&&s!=='.').join('/');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -122,7 +132,7 @@ const sz=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixe
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
 
 /* ---------- storage ---------- */
-const D={mode:'system',theme:'Classic Light',accent:'',density:'comfortable',radius:'rounded',fs:'14',motion:'system',keep:'.gitkeep',lockMin:'15',viewMax:'1048576',wrap:false,per:500,par:4,junk:true,msg:'Add files via Bulk Push',acct:'',sideW:320,inspW:380,side:true};
+const D={mode:'system',theme:'Classic Light',accent:'',density:'comfortable',radius:'rounded',fs:'14',motion:'system',keep:'.gitkeep',lockMin:'15',exist:'over',viewMax:'1048576',wrap:false,per:500,par:4,junk:true,msg:'Add files via Bulk Push',acct:'',sideW:320,inspW:380,side:true};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Browser storage is unavailable, so changes will not persist.','err')}};
 let P={...D,...load('ghu.prefs',{})},ACCTS=load('ghu.tokens',[]);
@@ -152,7 +162,7 @@ function applyTheme(){
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>P.mode==='system'&&applyTheme());
 
 /* ---------- GitHub API ---------- */
-let A=null,R=null,BR='',PATH='',DIR=null,REPOS=[],BRS=[],VF=null,vctl=null;const ST=new Map();let busy=false;
+let A=null,R=null,BR='',PATH='',DIR=null,REPOS=[],BRS=[],VF=null,vctl=null,RUNS=null,PG=null,pollT=null,FAST=0;const ST=new Map(),RT=new Set();let busy=false;
 async function api(path,o={}){
  const r=await fetch('https://api.github.com'+path,{method:o.method||'GET',headers:{Authorization:'Bearer '+(o.token||A.token),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o.body?{'Content-Type':'application/json'}:{})},body:o.body?JSON.stringify(o.body):undefined});
  if(!r.ok){let m='';try{m=(await r.json()).message}catch{}const e=new Error(r.status+' '+(m||r.statusText));e.status=r.status;throw e}
@@ -171,7 +181,7 @@ function pwField(label,ph,ac,st){
  return{box:el('div',{class:'pw',style:st||''},i,b),input:i}}
 function tokenForm(){const pf=pwField('Personal access token','github_pat_… or ghp_…','off'),i=pf.input;
  const b=el('button',{class:'btn p',text:'Save token',onclick:async()=>{b.disabled=true;if(await addToken(i.value))i.value='';b.disabled=false;buildAcct();renderSettingsAccts?.()}});
- return el('div',{},el('div',{class:'tf'},pf.box,b),el('p',{class:'mute',style:'font-size:12.5px;margin:6px 0 0'},'Needs Contents: read and write (fine-grained) or repo (classic). Stored in this browser only, as plain text. Get a token: ',el('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener noreferrer',text:'fine-grained (recommended)'}),' or ',el('a',{href:'https://github.com/settings/tokens/new?scopes=repo&description=Bulk%20Push',target:'_blank',rel:'noopener noreferrer',text:'classic'}),'.'))}
+ return el('div',{},el('div',{class:'tf'},pf.box,b),el('p',{class:'mute',style:'font-size:12.5px;margin:6px 0 0'},'Needs Contents: read and write (fine-grained) or repo (classic). Add Actions: read and Pages: read to see build status and your site link. Stored in this browser only (encrypt it in Settings → Accounts). Get a token: ',el('a',{href:'https://github.com/settings/personal-access-tokens/new',target:'_blank',rel:'noopener noreferrer',text:'fine-grained (recommended)'}),' or ',el('a',{href:'https://github.com/settings/tokens/new?scopes=repo&description=Bulk%20Push',target:'_blank',rel:'noopener noreferrer',text:'classic'}),'.'))}
 function buildAcct(){const a=$('#acct');a.textContent=LOCKED?'Locked (click to unlock)':A?A.login:'No account';LOCKED?a.setAttribute('data-l',''):a.removeAttribute('data-l');renderAcctView()}
 function removeAcct(a){if(!confirm('Remove the saved token for '+a.login+'?'))return;ACCTS=ACCTS.filter(x=>x!==a);saveTokens();
  if(A===a){A=null;R=null;REPOS=[];ST.clear();if(ACCTS[0])return selectAcct(ACCTS[0].login);renderMain();renderRepos();renderInsp();setStat()}buildAcct();renderSettingsAccts?.()}
@@ -192,11 +202,11 @@ function renderRepos(msg){
  if(msg){L.append(el('p',{class:'mute',style:'padding:8px',text:msg}));return}
  const rs=REPOS.filter(r=>r.name.toLowerCase().includes(f));$('#rc').textContent=REPOS.length;$('#rc').title=rs.length+' shown';
  if(!rs.length)L.append(el('p',{class:'mute',style:'padding:8px',text:REPOS.length?'No repository matches that filter.':'No repositories found.'}));
- for(const r of rs)L.append(el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},el('button',{class:'row'+(R&&R.id===r.id?' on':''),style:'flex:1;min-width:0',onclick:()=>openRepo(r)},ic(r.private?'lock':'repo'),el('span',{class:'n',text:r.name,title:r.full_name}),el('small',{text:new Date(r.pushed_at||r.updated_at).toLocaleDateString()})),ghLink(r.html_url||'https://github.com/'+r.full_name,'ib','Open '+r.name+' on GitHub',ic('ext'))));}
+ for(const r of rs)L.append(el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},el('button',{class:'row'+(R&&R.id===r.id?' on':''),style:'flex:1;min-width:0',onclick:()=>openRepo(r)},ic(r.private?'lock':'repo'),el('span',{class:'n',text:r.name,title:r.full_name}),...(r.has_pages?[el('span',{title:'GitHub Pages enabled',class:'mute',style:'display:flex'},ic('globe'))]:[]),el('small',{text:new Date(r.pushed_at||r.updated_at).toLocaleDateString()})),ghLink(r.html_url||'https://github.com/'+r.full_name,'ib','Open '+r.name+' on GitHub',ic('ext'))));}
 $('#q').oninput=()=>renderRepos();$('#rr').onclick=()=>A&&loadRepos();
 function openRepo(r){
  if(ST.size)toast(`Cleared ${ST.size} staged item(s) when switching repository.`);ST.clear();
- R=r;BR=r.default_branch;PATH='';VF=null;vctl?.abort();BRS=[BR];renderRepos();renderInsp();loadDir();setStat();
+ R=r;BR=r.default_branch;PATH='';VF=null;vctl?.abort();clearTimeout(pollT);RUNS=null;PG=null;pollRuns();if(r.has_pages)api('/repos/'+r.full_name+'/pages').then(x=>{if(R===r){PG=x;if(!VF)renderMain()}}).catch(()=>{});BRS=[BR];renderRepos();renderInsp();loadDir();setStat();
  rp('/branches?per_page=100').then(b=>{BRS=b.map(x=>x.name);renderMain()}).catch(()=>{});
  if(innerWidth<=700){document.body.classList.add('noside');syncRail()}}
 async function loadDir(){
@@ -209,7 +219,7 @@ function go(p){VF=null;PATH=p;loadDir()}
 /* ---------- main ---------- */
 const main=$('#main');
 function renderMain(){
- main.replaceChildren();if(R&&VF)return renderViewer();
+ main.replaceChildren();if(R)main.setAttribute('data-drop','Drop to upload into '+(PATH||R.name+' (repository root)'));if(R&&VF)return renderViewer();
  if(!R){const st=(d,t,b)=>el('div',{class:'step'+(d?' done':'')},el('span',{class:'k'},d?ic('check'):''),el('span',{},t),...(b?[el('span',{class:'sp'}),b]:[]));
   main.append(el('div',{class:'card'},el('h2',{text:'Push many files in one commit'}),el('p',{class:'mute',text:'Upload past the 100-file web limit and keep empty folders with a placeholder file.'}),
   st(ACCTS.length,'Save a GitHub token',ACCTS.length?null:el('button',{class:'btn',text:'Add token',onclick:()=>setView('acct')})),
@@ -218,35 +228,64 @@ function renderMain(){
  const bs=el('select',{'aria-label':'Branch',onchange:e=>{if(ST.size)toast('Staged items will upload to '+e.target.value);BR=e.target.value;PATH='';loadDir();renderInsp()}},...BRS.map(b=>el('option',{value:b,text:b})));bs.value=BR;
  const cr=el('div',{class:'crumb'},el('button',{text:R.name,onclick:()=>go('')}));
  PATH.split('/').filter(Boolean).forEach((s,i,a)=>cr.append(el('i',{text:'/'}),el('button',{text:s,onclick:()=>go(a.slice(0,i+1).join('/'))})));
+ {const sg=PATH.split('/').filter(Boolean);$$('button',cr).forEach((b,i)=>dropOn(b,sg.slice(0,i).join('/')))}
  const nf=el('input',{type:'text',placeholder:'New empty folder',style:'width:170px','aria-label':'New empty folder name'});
  const addF=()=>{if(clean(nf.value)){stage(clean(nf.value)+'/'+keep(),null);nf.value='';afterStage()}};nf.onkeydown=e=>e.key==='Enter'&&addF();
- main.append(el('div',{class:'bar'},bs,cr,ghLink(ghUrl('tree',PATH),'ib',PATH?'Open this folder on GitHub':'Open this repository on GitHub',ic('ext')),el('button',{class:'btn',onclick:()=>$('#fIn').click()},ic('file'),'Add files'),el('button',{class:'btn',onclick:()=>$('#dIn').click()},ic('folder'),'Add folder'),nf,el('button',{class:'btn',onclick:addF,text:'Create'})));
+ main.append(el('div',{class:'bar'},bs,cr,ghLink(ghUrl('tree',PATH),'ib',PATH?'Open this folder on GitHub':'Open this repository on GitHub',ic('ext')),...(PG&&PG.html_url?[ghLink(PG.html_url,'btn','Open the GitHub Pages site',el('span',{class:'dot sdot '+stateOf(RUNS&&RUNS.find(r=>/pages/i.test(r.name||'')))}),ic('globe'),'Site')]:[]),el('button',{class:'btn',onclick:()=>$('#fIn').click()},ic('file'),'Add files'),el('button',{class:'btn',onclick:()=>$('#dIn').click()},ic('folder'),'Add folder'),nf,el('button',{class:'btn',onclick:addF,text:'Create'})));
  const body=el('div',{style:'padding:12px 16px'});
  if(DIR===null)body.append(el('p',{class:'mute',text:'Loading…'}));
  else{
-  if(PATH)body.append(el('button',{class:'row',onclick:()=>go(PATH.split('/').slice(0,-1).join('/'))},ic('folder'),el('span',{class:'n',text:'..'})));
+  if(PATH){const up=el('button',{class:'row',onclick:()=>go(PATH.split('/').slice(0,-1).join('/'))},ic('folder'),el('span',{class:'n',text:'..'}));dropOn(up,PATH.split('/').slice(0,-1).join('/'));body.append(up)}
   const s=[...DIR].sort((a,b)=>(a.type==='dir'?0:1)-(b.type==='dir'?0:1)||a.name.localeCompare(b.name));
-  for(const f of s){const d=f.type==='dir';body.append(el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},
+  for(const f of s){const d=f.type==='dir';const rw=el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},
    el('button',{class:'row',style:'flex:1;min-width:0',onclick:()=>d?go(f.path):openFile(f)},ic(d?'folder':'file'),el('span',{class:'n',text:f.name}),...(d?[]:[el('small',{text:sz(f.size||0)})])),
-   ...(f.type==='file'?[el('button',{class:'ib',title:'Copy raw file path','aria-label':'Copy raw file path of '+f.name,onclick:()=>copy(rawUrl(f),'Raw file path copied')},ic('copy'))]:[]),ghLink(ghUrl(d?'tree':'blob',f.path),'ib','Open '+f.name+' on GitHub',ic('ext'))))}
+   ...(f.type==='file'?[el('button',{class:'ib',title:'Copy raw file path','aria-label':'Copy raw file path of '+f.name,onclick:()=>copy(rawUrl(f),'Raw file path copied')},ic('copy'))]:[]),ghLink(ghUrl(d?'tree':'blob',f.path),'ib','Open '+f.name+' on GitHub',ic('ext')));if(d)dropOn(rw,f.path);body.append(rw)}
   if(!DIR.length)body.append(el('p',{class:'mute',text:'This folder is empty or does not exist yet. Files you add will create it.'}))}
  main.append(body);}
 let dc=0;
 main.ondragover=e=>{e.preventDefault();if(R)main.classList.add('over')};
 main.ondragleave=e=>{if(!main.contains(e.relatedTarget))main.classList.remove('over')};
-main.ondrop=async e=>{e.preventDefault();main.classList.remove('over');if(!R)return;
- const en=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
- for(const x of en)await walk(x,'');afterStage()};
+main.ondrop=e=>{e.preventDefault();main.classList.remove('over');if(R)handleDrop(e.dataTransfer,PATH)};
+async function handleDrop(dt,base){
+ const en=[...dt.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+ for(const x of en){RT.add(x.isDirectory?clean(base+'/'+x.name):clean(base));await walk(x,'',base)}
+ afterStage();toast(`Staged ${ST.size} item(s) for ${base||'the repository root'}`)}
+function dropOn(n,base){
+ const over=e=>{e.preventDefault();e.stopPropagation();main.classList.remove('over');n.classList.add('dt')};
+ n.addEventListener('dragenter',over);n.addEventListener('dragover',over);
+ n.addEventListener('dragleave',e=>{if(!n.contains(e.relatedTarget))n.classList.remove('dt')});
+ n.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();n.classList.remove('dt');handleDrop(e.dataTransfer,base)})}
 const readAll=r=>new Promise((a,b)=>r.readEntries(a,b));
-async function walk(en,pre){
- if(en.isFile)stage(pre+en.name,await new Promise((a,b)=>en.file(a,b)));
+async function walk(en,pre,base){
+ if(en.isFile)stage(pre+en.name,await new Promise((a,b)=>en.file(a,b)),base);
  else if(en.isDirectory){const rd=en.createReader();let all=[],b;do{b=await readAll(rd);all=all.concat(b)}while(b.length);
-  if(!all.length)stage(pre+en.name+'/'+keep(),null);for(const c of all)await walk(c,pre+en.name+'/')}}
+  if(!all.length)stage(pre+en.name+'/'+keep(),null,base);for(const c of all)await walk(c,pre+en.name+'/',base)}}
 const keep=()=>clean(P.keep)||'.gitkeep';
-function stage(rel,f){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(rel)))return;ST.set(clean(PATH+'/'+rel),f)}
+const effRoots=()=>[...RT].filter(r=>[...ST.keys()].some(p=>r===''||p.startsWith(r+'/')));
+function stage(rel,f,base=PATH){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(rel)))return;ST.set(clean(base+'/'+rel),f)}
 function afterStage(){renderInsp();if(ST.size)document.body.classList.remove('noinsp')}
-$('#fIn').onchange=e=>{for(const f of e.target.files)stage(f.name,f);e.target.value='';afterStage()};
-$('#dIn').onchange=e=>{for(const f of e.target.files)stage(f.webkitRelativePath||f.name,f);e.target.value='';afterStage()};
+$('#fIn').onchange=e=>{for(const f of e.target.files)stage(f.name,f);RT.add(clean(PATH));e.target.value='';afterStage()};
+$('#dIn').onchange=e=>{for(const f of e.target.files){const r=f.webkitRelativePath||f.name;stage(r,f);if(r.includes('/'))RT.add(clean(PATH+'/'+r.split('/')[0]))}e.target.value='';afterStage()};
+
+/* ---------- Actions / Pages build status ---------- */
+const stateOf=r=>!r?'':r.status!=='completed'?'run':r.conclusion==='success'?'ok':['failure','timed_out','startup_failure'].includes(r.conclusion)?'bad':'';
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
+function updateCI(){
+ const a=$('#ci');if(!a)return;if(!R||!RUNS||!RUNS.length){a.hidden=true;$$('.sdot').forEach(x=>x.className='dot sdot');return}
+ const act=RUNS.find(r=>r.status!=='completed'),r=act||RUNS[0],w=act?(act.status==='queued'?'queued':'running'):(r.conclusion||r.status);
+ a.hidden=false;a.href=r.html_url||`https://github.com/${R.full_name}/actions`;a.title=`Latest GitHub Actions run on ${BR}. Click to view it.`;
+ a.replaceChildren(el('span',{class:'dot '+stateOf(r)}),`${r.name||'Workflow'}: ${w}${r.updated_at&&!act?' · '+ago(r.updated_at):''}`);
+ const pr=RUNS.find(x=>/pages/i.test(x.name||''));$$('.sdot').forEach(x=>x.className='dot sdot '+stateOf(pr))}
+async function pollRuns(){
+ clearTimeout(pollT);const my=R;if(!my||LOCKED){updateCI();return}
+ if(document.hidden){pollT=setTimeout(pollRuns,3e4);return}
+ let runs=null;const base='/repos/'+my.full_name;
+ try{runs=(await api(base+'/actions/runs?per_page=10&branch='+encodeURIComponent(BR))).workflow_runs}
+ catch{if(PG)try{const b=await api(base+'/pages/builds/latest'),q=b.status;runs=[{name:'Pages build',status:q==='built'||q==='errored'?'completed':'in_progress',conclusion:q==='built'?'success':q==='errored'?'failure':null,updated_at:b.updated_at}]}catch{}}
+ if(R!==my)return;RUNS=runs;updateCI();
+ pollT=setTimeout(pollRuns,runs&&(runs.some(r=>r.status!=='completed')||Date.now()<FAST)?4000:runs?3e4:6e4)}
+function kick(){FAST=Date.now()+9e4;clearTimeout(pollT);pollT=setTimeout(pollRuns,1500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R)pollRuns()});
 
 /* ---------- open on GitHub ---------- */
 const ghUrl=(kind,path)=>`https://github.com/${R.full_name}/${kind}/${enc(BR)}${path?'/'+enc(path):''}`;
@@ -286,7 +325,7 @@ async function saveEdit(btn){
  try{
   const u=new TextEncoder().encode((VF.bom?'\uFEFF':'')+(VF.crlf?v.replace(/\n/g,'\r\n'):v));
   const r=await rp('/contents/'+enc(f.path),'PUT',{message:(VF.cm||'').trim()||'Update '+f.name,content:b64u8(u),sha:f.sha,branch:BR});
-  f.sha=r.content.sha;f.size=u.length;VF.text=v;VF.edit=false;toast(`Saved as commit ${r.commit.sha.slice(0,7)} on ${BR}`);renderViewer()}
+  f.sha=r.content.sha;f.size=u.length;VF.text=v;VF.edit=false;toast(`Saved as commit ${r.commit.sha.slice(0,7)} on ${BR}`);renderViewer();kick()}
  catch(e){toast('Could not save: '+(e.status===409?'the file changed on GitHub since you opened it. Copy your text, go Back, and reopen the file.':e.message),'err');btn.disabled=false}}
 function renderViewer(){
  const f=VF.f,k=VF.k;main.replaceChildren();
@@ -316,34 +355,46 @@ function renderInsp(){
  const b=$('#ib');b.replaceChildren();const n=ST.size;$('#nb').hidden=!n;$('#nb').textContent=n;
  const paths=[...ST.keys()].sort();
  const msg=el('input',{type:'text',value:MSG??P.msg,'aria-label':'Commit message',oninput:e=>MSG=e.target.value});
+ const rts=effRoots(),off=!n||!R||busy||(P.exist==='repl'&&rts.includes('')),
+  exs=el('select',{'aria-label':'If a file already exists',onchange:e=>{P.exist=e.target.value;sp();renderInsp()}},...[['over','Overwrite same-named files'],['skip','Skip files that already exist'],['repl','Replace folder contents (deletes the rest)']].map(o=>el('option',{value:o[0],text:o[1]})));exs.value=P.exist;
+ const exnote=el('p',{class:P.exist==='repl'?'err':'mute',style:'margin:6px 0 0;font-size:12.5px',text:P.exist==='repl'?(rts.includes('')?'Replace needs a folder. Drop onto a folder (or open one) instead of the repository root.':rts.length?`Replaces the contents of ${rts.join(', ')}. Files there that you are not uploading will be deleted (you will be asked to confirm).`:'Nothing to replace yet.'):P.exist==='skip'?'Files that already exist are left unchanged.':'Files with the same name are overwritten.'});
  const list=el('div',{class:'list',hidden:''});list.hidden=!n;
  for(const p of paths){const f=ST.get(p);list.append(el('div',{class:'it'},el('span',{text:p}),el('span',{class:'mute'},f?sz(f.size)+' ':'folder ',el('button',{class:'ib',style:'width:22px;height:22px;display:inline-grid',title:'Remove','aria-label':'Remove '+p,onclick:()=>{ST.delete(p);renderInsp()}},ic('x')))))}
- const up=el('button',{class:'btn p',disabled:!n||!R||busy?'':null,onclick:upload},ic('up'),'Upload to GitHub');if(!(!n||!R||busy))up.removeAttribute('disabled');
+ const up=el('button',{class:'btn p',disabled:off?'':null,onclick:upload},ic('up'),'Upload to GitHub');if(!off)up.removeAttribute('disabled');
  b.append(el('div',{class:'ph'},el('h2',{text:'Upload'}),el('span',{class:'cnt',text:n}),el('span',{class:'sp'}),el('button',{class:'ib',onclick:()=>document.body.classList.add('noinsp'),'aria-label':'Close upload panel'},ic('x'))),
   el('div',{class:'pb',style:'padding:6px 14px'},el('p',{class:'mute',style:'margin:0',text:R?`${R.name} on ${BR}`:'Choose a repository first.'}),
-   el('label',{class:'l',text:'Commit message'}),msg,el('label',{class:'l',text:n?`${n} staged item(s) — empty folders get a ${keep()} file`:'Nothing staged yet'}),list),
-  el('div',{class:'pf'},el('div',{class:'prog'},el('div',{id:'pg'})),el('div',{class:'row',style:'padding:0;min-height:0;gap:8px'},el('button',{class:'btn d',text:'Clear',onclick:()=>{ST.clear();renderInsp()}}),el('span',{class:'sp'}),up)))}
+   el('label',{class:'l',text:'Commit message'}),msg,el('label',{class:'l',text:'If a file already exists'}),exs,exnote,el('label',{class:'l',text:n?`${n} staged item(s) — empty folders get a ${keep()} file`:'Nothing staged yet'}),list),
+  el('div',{class:'pf'},el('div',{class:'prog'},el('div',{id:'pg'})),el('div',{class:'row',style:'padding:0;min-height:0;gap:8px'},el('button',{class:'btn d',text:'Clear',onclick:()=>{ST.clear();RT.clear();renderInsp()}}),el('span',{class:'sp'}),up)))}
 function prog(p,t){const g=$('#pg');if(g)g.style.width=p+'%';$('#sbr').textContent=t||''}
 const b64=f=>new Promise((a,b)=>{const r=new FileReader();r.onload=()=>a(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>b(r.error);r.readAsDataURL(f)});
 async function upload(){
  if(!R||!ST.size||busy)return;const big=[...ST].filter(([p,f])=>f&&f.size>5e7);
  if(big.length)return toast(`${big[0][0]} exceeds 50 MB. Remove it or use Git LFS.`,'err');
- const E=[...ST].sort((a,b)=>a[0].localeCompare(b[0])).map(([path,file])=>({path,file})),per=Math.max(1,+P.per||500),msg=($('#ib input')?.value||P.msg).trim()||P.msg;
- busy=true;renderInsp();let done=0;const T=E.length,ref0=enc(BR);
+ let E=[...ST].sort((a,b)=>a[0].localeCompare(b[0])).map(([path,file])=>({path,file})),per=Math.max(1,+P.per||500),msg=($('#ib input')?.value||P.msg).trim()||P.msg;
+ busy=true;renderInsp();let done=0;let T=E.length,dels=[];const ref0=enc(BR);
  try{
   let ref;try{ref=await rp('/git/ref/heads/'+ref0)}catch(e){throw new Error(e.status===409?'This repository is empty. Create one file on GitHub first, then retry.':e.status===404?`Branch "${BR}" was not found, or the token cannot access it.`:e.message)}
-  let parent=ref.object.sha;const nb=Math.ceil(T/per);
+  let parent=ref.object.sha;
+  if(P.exist!=='over'){
+   const bc0=await retry(()=>rp('/git/commits/'+parent)),tr=await retry(()=>rp('/git/trees/'+bc0.tree.sha+'?recursive=1'));
+   if(tr.truncated)throw new Error('GitHub could not list every file in this repository, so it cannot compare. Switch to "Overwrite".');
+   const ex=new Map(tr.tree.filter(x=>x.type==='blob').map(x=>[x.path,x]));
+   if(P.exist==='skip'){const n0=E.length;E=E.filter(e=>!ex.has(e.path));T=E.length;if(!T){toast(`All ${n0} file(s) already exist, so nothing was uploaded.`);prog(0,'');return}if(n0>T)toast(`Skipping ${n0-T} file(s) that already exist.`)}
+   else{const roots=effRoots();if(roots.includes(''))throw new Error('Replace needs a folder, not the repository root.');
+    const kp=new Set(E.map(e=>e.path));dels=[...ex.values()].filter(x=>roots.some(r=>x.path.startsWith(r+'/'))&&!kp.has(x.path)).map(x=>({path:x.path,mode:x.mode,type:'blob',sha:null}));
+    if(dels.length&&!confirm(`Replace will permanently delete ${dels.length} file(s) from ${roots.join(', ')} that are not in your upload:\n\n${dels.slice(0,10).map(x=>x.path).join('\n')}${dels.length>10?'\n…':''}\n\nContinue?`)){prog(0,'');return}}}
+  const nb=Math.ceil(T/per);
   for(let b=0;b<nb;b++){
    const ch=E.slice(b*per,(b+1)*per),tag=nb>1?` (commit ${b+1}/${nb})`:'',base=await retry(()=>rp('/git/commits/'+parent)),tree=new Array(ch.length);let i=0;
    await Promise.all(Array.from({length:Math.min(+P.par||4,ch.length)},async()=>{while(i<ch.length){const k=i++,e=ch[k],c=e.file?await b64(e.file):'';
     const bl=await retry(()=>rp('/git/blobs','POST',{content:c,encoding:'base64'}));tree[k]={path:e.path,mode:'100644',type:'blob',sha:bl.sha};done++;prog(done/T*95,`Uploading ${done}/${T}${tag}`)}}));
-   prog(95,'Creating commit'+tag);
+   if(b===0&&dels.length)tree.push(...dels);prog(95,'Creating commit'+tag);
    const nt=await retry(()=>rp('/git/trees','POST',{base_tree:base.tree.sha,tree})),cm=await retry(()=>rp('/git/commits','POST',{message:nb>1?`${msg} (${b+1}/${nb})`:msg,tree:nt.sha,parents:[parent]}));
    await retry(()=>rp('/git/refs/heads/'+ref0,'PATCH',{sha:cm.sha,force:false}));parent=cm.sha}
-  prog(100,'Done');toast(`Uploaded ${T} item(s) to ${R.full_name}@${BR}`);ST.clear();MSG=null;loadDir()}
+  prog(100,'Done');toast(`Uploaded ${T} item(s) to ${R.full_name}@${BR}${dels.length?` and removed ${dels.length}`:''}`);ST.clear();RT.clear();MSG=null;loadDir();kick()}
  catch(e){prog(0,'');toast('Upload stopped: '+e.message+(done?` (${done}/${T} sent; no commit was made for the unfinished batch)`:''),'err')}
  finally{busy=false;renderInsp()}}
-function setStat(){$('#sbl').textContent=A?`${A.login}${R?` · ${R.name}@${BR}${PATH?'/'+PATH:''}`:''}`:'No account'}
+function setStat(){updateCI();$('#sbl').textContent=A?`${A.login}${R?` · ${R.name}@${BR}${PATH?'/'+PATH:''}`:''}`:'No account'}
 
 /* ---------- shell: icons, toggles, resizing ---------- */
 $('#lg').append(ic('up'));$('#rRepo').append(ic('repo'));$('#rSet').append(ic('gear'));$('#rr').append(ic('sync'));$('#rAcct').append(ic('user'));$('#rn').append(ic('plus'));$('#tMode').append(ic('moon'));$('#tInsp').prepend(ic('panel'));
