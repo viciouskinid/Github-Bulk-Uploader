@@ -118,7 +118,7 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;wi
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-13 06:59:22'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-13 19:25:27'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 document.getElementById('build').textContent = BUILD_STAMP !== 'unknown'
@@ -169,9 +169,9 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>P.mode==
 /* ---------- GitHub API ---------- */
 let A=null,R=null,BR='',PATH='',DIR=null,REPOS=[],BRS=[],VF=null,vctl=null,RUNS=null,PG=null,pollT=null,FAST=0,PEND=null;const ST=new Map(),RT=new Set(),ZC=new Map();let busy=false,UP=null,upT=null;
 async function api(path,o={}){
- const r=await fetch('https://api.github.com'+path,{method:o.method||'GET',headers:{Authorization:'Bearer '+(o.token||A.token),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o.body?{'Content-Type':'application/json'}:{})},body:o.body?JSON.stringify(o.body):undefined});
+ const r=await fetch('https://api.github.com'+path+((o.method||'GET')==='GET'?(path.includes('?')?'&':'?')+'_='+Date.now():''),{method:o.method||'GET',headers:{Authorization:'Bearer '+(o.token||A.token),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(o.body?{'Content-Type':'application/json'}:{})},body:o.body?JSON.stringify(o.body):undefined});
  if(!r.ok){let m='';try{m=(await r.json()).message}catch{}const H=n=>r.headers&&r.headers.get?r.headers.get(n):null,ra=+H('retry-after')||0,rem=H('x-ratelimit-remaining'),rst=+H('x-ratelimit-reset')||0,lim=(r.status===403||r.status===429)&&(ra||/rate limit/i.test(m)||rem==='0');
-  const e=new Error(lim?`GitHub’s rate limit was reached (${r.status}). Wait a few minutes, then try again.`:r.status+' '+(m||r.statusText));e.status=r.status;if(lim)e.wait=ra||(rem==='0'&&rst?Math.max(1,rst-Math.floor(Date.now()/1000)+1):60);throw e}
+  const e=new Error(lim?`GitHub’s rate limit was reached (${r.status}). Wait a few minutes, then try again.`:r.status+' '+(m||r.statusText));e.status=r.status;if(lim)e.wait=ra||(rem==='0'&&rst?Math.max(1,rst-Math.floor(Date.now()/1000)+1):60);if(/fast.?forward/i.test(m)){e.ff=true;e.message='The branch changed on GitHub while this was running (not a fast-forward). Nothing was lost; please try again.'}throw e}
  return r.json()}
 const rp=(p,m,b)=>api('/repos/'+R.full_name+p,{method:m,body:b});
 async function retry(f,n=4,t422=false){for(let i=0;;i++){try{return await f()}catch(e){if(e.wait&&e.wait<=900&&i<10){await waitRL(e.wait*(i>0?1.5:1));continue}if(i>=n-1||(e.status&&e.status<500&&e.status!==429&&!(t422&&e.status===422)))throw e;await sleep(1500*(i+1))}}}
@@ -556,7 +556,7 @@ function openFile(f){
 async function loadFile(){
  const f=VF.f,c=vctl=new AbortController(),cap=Math.min(f.size,+P.viewMax);VF.k='load';renderViewer();
  try{
-  const r=await fetch('https://api.github.com/repos/'+R.full_name+'/contents/'+enc(f.path)+'?ref='+encodeURIComponent(BR),{signal:c.signal,headers:{Authorization:'Bearer '+A.token,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'}});
+  const r=await fetch('https://api.github.com/repos/'+R.full_name+'/contents/'+enc(f.path)+'?ref='+encodeURIComponent(BR)+'&_='+Date.now(),{signal:c.signal,headers:{Authorization:'Bearer '+A.token,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'}});
   if(!r.ok)throw new Error(r.status+' '+r.statusText);
   const rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(got>=cap){rd.cancel().catch(()=>{});break}}
@@ -639,12 +639,14 @@ function renderUp(b){
  if(U.k==='run')b.append(hd('Uploading…'),el('div',{class:'pb',style:'padding:14px'},el('p',{class:'mute',style:'margin:0 0 10px',text:`${R?R.name:''} on ${BR}`}),el('div',{class:'prog',style:'height:12px'},el('div',{id:'pg',style:`width:${U.p||0}%`})),el('div',{id:'pgt',role:'status',text:U.t||'Preparing…'})));
  else if(U.k==='done'){const ck=ic('check');ck.style.cssText='width:30px;height:30px;stroke-width:2.4;stroke:#fff';
   b.append(hd('Done'),el('div',{class:'pb',style:'padding:28px 14px;text-align:center'},el('div',{style:'width:56px;height:56px;border-radius:50%;background:var(--ok);display:grid;place-items:center;margin:0 auto 12px'},ck),
-   el('h2',{style:'margin:0 0 6px',role:'status',text:'Upload complete'}),el('p',{class:'mute',style:'margin:0 0 14px',text:`${U.n} item(s) added to ${U.repo} on ${U.br}${U.del?` · ${U.del} removed`:''}`}),
+   el('h2',{style:'margin:0 0 6px',role:'status',text:'Upload complete'}),el('p',{class:'mute',style:'margin:0 0 14px',text:`${U.n} item(s) added to ${U.repo} on ${U.br}${U.del?` · ${U.del} removed`:''}${U.same?` · ${U.same} identical skipped`:''}`}),
    ghLink(`https://github.com/${U.full}/commit/${U.sha}`,'btn','View the commit on GitHub',ic('ext'),'Commit '+U.sha.slice(0,7)),
    el('p',{class:'mute',style:'font-size:12.5px;margin:14px 0 0',text:'This panel closes automatically.'})))}
  else b.append(hd('Upload stopped'),el('div',{class:'pb',style:'padding:14px'},el('p',{class:'err',role:'alert',text:U.msg}),el('p',{class:'mute',text:U.sent?`${U.sent} of ${U.total} file(s) had been sent. Files only appear once a commit completes, so an unfinished batch leaves the branch unchanged.`:'Nothing was changed.'}),
    el('div',{class:'tf'},el('button',{class:'btn',text:'Back to files',onclick:()=>{UP=null;renderInsp()}}),el('button',{class:'btn p',text:'Try again',onclick:()=>{UP=null;upload()}}))))}
 const b64=f=>new Promise((a,b)=>{const r=new FileReader();r.onload=()=>a(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>b(r.error);r.readAsDataURL(f)});
+const EMPTY_SHA='e69de29bb2d1d6434b8b29ae775ad8c2e48c5391';
+async function gitSha(f){const b=new Uint8Array(await f.arrayBuffer()),h=new TextEncoder().encode(`blob ${b.length}\0`),u=new Uint8Array(h.length+b.length);u.set(h);u.set(b,h.length);return[...new Uint8Array(await crypto.subtle.digest('SHA-1',u))].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function upload(){
   if(!R||!ST.size||busy)return;const big=[...ST].filter(([p,f])=>f&&f.size>5e7&&zroot(p)===null);
   if(big.length)return toast(`${big[0][0]} exceeds 50 MB. Remove it or use Git LFS.`,'err');
@@ -662,16 +664,21 @@ async function upload(){
     await retry(()=>rpw('/contents/'+enc(first.path),'PUT',{message:msg,content:c0}));done=1;
     for(let i=0;!ref;i++){try{ref=await rp('/git/ref/heads/'+ref0)}catch(x){if(i>=5)throw x;await sleep(1000)}}}
    let parent=ref.object.sha;
-   if(P.exist!=='over'){
-    const bc0=await retry(()=>rp('/git/commits/'+parent)),tr=await retry(()=>rp('/git/trees/'+bc0.tree.sha+'?recursive=1'));
-    if(tr.truncated)throw new Error('GitHub could not list every file in this repository, so it cannot compare. Switch to "Overwrite".');
-    const ex=new Map(tr.tree.filter(x=>x.type==='blob').map(x=>[x.path,x]));
-    if(P.exist==='skip'){const n0=E.length;E=E.filter(e=>!ex.has(e.path));T=E.length+done;if(!E.length&&!done){toast(`All ${n0} file(s) already exist, so nothing was uploaded.`);UP=null;prog(0,'');return}if(n0>E.length)toast(`Skipping ${n0-E.length} file(s) that already exist.`)}
-    else{const roots=effRoots(E.map(e=>e.path));if(roots.includes(''))throw new Error('Replace needs a folder, not the repository root.');
-     const kp=new Set(E.map(e=>e.path));dels=[...ex.values()].filter(x=>roots.some(r=>x.path.startsWith(r+'/'))&&!kp.has(x.path)).map(x=>({path:x.path,mode:x.mode,type:'blob',sha:null}));
-     if(dels.length&&!confirm(`Replace will permanently delete ${dels.length} file(s) from ${roots.join(', ')} that are not in your upload:\n\n${dels.slice(0,10).map(x=>x.path).join('\n')}${dels.length>10?'\n…':''}\n\nContinue?`)){UP=null;prog(0,'');return}}}
-   const nb=Math.ceil(E.length/per);
+   let ex=null,same=0;
+   {const bc0=await retry(()=>rp('/git/commits/'+parent)),tr=await retry(()=>rp('/git/trees/'+bc0.tree.sha+'?recursive=1'));
+    if(tr.truncated){if(P.exist!=='over')throw new Error('GitHub could not list every file in this repository, so it cannot compare. Switch to "Overwrite".')}
+    else ex=new Map(tr.tree.filter(x=>x.type==='blob').map(x=>[x.path,x]))}
+   const kp=new Set(E.map(e=>e.path));
+   if(P.exist==='skip'){const n0=E.length;E=E.filter(e=>!ex.has(e.path));T=E.length+done;if(!E.length&&!done){toast(`All ${n0} file(s) already exist, so nothing was uploaded.`);UP=null;prog(0,'');return}if(n0>E.length)toast(`Skipping ${n0-E.length} file(s) that already exist.`)}
+   else if(P.exist==='repl'){const roots=effRoots(E.map(e=>e.path));if(roots.includes(''))throw new Error('Replace needs a folder, not the repository root.');
+    dels=[...ex.values()].filter(x=>roots.some(r=>x.path.startsWith(r+'/'))&&!kp.has(x.path)).map(x=>({path:x.path,mode:x.mode,type:'blob',sha:null}));
+    if(dels.length&&!confirm(`Replace will permanently delete ${dels.length} file(s) from ${roots.join(', ')} that are not in your upload:\n\n${dels.slice(0,10).map(x=>x.path).join('\n')}${dels.length>10?'\n…':''}\n\nContinue?`)){UP=null;prog(0,'');return}}
+   if(ex){prog(3,'Checking for identical files…');const keepE=[];for(const e of E){const x=ex.get(e.path),n=e.file?e.file.size:0;if(x&&x.size===n&&(n===0?x.sha===EMPTY_SHA:await gitSha(e.file)===x.sha)){same++;continue}keepE.push(e)}E=keepE;T=E.length+done}
+   if(!E.length&&!done&&!dels.length){toast(`Nothing to upload: ${same} file(s) are identical to what is already on GitHub.`);ST.clear();RT.clear();UP=null;prog(0,'');return}
+   const nb=Math.max(Math.ceil(E.length/per),dels.length?1:0);
    for(let b=0;b<nb;b++){
+    const d0=done;
+    for(let at=0;;at++){try{
     const ch=E.slice(b*per,(b+1)*per),tag=nb>1?` (commit ${b+1}/${nb})`:'',base=await retry(()=>rp('/git/commits/'+parent)),inl=[],bl=[],ent=[];
     const tick=n=>{done+=n;prog(done/T*95,`Uploading ${done}/${T}${tag}`)};
     for(const e of ch){if(e.file&&e.file.size>0&&e.file.size<=1048576){const t=await textOf(e.file);if(t!==null){inl.push({path:e.path,content:t,file:e.file});continue}}bl.push(e)}
@@ -686,9 +693,10 @@ async function upload(){
      tick(grp.length)}
     if(b===0&&dels.length)ent.push(...dels);prog(95,'Creating commit'+tag);
     const nt=ent.length?await retry(()=>rpw('/git/trees','POST',{base_tree:bt,tree:ent}),6,true):{sha:bt},cm=await retry(()=>rpw('/git/commits','POST',{message:nb>1?`${msg} (${b+1}/${nb})`:msg,tree:nt.sha,parents:[parent]}),6,true);
-    await retry(()=>rpw('/git/refs/heads/'+ref0,'PATCH',{sha:cm.sha,force:false}));parent=cm.sha}
-   prog(100,'Done');toast(`Uploaded ${T} item(s) to ${R.full_name}@${BR}${dels.length?` and removed ${dels.length}`:''}`);ST.clear();RT.clear();MSG=null;UP={k:'done',n:T,del:dels.length,sha:parent,repo:R.name,full:R.full_name,br:BR};renderInsp();clearTimeout(upT);upT=setTimeout(()=>{if(UP&&UP.k==='done')closeUp()},2200);loadDir();kick(parent)}
-  catch(e){prog(0,'');UP={k:'err',msg:e.message+(e.status===422?' GitHub kept refusing the data, even after retries. The files already sent are safe, so try again in a minute (or lower “Files per commit” in Settings).':''),sent:done,total:T};document.body.classList.remove('noinsp');toast('Upload stopped: '+e.message,'err')}
+    await retry(()=>rpw('/git/refs/heads/'+ref0,'PATCH',{sha:cm.sha,force:false}));parent=cm.sha;break}
+    catch(e){if(at===0&&e.ff){done=d0;prog(done/T*95,'The branch changed on GitHub. Retrying on top of the latest commit…');const r2=await retry(()=>rp('/git/ref/heads/'+ref0));parent=r2.object.sha;continue}throw e}}}
+   prog(100,'Done');toast(`Uploaded ${T} item(s) to ${R.full_name}@${BR}${dels.length?` and removed ${dels.length}`:''}${same?` (${same} identical skipped)`:''}`);ST.clear();RT.clear();MSG=null;UP={k:'done',n:T,same,del:dels.length,sha:parent,repo:R.name,full:R.full_name,br:BR};renderInsp();clearTimeout(upT);upT=setTimeout(()=>{if(UP&&UP.k==='done')closeUp()},2200);loadDir();kick(parent)}
+  catch(e){prog(0,'');UP={k:'err',msg:e.message+(e.status===422&&!e.ff?' GitHub kept refusing the data, even after retries. The files already sent are safe, so try again in a minute (or lower “Files per commit” in Settings).':''),sent:done,total:T};document.body.classList.remove('noinsp');toast('Upload stopped: '+e.message,'err')}
   finally{busy=false;renderInsp()}}
 function setStat(){updateCI();$('#sbl').textContent=A?`${A.login}${R?` · ${R.name}@${BR}${PATH?'/'+PATH:''}`:''}`:'No account'}
 
