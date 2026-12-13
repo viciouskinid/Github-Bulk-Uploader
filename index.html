@@ -118,7 +118,7 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;wi
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-13 19:25:27'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-13 19:48:10'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 document.getElementById('build').textContent = BUILD_STAMP !== 'unknown'
@@ -480,9 +480,9 @@ function zipCards(){
   const ck=(t,k)=>{const i=el('input',{type:'checkbox',id:'zc'+k+out.length,onchange:e=>{z[k]=e.target.checked;renderInsp()}});i.checked=!!z[k];return el('label',{for:i.id,style:'display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px'},i,t)};
   out.push(el('div',{style:'border:1px solid var(--line);border-radius:var(--r);padding:10px;margin-top:10px'},el('strong',{text:nm}),
    el('p',{class:I&&I.err?'err':'mute',style:'margin:2px 0 8px;font-size:12.5px',text:!I?'Reading the zip…':I.err?'Cannot be unpacked: '+I.err:`${I.n} file(s), ${sz(I.total)} unpacked${I.skipped?`, ${I.skipped} unsafe path(s) skipped`:''}`}),sel,
-   ...(z.mode==='unpack'?[ck(`Put the contents in a folder named “${base}”`,'folder'),...(I.root?[ck(`Remove the zip’s top-level folder “${I.root}”`,'strip')]:[]),el('p',{class:'mute',style:'margin:8px 0 0;font-size:12.5px',text:`Files will be added under ${pre||'the repository root'}/`})]:[])))}
+   ...(z.mode==='unpack'&&I&&!I.err?[ck(`Put the contents in a folder named “${base}”`,'folder'),...(I.root?[ck(`Remove the zip’s top-level folder “${I.root}”`,'strip')]:[]),el('p',{class:'mute',style:'margin:8px 0 0;font-size:12.5px',text:`Files will be added under ${pre||'the repository root'}/`})]:[])))}
  return out}
-function stage(rel,f,base=PATH){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(rel)))return;{const k=clean(base+'/'+rel);ST.set(k,f);if(f&&/\.zip$/i.test(rel)){ZC.set(k,{mode:'zip',folder:true,strip:true,info:null});readZip(f).then(en=>{const z=ZC.get(k);if(z&&ST.get(k)===f){z.info=zipPlan(en);renderInsp()}}).catch(e=>{const z=ZC.get(k);if(z){z.info={err:e.message};renderInsp()}})}}}
+function stage(rel,f,base=PATH){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(rel)))return;{const k=clean(base+'/'+rel);ST.set(k,f);if(f&&/\.zip$/i.test(rel)){ZC.set(k,{mode:'unpack',folder:false,strip:false,info:null});readZip(f).then(en=>{const z=ZC.get(k);if(z&&ST.get(k)===f){z.info=zipPlan(en);if(z.info.err)z.mode='zip';renderInsp()}}).catch(e=>{const z=ZC.get(k);if(z){z.info={err:e.message};z.mode='zip';renderInsp()}})}}}
 function afterStage(){renderInsp();if(ST.size)document.body.classList.remove('noinsp');if(R&&!VF)renderMain()}
 $('#fIn').onchange=e=>{for(const f of e.target.files)stage(f.name,f);RT.add(clean(PATH));e.target.value='';afterStage()};
 $('#dIn').onchange=e=>{for(const f of e.target.files){const r=f.webkitRelativePath||f.name;stage(r,f);if(r.includes('/'))RT.add(clean(PATH+'/'+r.split('/')[0]))}e.target.value='';afterStage()};
@@ -622,7 +622,7 @@ function renderInsp(){
  const b=$('#ib');b.replaceChildren();const n=ST.size;$('#nb').hidden=!n;$('#nb').textContent=n;if(UP)return renderUp(b);
  const paths=[...ST.keys()].sort();
  const msg=el('input',{type:'text',value:MSG??P.msg,'aria-label':'Commit message',oninput:e=>MSG=e.target.value});
- const rts=effRoots(),off=!n||!R||busy||(P.exist==='repl'&&rts.includes('')),
+ const rts=effRoots(),off=!n||!R||busy||(P.exist==='repl'&&rts.includes(''))||[...ST.keys()].some(p=>{const z=ZC.get(p);return z&&z.mode==='unpack'&&!z.info}),
   exs=el('select',{'aria-label':'If a file already exists',onchange:e=>{P.exist=e.target.value;sp();renderInsp()}},...[['over','Overwrite same-named files'],['skip','Skip files that already exist'],['repl','Replace folder contents (deletes the rest)']].map(o=>el('option',{value:o[0],text:o[1]})));exs.value=P.exist;
  const exnote=el('p',{class:P.exist==='repl'?'err':'mute',style:'margin:6px 0 0;font-size:12.5px',text:P.exist==='repl'?(rts.includes('')?'Replace needs a folder. Drop onto a folder (or open one) instead of the repository root.':rts.length?`Replaces the contents of ${rts.join(', ')}. Files there that you are not uploading will be deleted (you will be asked to confirm).`:'Nothing to replace yet.'):P.exist==='skip'?'Files that already exist are left unchanged.':'Files with the same name are overwritten.'});
  const list=el('div',{class:'list',hidden:''});list.hidden=!n;
