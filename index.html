@@ -122,7 +122,7 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;wi
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-15 10:50:55'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-15 16:53:37'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Display only. Fills the footer from the constants and adds a "New" tag if this browser has not acknowledged this build. */
@@ -820,7 +820,9 @@ function setStat(){updateCI();$('#sbl').textContent=A?`${A.login}${R?` · ${R.na
 /* ---------- shell: icons, toggles, resizing ---------- */
 $('#rRepo').append(ic('repo'));$('#rSet').append(ic('gear'));$('#rr').append(ic('sync'));$('#rAcct').append(ic('user'));$('#rn').append(ic('plus'));$('#tMode').append(ic('moon'));$('#tInsp').prepend(ic('panel'));
 let VIEW='repo';
-function syncRail(){const o=!document.body.classList.contains('noside');$('#vRepo').hidden=VIEW!=='repo';$('#vAcct').hidden=VIEW!=='acct';$('#rRepo').classList.toggle('on',o&&VIEW==='repo');$('#rAcct').classList.toggle('on',o&&VIEW==='acct')}
+/* Rail icons: active marker plus hover text that says what a click does (the active icon collapses the side panel). */
+function syncRail(){const o=!document.body.classList.contains('noside');$('#vRepo').hidden=VIEW!=='repo';$('#vAcct').hidden=VIEW!=='acct';
+ for(const[id,v,n]of[['#rRepo','repo','Repositories'],['#rAcct','acct','Accounts']]){const b=$(id),on=o&&VIEW===v;b.classList.toggle('on',on);b.setAttribute('aria-expanded',on);b.title=on?`${n} · click to collapse the panel`:`${n} · click to show`}}
 function setView(v){const b=document.body.classList;if(!b.contains('noside')&&VIEW===v)b.add('noside');else{b.remove('noside');VIEW=v}syncRail()}
 $('#rRepo').onclick=()=>setView('repo');$('#rAcct').onclick=()=>setView('acct');$('#rn').onclick=newRepo;
 function newRepo(){
@@ -990,7 +992,7 @@ async function showLock(st,msg,auto){
 
 /* ---------- start ---------- */
 VAULT=load('ghu.vault',null);if(VAULT){LOCKED=true;ACCTS=[]}
-applyTheme();initSettings();buildAcct();renderMain();renderInsp();renderRepos();
+applyTheme();initSettings();buildAcct();renderMain();renderInsp();renderRepos();syncRail();
 if(window.innerWidth<=900)document.body.classList.add('noinsp');
 if(LOCKED)showLock('locked','',true);else{const first=ACCTS.find(a=>a.login===P.acct)||ACCTS[0];if(first)selectAcct(first.login);if(ACCTS.length)showLock('found')}
 })();
