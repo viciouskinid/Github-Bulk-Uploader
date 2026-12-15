@@ -87,6 +87,16 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;wi
 .build-new{--new-bg:var(--ac);--new-fg:var(--onac);margin-right:.5em;padding:0 7px;border:0;border-radius:9px;font:inherit;font-size:.9em;font-weight:600;line-height:1.5;cursor:pointer;background:var(--new-bg);color:var(--new-fg)}
 .build-new:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){.build-new{animation:build-new-pulse 2.4s ease-out 2}@keyframes build-new-pulse{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--new-bg) 50%,transparent)}to{box-shadow:0 0 0 .6em color-mix(in srgb,var(--new-bg) 0%,transparent)}}}
+/* Rail: on hover or keyboard focus only that button grows to the right, over the side panel, to show its name (icon stays put). Desktop only. */
+@media(min-width:701px){
+#rail{position:relative;z-index:25;align-items:flex-start;padding:8px 0 8px 8px;box-sizing:border-box}
+#rail .ib{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:flex-start;padding:0;border:1px solid transparent;white-space:nowrap}
+#rail .ib svg{flex:none;margin:0 10px;pointer-events:none}
+#rail .nm{display:none;padding-right:14px;font-size:13px;font-weight:500;pointer-events:none}
+#rail .ib.ext{width:auto;z-index:5;background:var(--surf);color:var(--fg);border-color:var(--line);box-shadow:0 2px 10px color-mix(in srgb,var(--fg) 28%,transparent)}
+#rail .ib.ext.on{color:var(--ac)}
+#rail .ib.ext .nm{display:inline}
+}
 </style></head>
 <body class="noinsp">
 <header>
@@ -96,7 +106,7 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;wi
 <button class="ib" id="tInsp" aria-label="Toggle upload panel" title="Upload panel"><span class="bd" id="nb" hidden></span></button>
 </header>
 <div id="ws">
-<nav id="rail" aria-label="Sections"><button class="ib on" id="rRepo" aria-label="Repositories" title="Repositories"></button><button class="ib" id="rAcct" aria-label="Accounts" title="Accounts"></button><span class="sp"></span><button class="ib" id="rSet" aria-label="Settings" title="Settings"></button></nav>
+<nav id="rail" aria-label="Sections"><button class="ib on" id="rRepo" data-label="Repositories" aria-label="Repositories"></button><button class="ib" id="rAcct" data-label="Accounts" aria-label="Accounts"></button><span class="sp"></span><button class="ib" id="rSet" data-label="Settings" aria-label="Settings"></button></nav>
 <aside id="side"><div class="pn" id="vRepo">
 <div class="ph"><h2>Repositories</h2><span class="cnt" id="rc">0</span><span class="sp"></span><button class="ib" id="rn" aria-label="New repository" title="New repository"></button><button class="ib" id="rr" aria-label="Refresh repositories" title="Refresh"></button></div>
 <div style="padding:4px 14px 8px;display:flex;gap:6px"><input id="q" type="search" placeholder="Filter repositories" aria-label="Filter repositories"><select id="rs" aria-label="Sort repositories" title="Sort repositories" style="width:auto;flex:none"><option value="date">Date</option><option value="name">Name</option></select></div>
@@ -122,7 +132,7 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;wi
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-15 16:53:37'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-15 17:03:44'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Display only. Fills the footer from the constants and adds a "New" tag if this browser has not acknowledged this build. */
@@ -820,10 +830,20 @@ function setStat(){updateCI();$('#sbl').textContent=A?`${A.login}${R?` · ${R.na
 /* ---------- shell: icons, toggles, resizing ---------- */
 $('#rRepo').append(ic('repo'));$('#rSet').append(ic('gear'));$('#rr').append(ic('sync'));$('#rAcct').append(ic('user'));$('#rn').append(ic('plus'));$('#tMode').append(ic('moon'));$('#tInsp').prepend(ic('panel'));
 let VIEW='repo';
-/* Rail icons: active marker plus hover text that says what a click does (the active icon collapses the side panel). */
+/* Rail icons: active marker. Clicking the active icon collapses the side panel. */
 function syncRail(){const o=!document.body.classList.contains('noside');$('#vRepo').hidden=VIEW!=='repo';$('#vAcct').hidden=VIEW!=='acct';
- for(const[id,v,n]of[['#rRepo','repo','Repositories'],['#rAcct','acct','Accounts']]){const b=$(id),on=o&&VIEW===v;b.classList.toggle('on',on);b.setAttribute('aria-expanded',on);b.title=on?`${n} · click to collapse the panel`:`${n} · click to show`}}
+ for(const[id,v,n]of[['#rRepo','repo','Repositories'],['#rAcct','acct','Accounts']]){const b=$(id),on=o&&VIEW===v;b.classList.toggle('on',on);b.setAttribute('aria-expanded',on)}}
 function setView(v){const b=document.body.classList;if(!b.contains('noside')&&VIEW===v)b.add('noside');else{b.remove('noside');VIEW=v}syncRail()}
+/* Rail hover or keyboard focus: only that button grows to show its name. A short delay on leave stops flicker between buttons. */
+(()=>{const rail=$('#rail');let cur=null,tm=0;
+ for(const b of rail.querySelectorAll('.ib'))b.append(el('span',{class:'nm',text:b.dataset.label}));
+ const phone=()=>matchMedia('(max-width:700px)').matches;
+ const open=b=>{if(phone())return;clearTimeout(tm);if(cur&&cur!==b)cur.classList.remove('ext');cur=b;b.classList.add('ext')};
+ const close=b=>{tm=setTimeout(()=>{b.classList.remove('ext');if(cur===b)cur=null},90)};
+ rail.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest('.ib');if(b)open(b)});
+ rail.addEventListener('pointerout',e=>{const b=e.target.closest('.ib');if(b&&!b.contains(e.relatedTarget))close(b)});
+ rail.addEventListener('focusin',e=>{const b=e.target.closest('.ib');if(b&&b.matches(':focus-visible'))open(b)});
+ rail.addEventListener('focusout',e=>{const b=e.target.closest('.ib');if(b)close(b)})})();
 $('#rRepo').onclick=()=>setView('repo');$('#rAcct').onclick=()=>setView('acct');$('#rn').onclick=newRepo;
 function newRepo(){
  if(!A)return toast('Add a token first.','err');
