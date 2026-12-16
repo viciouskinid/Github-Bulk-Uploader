@@ -195,7 +195,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-16 11:55:58'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-16 20:01:45'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -682,7 +682,7 @@ function zipCards(){
    el('p',{class:I&&I.err?'err':'mute',style:'margin:2px 0 8px;font-size:12.5px',text:!I?'Reading the zip…':I.err?'Cannot be unpacked: '+I.err:`${I.n} file(s), ${sz(I.total)} unpacked${I.skipped?`, ${I.skipped} unsafe path(s) skipped`:''}`}),sel,
    ...(z.mode==='unpack'&&I&&!I.err?[ck(`Put the contents in a folder named “${base}”`,'folder'),...(I.root?[ck(`Remove the zip’s top-level folder “${I.root}”`,'strip')]:[]),el('p',{class:'mute',style:'margin:8px 0 0;font-size:12.5px',text:`Files will be added under ${pre||'the repository root'}/`})]:[])))}
  return out}
-function stage(rel,f,base=PATH){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(rel)))return;{const k=clean(base+'/'+rel);ST.set(k,f);if(f&&/\.zip$/i.test(rel)){ZC.set(k,{mode:'unpack',folder:false,strip:false,info:null});readZip(f).then(en=>{const z=ZC.get(k);if(z&&ST.get(k)===f){z.info=zipPlan(en);if(z.info.err)z.mode='zip';renderInsp()}}).catch(e=>{const z=ZC.get(k);if(z){z.info={err:e.message};z.mode='zip';renderInsp()}})}}}
+function stage(rel,f,base=PATH){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(rel)))return;{const k=clean(base+'/'+rel);ST.set(k,f);if(f&&/\.zip$/i.test(rel)){ZC.set(k,{mode:'unpack',folder:false,strip:true,info:null});readZip(f).then(en=>{const z=ZC.get(k);if(z&&ST.get(k)===f){z.info=zipPlan(en);if(z.info.err)z.mode='zip';renderInsp()}}).catch(e=>{const z=ZC.get(k);if(z){z.info={err:e.message};z.mode='zip';renderInsp()}})}}}
 function afterStage(){renderInsp();if(ST.size)document.body.classList.remove('noinsp');if(R&&!VF)renderMain()}
 $('#fIn').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const ren=await renamePlan(fs.map(f=>f.name),PATH);if(ren===null)return;if(ren.size&&P.exist==='skip'){P.exist='over';sp()}for(const f of fs)stage(ren.get(f.name)||f.name,f);RT.add(clean(PATH));afterStage();if(ren.size)toast(`${ren.size} renamed to replace an existing file`)};
 $('#dIn').onchange=e=>{for(const f of e.target.files){const r=f.webkitRelativePath||f.name;stage(r,f);if(r.includes('/'))RT.add(clean(PATH+'/'+r.split('/')[0]))}e.target.value='';afterStage()};
@@ -691,7 +691,14 @@ $('#dIn').onchange=e=>{for(const f of e.target.files){const r=f.webkitRelativePa
 let WATCH=0,AC=null;
 const audio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch{}return AC};
 addEventListener('pointerdown',()=>{if(P.sound)audio()},{passive:true});
-function chime(){const a=audio();if(!a)return;const t=a.currentTime;for(const[f,d]of[[659.25,0],[880,.14]]){const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.45);o.connect(g);g.connect(a.destination);o.start(t+d);o.stop(t+d+.5)}}
+/* Sounds are synthesised in the browser: [frequency Hz, start s, length s, wave, volume] per note. */
+const SND={chime:[[659.25,0,.45,'sine',.18],[880,.14,.45,'sine',.18]],
+ bell:[[880,0,1.3,'sine',.16],[2428,0,.7,'sine',.05],[1320,.02,1,'sine',.06]],
+ rise:[[523.25,0,.3,'sine',.15],[659.25,.09,.3,'sine',.15],[783.99,.18,.3,'sine',.15],[1046.5,.27,.5,'sine',.15]],
+ pop:[[520,0,.12,'sine',.22],[780,.05,.12,'sine',.18]],
+ blip:[[988,0,.1,'square',.06],[1319,.11,.14,'square',.06]],
+ chord:[[392,0,.9,'triangle',.12],[523.25,0,.9,'triangle',.12],[659.25,0,.9,'triangle',.12]]};
+function chime(){const a=audio();if(!a)return;const t=a.currentTime;for(const[f,d,l,w,v]of SND[P.snd]||SND.chime){const o=a.createOscillator(),g=a.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(v,t+d+.015);g.gain.exponentialRampToValueAtTime(.0008,t+d+l);o.connect(g);g.connect(a.destination);o.start(t+d);o.stop(t+d+l+.05)}}
 /* WATCH: 1 = waiting for a Pages build to start, 2 = build seen running. The chime plays when it then turns green. */
 function pagesWatch(ps){if(!WATCH)return;if(ps==='run')WATCH=2;else if(ps==='ok'&&WATCH===2){WATCH=0;if(P.sound)chime()}else if(ps==='bad')WATCH=0}
 const stateOf=r=>!r?'':r.status!=='completed'?'run':r.conclusion==='success'?'ok':['failure','timed_out','startup_failure'].includes(r.conclusion)?'bad':'';
@@ -989,8 +996,9 @@ const S=[
  {c:'upload',key:'par',l:'Parallel uploads',h:'Lower this if GitHub reports rate limits.',k:'concurrency speed',t:'select',o:[['2','2'],['4','4'],['8','8']]},
  {c:'upload',key:'junk',l:'Skip system files',h:'Ignore .DS_Store, Thumbs.db and desktop.ini.',k:'ignore junk',t:'toggle'},
  {c:'upload',key:'msg',l:'Default commit message',h:'Used when you do not type one in the upload panel.',k:'commit',t:'text'},
- {c:'upload',key:'sound',l:'Play a sound when Pages updates',h:'Plays a short chime when the GitHub Pages build finishes after an upload, edit, rename or delete. Works while this tab is open.',k:'audio chime notification beep alert deploy build done site live',t:'toggle'},
- {c:'upload',l:'Test sound',h:'Plays the chime once.',k:'audio chime volume speaker',t:'btn',cls:'btn',bt:'Play sound',a:()=>chime()},
+ {c:'upload',key:'sound',l:'Play a sound when Pages updates',h:'Plays a short sound when the GitHub Pages build finishes after an upload, edit, rename or delete. Works while this tab is open.',k:'audio chime notification beep alert deploy build done site live',t:'toggle'},
+ {c:'upload',key:'snd',l:'Sound',h:'Pick the sound to play. Choosing one plays a preview.',k:'audio chime bell pop blip chord rise notification tone',t:'select',o:[['chime','Chime'],['bell','Bell'],['rise','Rising notes'],['pop','Pop'],['blip','Blip'],['chord','Soft chord']],pv:()=>chime()},
+ {c:'upload',l:'Test sound',h:'Plays the selected sound once.',k:'audio chime volume speaker',t:'btn',cls:'btn',bt:'Play sound',a:()=>chime()},
  {c:'viewer',key:'viewMax',l:'Preview size limit',h:'Larger files are never loaded automatically; you can load just the first part. This protects the browser from huge files.',k:'text file viewer large memory crash',t:'select',o:[['262144','256 KB'],['1048576','1 MB'],['5242880','5 MB']]},
  {c:'viewer',key:'wrap',l:'Wrap long lines',h:'Wrap lines in the file viewer instead of scrolling sideways.',k:'word wrap text',t:'toggle'},
  {c:'data',l:'Forget all tokens',h:'Removes every saved token from this browser.',k:'delete remove sign out clear',t:'btn',bt:'Forget tokens',a:async()=>{if(await sure('Forget all tokens?','Remove every saved token from this browser. You will need to add them again.','Forget tokens')){ACCTS=[];A=null;R=null;saveTokens();buildAcct();renderRepos();renderMain();renderInsp();setStat();renderSettingsAccts?.();toast('Tokens removed')}}},
@@ -1010,7 +1018,7 @@ function ctl(s,id){
  if(s.t==='accounts')return acctPanel();if(s.t==='security')return secPanel();if(s.t==='themes')return themePanel();if(s.t==='accent')return accentPanel();if(s.t==='none')return el('span');
  if(s.t==='btn')return el('button',{class:s.cls||'btn d',text:s.bt,onclick:()=>s.a()});
  if(s.t==='toggle'){const i=el('input',{type:'checkbox',id,onchange:()=>{P[s.key]=i.checked;sp()}});i.checked=!!P[s.key];return i}
- if(s.t==='select'){const i=el('select',{id,onchange:()=>{P[s.key]=i.value;sp();applyTheme()}},...s.o.map(o=>el('option',{value:o[0],text:o[1]})));i.value=String(P[s.key]);return i}
+ if(s.t==='select'){const i=el('select',{id,onchange:()=>{P[s.key]=i.value;sp();applyTheme();if(s.pv)s.pv()}},...s.o.map(o=>el('option',{value:o[0],text:o[1]})));i.value=String(P[s.key]);return i}
  const i=el('input',{type:s.t,id,value:P[s.key],oninput:()=>{P[s.key]=s.t==='number'?+i.value:i.value;sp()}});return i}
 const dlg=$('#settings'),sq=$('#sq'),sres=$('#sres'),sstat=$('#sstat'),scont=$('#scont');let cat='accounts',hits=[],act=0,searching=false,saved=0,ft;
 const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
