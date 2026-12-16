@@ -146,6 +146,16 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 @media(prefers-reduced-motion:no-preference){.toast{animation:tin .22s ease-out}@keyframes tin{from{opacity:0;transform:translateY(10px)}}}
 .settings{box-shadow:var(--sh2)}.settings::backdrop{background:#0006;backdrop-filter:blur(4px)}
 #sb{background:var(--bg);border-top:0}
+/* drop zone, column header, chips, mobile handle */
+.dz{display:grid;justify-items:center;gap:8px;text-align:center;margin:8px 0;padding:44px 20px;border:2px dashed color-mix(in srgb,var(--ac) 45%,var(--line));border-radius:var(--rad);background:color-mix(in srgb,var(--ac) 5%,transparent)}.dz svg{width:32px;height:32px;color:var(--ac)}.dz strong{font-size:1.1em}.dz p{margin:0}
+.colh{display:flex;gap:10px;padding:2px 18px 6px 38px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);margin-bottom:4px}.colh span:first-child{flex:1}.colh span:nth-child(2){min-width:60px;text-align:right}.colh span:nth-child(3){min-width:58px;text-align:right}
+#main .row small{min-width:60px;text-align:right}.row svg.fo{color:var(--ac)}
+.bar select{border-radius:99px;background:var(--hov);border-color:transparent;padding:5px 12px;font-size:13px;font-weight:500}
+@media(max-width:700px){#side::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}#side .pn{height:calc(100% - 12px)}}
+/* toolbar: location row on top, actions row below */
+.bar.stack{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px}
+.bar-nav,.bar-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.bar-nav .crumb{min-width:140px}.bar-act select{font-size:13px;color:var(--mute)}
 @media(max-width:900px){#insp{margin:0;border-radius:0;border-width:1px 0 0;box-shadow:var(--sh2)}}
 @media(max-width:700px){#main{margin:0;border-radius:0;border-width:1px 0}.bar{border-radius:0}#side{background:var(--surf);border-radius:16px 16px 0 0;box-shadow:var(--sh2);margin:0}#rail{background:var(--bg)}}
 </style></head>
@@ -183,7 +193,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-16 11:27:44'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-16 11:40:05'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -220,7 +230,7 @@ showBuild(document.getElementById('build'), 'index.html');
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a){const v=a[n];n==='class'?e.className=v:n[0]==='o'&&n[1]==='n'?e[n]=v:n==='text'?e.textContent=v:e.setAttribute(n,v)}e.append(...k);return e};
 const IC={repo:'<path d="M6 3h12v15H8a2 2 0 0 0-2 2z"/><path d="M6 20h12"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',sync:'<path d="M20 11A8 8 0 0 0 5 8M4 4v4h4M4 13a8 8 0 0 0 15 3M20 20v-4h-4"/>',check:'<path d="M5 12l5 5 9-10"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
-IC.link='<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';IC.rename='<path d="M4 8h9M8.5 8v9"/><path d="M17 5v14M15 5h4M15 19h4"/>';IC.clip='<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 12h6M9 16h4"/>';IC.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>';IC.eye='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';IC.eyeoff='<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';IC.ext='<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';IC.down='<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>';IC.trash='<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>';IC.edit='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>';IC.copy='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>';IC.back='<path d="M15 5l-7 7 7 7"/>';IC.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';IC.monitor='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
+IC.link='<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';IC.rename='<path d="M4 8h9M8.5 8v9"/><path d="M17 5v14M15 5h4M15 19h4"/>';IC.clip='<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 12h6M9 16h4"/>';IC.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>';IC.eye='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';IC.eyeoff='<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';IC.ext='<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';IC.down='<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>';IC.trash='<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>';IC.edit='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>';IC.copy='<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>';IC.dots='<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>';IC.back='<path d="M15 5l-7 7 7 7"/>';IC.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';IC.monitor='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
 const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.innerHTML=IC[n];return s};
 const clean=p=>p.replace(/\\/g,'/').split('/').filter(s=>s&&s!=='.').join('/');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -236,7 +246,7 @@ const sp=()=>save('ghu.prefs',P);
 function toast(m,c=''){const t=el('div',{class:'toast '+c,text:m});$('#toasts').append(t);setTimeout(()=>t.remove(),c?6500:2600)}
 
 /* ---------- themes: name:background:accent ---------- */
-const TH=`Classic Light:f6f7fb:536dfe|Classic Dark:15171c:7c8cff|Soft Grey:e9ebee:5b6573|Graphite:23262b:9aa4b2|Slate:1e2630:6c8ebf|Charcoal:17181a:e0b04c|Midnight:0b1020:5b8cff|Monochrome:ffffff:111111|Paper:f4f1ea:8a5a2b|Office Blue:eef3fa:1f5fbf|Corporate Navy:0e1e3a:4aa3ff|Steel:dfe5ea:3d6b8c|Platinum:e5e4e2:6a5acd|Minimal:fafafa:222222|Warm Paper:f7efe0:b5532a|Ocean Blue:e8f4fb:0a7bbd|Deep Ocean:07202e:21b6e6|Arctic:f0f9ff:0284c7|Ice:e6f2f7:3aa0c9|Sky:eaf6ff:2f8fe8|Azure:0d2238:2f9bff|Cobalt:0a1a3d:3d6bff|Sapphire:101a40:6a7dff|Denim:1d2b3f:5f9bd8|Pacific:e3f1f2:0e8a96|Lagoon:062a2e:2dd4c0|Glacier:f2fafc:4a90a4|Lavender:f1edfa:7a5bd6|Soft Lilac:f6f0fb:9b6fd1|Violet:1b1233:9d7bff|Royal Purple:22103d:b48aff|Orchid:fbeefa:c04fb3|Plum:2b1228:e07acb|Grape:1f1030:a24bd6|Magenta:2a0f22:ff3fa4|Rose:fdeff1:d6336c|Blush:fdf1f0:e0707a|Raspberry:2c0f1c:f0467e|Cosmic:0f0a24:7f5af0|Forest:11231a:4fbf7d|Sage:eef2ea:5f8f62|Mint:ecfbf3:14a37f|Seafoam:e8f7f4:2aa198|Emerald:06241a:10d58c|Jade:0c2a24:2fc8a0|Moss:e9eddc:5d7a2a|Olive:25270f:a3b43c|Fern:edf6e8:3f8f3a|Pine:0f2a22:5fbf9a|Eucalyptus:e3eee9:4a8c7a|Celadon:ecf4ea:6aa88e|Sand:f3ead7:b07a2e|Desert:efe0cc:c26b3a|Terracotta:2a1713:e0764a|Clay:efe3dc:a65a3c|Copper:241510:d98a4e|Amber:1f1707:ffb62e|Honey:fbf1d6:c98a00|Sunset:2a1420:ff7a59|Coral:fff1ee:f0604d|Peach:fff3e8:f28c4b|Coffee:211812:c59a6d|Burgundy:2a0d14:d9455f|Wine:2b1018:c2506e|High Contrast Light:ffffff:0000ee|High Contrast Dark:000000:ffd400|Neon:08080f:39ff14|Cyberpunk:120b26:ff2a6d|Synthwave:1a1033:ff5ecb|Matrix:020a04:00ff41|Terminal:0c0c0c:33ff66|Retro Amber:1a1000:ffb000|Arcade:10102a:ffe14d|Solarized Light:fdf6e3:268bd2|Solarized Dark:002b36:2aa198|Nord:2e3440:88c0d0|Dracula-inspired:282a36:bd93f9|Gruvbox-inspired:282828:fabd2f|Tokyo Night-inspired:1a1b26:7aa2f7|Monokai-inspired:272822:a6e22e|Pastel:fdf4ff:c084fc|Candy:fff0f6:ff4d9d`.split('|').map(s=>{const[n,b,a]=s.split(':');return{n,b:'#'+b,a:'#'+a}});
+const TH=`Classic Light:f6f7fb:536dfe|Classic Dark:15171c:7c8cff|Soft Grey:e9ebee:5b6573|Graphite:23262b:9aa4b2|Slate:1e2630:6c8ebf|Charcoal:17181a:e0b04c|Midnight:0b1020:5b8cff|Monochrome:ffffff:111111|Paper:f4f1ea:8a5a2b|Office Blue:eef3fa:1f5fbf|Corporate Navy:0e1e3a:4aa3ff|Steel:dfe5ea:3d6b8c|Platinum:e5e4e2:6a5acd|Minimal:fafafa:222222|Warm Paper:f7efe0:b5532a|Ocean Blue:e8f4fb:0a7bbd|Deep Ocean:07202e:21b6e6|Arctic:f0f9ff:0284c7|Ice:e6f2f7:3aa0c9|Sky:eaf6ff:2f8fe8|Azure:0d2238:2f9bff|Cobalt:0a1a3d:3d6bff|Sapphire:101a40:6a7dff|Denim:1d2b3f:5f9bd8|Pacific:e3f1f2:0e8a96|Lagoon:062a2e:2dd4c0|Glacier:f2fafc:4a90a4|Lavender:f1edfa:7a5bd6|Soft Lilac:f6f0fb:9b6fd1|Violet:1b1233:9d7bff|Royal Purple:22103d:b48aff|Orchid:fbeefa:c04fb3|Plum:2b1228:e07acb|Grape:1f1030:a24bd6|Magenta:2a0f22:ff3fa4|Rose:fdeff1:d6336c|Blush:fdf1f0:e0707a|Raspberry:2c0f1c:f0467e|Cosmic:0f0a24:7f5af0|Forest:11231a:4fbf7d|Sage:eef2ea:5f8f62|Mint:ecfbf3:14a37f|Seafoam:e8f7f4:2aa198|Emerald:06241a:10d58c|Jade:0c2a24:2fc8a0|Moss:e9eddc:5d7a2a|Olive:25270f:a3b43c|Fern:edf6e8:3f8f3a|Pine:0f2a22:5fbf9a|Eucalyptus:e3eee9:4a8c7a|Celadon:ecf4ea:6aa88e|Sand:f3ead7:b07a2e|Desert:efe0cc:c26b3a|Terracotta:2a1713:e0764a|Clay:efe3dc:a65a3c|Copper:241510:d98a4e|Amber:1f1707:ffb62e|Honey:fbf1d6:c98a00|Sunset:2a1420:ff7a59|Coral:fff1ee:f0604d|Peach:fff3e8:f28c4b|Coffee:211812:c59a6d|Burgundy:2a0d14:d9455f|Wine:2b1018:c2506e|High Contrast Light:ffffff:0000ee|High Contrast Dark:000000:ffd400|Solarized Light:fdf6e3:268bd2|Solarized Dark:002b36:2aa198|Nord:2e3440:88c0d0|Dracula-inspired:282a36:bd93f9|Gruvbox-inspired:282828:fabd2f|Tokyo Night-inspired:1a1b26:7aa2f7|Monokai-inspired:272822:a6e22e|Pastel:fdf4ff:c084fc`.split('|').map(s=>{const[n,b,a]=s.split(':');return{n,b:'#'+b,a:'#'+a}});
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const hx=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const mix=(a,b,t)=>{const x=rgb(a),y=rgb(b);return hx(x.map((v,i)=>v+(y[i]-v)*t))};
@@ -295,7 +305,7 @@ function avatar(login,px=28){
 function renderAvatars(){const f=$('#af');if(!f)return;f.hidden=!ACCTS.length;
  f.replaceChildren(...(ACCTS.length>1?[el('button',{class:'btn',type:'button',title:'Show repositories from all accounts in one list','aria-pressed':String(isAll()),style:'padding:4px 10px'+(isAll()?';background:var(--soft);border-color:var(--ac)':''),onclick:toggleAll,text:'All'})]:[]),...ACCTS.map(a=>el('button',{class:'av',type:'button',title:a.login,'aria-label':'Switch to '+a.login,'aria-pressed':String(!isAll()&&!!A&&A.login===a.login),onclick:()=>{P.allView=false;sp();selectAcct(a.login)}},avatar(a.login,32))),el('button',{class:'ib',type:'button',title:'Add account','aria-label':'Add account',onclick:()=>setView('acct')},ic('plus')))}
 function buildAcct(){const a=$('#acct');a.replaceChildren(...(A&&!LOCKED?[avatar(A.login,20)]:[]),LOCKED?'Locked (click to unlock)':A?A.login:'No account');LOCKED?a.setAttribute('data-l',''):a.removeAttribute('data-l');renderAcctView();renderAvatars()}
-function removeAcct(a){if(!confirm('Remove the saved token for '+a.login+'?'))return;ACCTS=ACCTS.filter(x=>x!==a);saveTokens();
+async function removeAcct(a){if(!await sure('Remove token?','Remove the saved token for '+a.login+'?','Remove'))return;ACCTS=ACCTS.filter(x=>x!==a);saveTokens();
  if(A===a){A=null;R=null;REPOS=[];ST.clear();if(ACCTS[0])return selectAcct(ACCTS[0].login);renderMain();renderRepos();renderInsp();setStat()}buildAcct();renderSettingsAccts?.()}
 function renderAcctView(){const L=$('#al');if(!L)return;$('#ac').textContent=ACCTS.length;
  L.replaceChildren(...ACCTS.map(a=>{const on=A&&A.login===a.login;return el('div',{class:'row'+(on?' on':''),style:'padding:2px 4px 2px 10px'},
@@ -389,6 +399,7 @@ function askText({title,label,value='',ok='Save',note='',sl=false}){return new P
  d.replaceChildren(el('form',{style:'padding:20px;width:100%',onsubmit:e=>{e.preventDefault();const v=sl?slug(inp.value):inp.value.trim();fin(v||null)}},el('h2',{style:'margin:0 0 6px',text:title}),...(note?[el('p',{class:'mute',style:'margin:0 0 8px',text:note})]:[]),el('label',{class:'l',text:label}),inp,
   el('div',{class:'tf',style:'justify-content:flex-end;margin-top:16px'},el('button',{class:'btn',type:'button',text:'Cancel',onclick:()=>fin(null)}),el('button',{class:'btn p',type:'submit',text:ok}))));
  d.onclose=()=>fin(null);d.showModal();inp.focus();inp.select()})}
+const sure=(t,m,ok)=>askChoice(t,m,[{t:'Cancel',v:null},{t:ok,v:'y',p:1}]).then(v=>v==='y');
 function askChoice(title,text,opts){return new Promise(res=>{const d=$('#nr');let done=false;const fin=v=>{if(done)return;done=true;d.onclose=null;if(d.open)d.close();res(v)};
  d.replaceChildren(el('div',{style:'padding:20px;width:100%'},el('h2',{style:'margin:0 0 6px',text:title}),el('p',{class:'mute',style:'margin:0 0 4px;white-space:pre-line',text}),el('div',{class:'tf',style:'justify-content:flex-end;flex-wrap:wrap;margin-top:16px'},...opts.map(o=>el('button',{class:'btn'+(o.p?' p':''),type:'button',text:o.t,onclick:()=>fin(o.v)})))));
  d.onclose=()=>fin(null);d.showModal()})}
@@ -509,12 +520,14 @@ function renderRepos(msg){
  const rs=REPOS.filter(r=>r.name.toLowerCase().includes(f)).sort((x,y)=>rcmp({r:x},{r:y}));$('#rc').textContent=REPOS.length;$('#rc').title=rs.length+' shown';
  if(REPOS.length)L.append(el('p',{class:'mute',style:'padding:2px 8px 6px;margin:0;font-size:12.5px',text:'Press Enter to search file and folder names in these repositories.'}));
  if(!rs.length&&!FR)L.append(el('p',{class:'mute',style:'padding:8px',text:REPOS.length?'No repository matches that filter.':'No repositories found.'}));
+ const rec=!f&&!FR?(P.recent||[]).map(n=>REPOS.find(r=>r.full_name===n)).filter(Boolean):[];
+ if(rec.length){L.append(el('div',{class:'rg',text:'Recent'}));for(const r of rec)L.append(repoRow(r,A,false));L.append(el('div',{class:'rg',text:'All repositories'}))}
  for(const r of rs)L.append(repoRow(r,A,false));
  fileHits(L)}
 $('#q').oninput=()=>{if(!$('#q').value)FR=null;renderRepos()};$('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchFiles($('#q').value)}};$('#rs').value=P.rsort;$('#rs').onchange=e=>{P.rsort=e.target.value;sp();renderRepos()};$('#rr').onclick=()=>{if(isAll())loadAll(true);else if(A)loadRepos()};
 function openRepo(r,p0=''){
  if(ST.size)toast(`Cleared ${ST.size} staged item(s) when switching repository.`);ST.clear();
- R=r;BR=r.default_branch||'main';PATH=p0;VF=null;vctl?.abort();clearTimeout(pollT);RUNS=null;PG=null;PEND=null;pollRuns();if(r.has_pages)api('/repos/'+r.full_name+'/pages').then(x=>{if(R===r){PG=x;if(!VF)renderMain()}}).catch(()=>{});BRS=[BR];renderRepos();renderInsp();loadDir();setStat();
+ P.recent=[r.full_name,...(P.recent||[]).filter(n=>n!==r.full_name)].slice(0,3);sp();R=r;BR=r.default_branch||'main';PATH=p0;VF=null;vctl?.abort();clearTimeout(pollT);RUNS=null;PG=null;PEND=null;WATCH=0;pollRuns();if(r.has_pages)api('/repos/'+r.full_name+'/pages').then(x=>{if(R===r){PG=x;if(!VF)renderMain()}}).catch(()=>{});BRS=[BR];renderRepos();renderInsp();loadDir();setStat();
  rp('/branches?per_page=100').then(b=>{BRS=b.map(x=>x.name);if(!BRS.includes(BR))BRS.unshift(BR);renderMain()}).catch(()=>{});
  if(innerWidth<=700){document.body.classList.add('noside');syncRail()}}
 async function loadDir(){
@@ -540,10 +553,15 @@ function renderMain(){
  PATH.split('/').filter(Boolean).forEach((s,i,a)=>cr.append(el('i',{text:'/'}),el('button',{text:s,onclick:()=>go(a.slice(0,i+1).join('/'))})));
  {const sg=PATH.split('/').filter(Boolean);$$('button',cr).forEach((b,i)=>dropOn(b,sg.slice(0,i).join('/')))}
  const ixf=DIR&&(DIR.find(x=>x.type==='file'&&x.name==='index.html')||(DIR.length===1&&DIR[0].type==='file'?DIR[0]:null));
- const bar=el('div',{class:'bar'},bs,ss,cr,ghLink(ghUrl('tree',PATH),'ib',PATH?'Open this folder on GitHub':'Open this repository on GitHub',ic('ext')),...(PG&&PG.html_url?[ghLink(PG.html_url,'btn','Open the GitHub Pages site',el('span',{class:'dot sdot '+stateOf(RUNS&&RUNS.find(r=>/pages/i.test(r.name||'')))}),ic('globe'),lb('Site'))]:[]),...(!R.has_pages&&!PG&&!(R.permissions&&R.permissions.admin===false)?[tb('globe','Enable Pages',{onclick:enablePages})]:[]),tb('file','Add files',{cls:'btn p',onclick:()=>$('#fIn').click()}),tb('folder','Add folder',{onclick:()=>$('#dIn').click()}),tb('plus','New folder',{onclick:newFolder}),...(ixf?[tb('copy',ixf.name==='index.html'?'Raw index.html':'Raw '+ixf.name,{title:`Copy the raw path of ${ixf.name}`,'aria-label':`Copy the raw path of ${ixf.name}`,onclick:()=>copy(rawUrl(ixf),`Raw path of ${ixf.name} copied`)})]:[]));main.append(bar);fitBar(bar);
+ const site=PG&&PG.html_url?ghLink(PG.html_url,'btn','Open the GitHub Pages site',el('span',{class:'dot sdot '+stateOf(RUNS&&RUNS.find(r=>/pages/i.test(r.name||'')))}),ic('globe'),lb('Site')):null;
+ const more=[...(!R.has_pages&&!PG&&!(R.permissions&&R.permissions.admin===false)?[{t:'Enable GitHub Pages',ic:'globe',fn:enablePages}]:[]),...(ixf?[{t:ixf.name==='index.html'?'Copy raw index.html path':'Copy raw '+ixf.name+' path',ic:'copy',fn:()=>copy(rawUrl(ixf),`Raw path of ${ixf.name} copied`)}]:[])];
+ const mb=more.length?el('button',{class:'ib',type:'button',title:'More actions','aria-label':'More actions','aria-haspopup':'menu',onclick:e=>{const r=e.currentTarget.getBoundingClientRect();showMenu(Math.max(4,r.right-210),r.bottom+4,more,e.currentTarget)}},ic('dots')):null;
+ const act=el('div',{class:'bar-act'},tb('file','Add files',{cls:'btn p',onclick:()=>$('#fIn').click()}),tb('folder','Folder',{'aria-haspopup':'menu',onclick:e=>{const r=e.currentTarget.getBoundingClientRect();showMenu(r.left,r.bottom+4,[{t:'Upload a folder from your computer',ic:'folder',fn:()=>$('#dIn').click()},{t:'New empty folder',ic:'plus',fn:newFolder}],e.currentTarget)}}),el('span',{class:'sp'}),ss,...(mb?[mb]:[]));
+ const bar=el('div',{class:'bar stack'},el('div',{class:'bar-nav'},cr,bs,ghLink(ghUrl('tree',PATH),'ib',PATH?'Open this folder on GitHub':'Open this repository on GitHub',ic('ext')),...(site?[site]:[])),act);main.append(bar);fitBar(act);
  const body=el('div',{style:'padding:12px 16px'});DTE.clear();
  if(DIR===null)body.append(el('p',{class:'mute',text:'Loading…'}));
  else{
+  if(DIR.length)body.append(el('div',{class:'colh','aria-hidden':'true'},el('span',{text:'Name'}),el('span',{text:'Size'}),el('span',{text:'Modified'})));
   if(PATH){const up=el('button',{class:'row',onclick:()=>go(PATH.split('/').slice(0,-1).join('/'))},ic('folder'),el('span',{class:'n',text:'..'}));dropOn(up,PATH.split('/').slice(0,-1).join('/'));body.append(up)}
   const pre=PATH?PATH+'/':'',pend=new Map();
   for(const q of ST.keys()){if(!q.startsWith(pre))continue;const rest=q.slice(pre.length),seg=rest.split('/')[0],isD=rest.includes('/');if(DIR.some(x=>x.name===seg))continue;if(!pend.has(seg)||isD)pend.set(seg,isD)}
@@ -551,9 +569,9 @@ function renderMain(){
   const dk=f=>+new Date(DTC.get(`${R.full_name}|${BR}|${f.path}`)||0),s=[...DIR].sort((a,b)=>(a.type==='dir'?0:1)-(b.type==='dir'?0:1)||(P.fsort==='date'?dk(b)-dk(a):0)||a.name.localeCompare(b.name)),w=!(R.permissions&&R.permissions.push===false);
   for(const f of s){const d=f.type==='dir',de=el('small',{class:'mute',style:'min-width:62px;text-align:right;padding-right:4px'});DTE.set(f.path,de);
    const rw=el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},
-   el('button',{class:'row',style:'flex:1;min-width:0',onclick:()=>d?go(f.path):openFile(f)},ic(d?'folder':'file'),el('span',{class:'n',text:f.name}),...(d?[]:[el('small',{text:sz(f.size||0)})]),de));attachMenu(rw,()=>fileMenu(f));if(d)dropOn(rw,f.path);body.append(rw)}
+   el('button',{class:'row',style:'flex:1;min-width:0',onclick:()=>d?go(f.path):openFile(f)},(()=>{const i=ic(d?'folder':'file');if(d)i.classList.add('fo');return i})(),el('span',{class:'n',text:f.name}),el('small',{text:d?'':sz(f.size||0)}),de));attachMenu(rw,()=>fileMenu(f));if(d)dropOn(rw,f.path);body.append(rw)}
   if(DIR.length)body.append(el('p',{class:'mute',style:'font-size:12.5px;margin:12px 0 0',text:'Tip: right-click (or long-press) a file or folder to copy its raw path, rename, open it on GitHub or delete it.'}));
-  if(!DIR.length&&!pend.size)body.append(el('p',{class:'mute',text:'This folder is empty or does not exist yet. Files you add will create it.'}))}
+  if(!DIR.length&&!pend.size)body.append(el('div',{class:'dz'},ic('up'),el('strong',{text:'Drop files or folders here'}),el('p',{class:'mute',text:`They will be added to ${PATH||R.name}. This folder is empty or does not exist yet, and adding files creates it.`}),el('div',{class:'tf'},tb('file','Choose files',{cls:'btn p',onclick:()=>$('#fIn').click()}),tb('folder','Choose folder',{onclick:()=>$('#dIn').click()}))))}
  main.append(body);fillDates()}
 let dc=0;
 main.ondragover=e=>{e.preventDefault();if(R)main.classList.add('over')};
@@ -663,6 +681,12 @@ $('#fIn').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!
 $('#dIn').onchange=e=>{for(const f of e.target.files){const r=f.webkitRelativePath||f.name;stage(r,f);if(r.includes('/'))RT.add(clean(PATH+'/'+r.split('/')[0]))}e.target.value='';afterStage()};
 
 /* ---------- Actions / Pages build status ---------- */
+let WATCH=0,AC=null;
+const audio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch{}return AC};
+addEventListener('pointerdown',()=>{if(P.sound)audio()},{passive:true});
+function chime(){const a=audio();if(!a)return;const t=a.currentTime;for(const[f,d]of[[659.25,0],[880,.14]]){const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.45);o.connect(g);g.connect(a.destination);o.start(t+d);o.stop(t+d+.5)}}
+/* WATCH: 1 = waiting for a Pages build to start, 2 = build seen running. The chime plays when it then turns green. */
+function pagesWatch(ps){if(!WATCH)return;if(ps==='run')WATCH=2;else if(ps==='ok'&&WATCH===2){WATCH=0;if(P.sound)chime()}else if(ps==='bad')WATCH=0}
 const stateOf=r=>!r?'':r.status!=='completed'?'run':r.conclusion==='success'?'ok':['failure','timed_out','startup_failure'].includes(r.conclusion)?'bad':'';
 const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
 function updateCI(){
@@ -670,7 +694,7 @@ function updateCI(){
  const act=RUNS.find(r=>r.status!=='completed'),r=act||RUNS[0],w=act?(act.status==='queued'?'queued':'running'):(r.conclusion||r.status);
  a.hidden=false;a.href=r.html_url||`https://github.com/${R.full_name}/actions`;a.title=`Latest GitHub Actions run on ${BR}. Click to view it.`;
  a.replaceChildren(el('span',{class:'dot '+stateOf(r)}),`${r.name||'Workflow'}: ${w}${r.updated_at&&!act?' · '+ago(r.updated_at):''}`);
- const pr=RUNS.find(x=>/pages/i.test(x.name||''));$$('.sdot').forEach(x=>x.className='dot sdot '+stateOf(pr))}
+ const pr=RUNS.find(x=>/pages/i.test(x.name||''));const ps=stateOf(pr);$$('.sdot').forEach(x=>x.className='dot sdot '+ps);pagesWatch(ps)}
 async function pollRuns(){
  clearTimeout(pollT);const my=R;if(!my||LOCKED){updateCI();return}
  if(document.hidden){pollT=setTimeout(pollRuns,3e4);return}
@@ -684,7 +708,7 @@ async function pollRuns(){
 const withPend=rs=>{rs=rs.filter(r=>!r.synthetic);return PEND&&R?[{name:PEND.name,status:'queued',conclusion:null,html_url:`https://github.com/${R.full_name}/actions`,synthetic:true},...rs]:rs};
 function kick(sha){
  DTC.clear();
- FAST=Date.now()+9e4;
+ FAST=Date.now()+9e4;if(R&&(R.has_pages||PG))WATCH=1;
  if(R&&(R.has_pages||PG||(RUNS&&RUNS.length))){PEND={sha,t:Date.now(),name:(R.has_pages||PG)?'pages build and deployment':'Workflow'};RUNS=withPend(RUNS||[]);updateCI()}
  clearTimeout(pollT);pollT=setTimeout(pollRuns,1500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R)pollRuns()});
@@ -821,7 +845,7 @@ function renderInsp(){
  b.append(el('div',{class:'ph'},el('h2',{text:'Upload'}),el('span',{class:'cnt',text:n}),el('span',{class:'sp'}),el('button',{class:'ib',onclick:()=>document.body.classList.add('noinsp'),'aria-label':'Close upload panel'},ic('x'))),
   el('div',{class:'pb',style:'padding:6px 14px'},el('p',{class:'mute',style:'margin:0',text:R?`${R.name} on ${BR}`:'Choose a repository first.'}),
    el('label',{class:'l',text:'Commit message'}),msg,el('label',{class:'l',text:'If a file already exists'}),exs,exnote,el('label',{class:'l',text:n?`${n} staged item(s) — empty folders get a ${keep()} file`:'Nothing staged yet'}),list,...zipCards()),
-  el('div',{class:'pf'},el('div',{class:'prog'},el('div',{id:'pg'})),el('div',{class:'row',style:'padding:0;min-height:0;gap:8px'},el('button',{class:'btn d',text:'Clear',onclick:()=>{ST.clear();RT.clear();renderInsp()}}),el('span',{class:'sp'}),up)))}
+  el('div',{class:'pf'},...(n?[el('p',{class:'mute',style:'margin:0 0 8px;font-size:12.5px',text:(()=>{let b=0,fl=0;const ds=new Set();for(const p of paths){const f=ST.get(p);if(f){fl++;b+=f.size}let d=zdir(p);while(d){ds.add(d);d=zdir(d)}}const c=Math.max(1,Math.ceil(paths.length/Math.max(1,+P.per||500)));return `${fl} file${fl===1?'':'s'} · ${sz(b)}${ds.size?` · ${ds.size} folder${ds.size===1?'':'s'}`:''} · will create ${c} commit${c===1?'':'s'}`})()})]:[]),el('div',{class:'prog'},el('div',{id:'pg'})),el('div',{class:'row',style:'padding:0;min-height:0;gap:8px'},el('button',{class:'btn d',text:'Clear',onclick:()=>{ST.clear();RT.clear();renderInsp()}}),el('span',{class:'sp'}),up)))}
 function prog(p,t){if(UP&&UP.k==='run'){UP.p=p;UP.t=t}const g=$('#pg');if(g)g.style.width=p+'%';const x=$('#pgt');if(x)x.textContent=t||'';$('#sbr').textContent=t||''}
 function closeUp(){clearTimeout(upT);UP=null;document.body.classList.add('noinsp');$('#sbr').textContent='';renderInsp()}
 function renderUp(b){
@@ -940,7 +964,8 @@ function resizer(h,panel,key,min,max,def,dir){
  h.onpointerup=()=>{h.dragging=0;h.classList.remove('on');document.body.classList.remove('drag');sp()};
  h.ondblclick=()=>{set(def);sp()};
  h.onkeydown=e=>{const st=e.shiftKey?48:16,c=P[key];let v=null;if(e.key==='ArrowRight')v=c+st*dir;else if(e.key==='ArrowLeft')v=c-st*dir;else if(e.key==='Home')v=min;else if(e.key==='End')v=max;if(v!==null){e.preventDefault();set(v);sp()}}}
-resizer($('#rzS'),$('#side'),'sideW',220,600,320,1);resizer($('#rzI'),$('#insp'),'inspW',320,560,380,-1);
+resizer($('#rzS'),$('#side'),'sideW',220,600,320,1);
+{const sd=$('#side');let y0=null;sd.addEventListener('touchstart',e=>{y0=innerWidth<=700&&(e.target===sd||e.target.closest('.ph'))?e.touches[0].clientY:null},{passive:true});sd.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>60){document.body.classList.add('noside');syncRail()}y0=null},{passive:true})}resizer($('#rzI'),$('#insp'),'inspW',320,560,380,-1);
 
 /* ---------- settings (registry drives rendering and search) ---------- */
 const CATS=[['accounts','Accounts'],['appearance','Appearance'],['upload','Upload'],['viewer','File viewer'],['data','Data'],['about','About']];
@@ -961,23 +986,26 @@ const S=[
  {c:'upload',key:'par',l:'Parallel uploads',h:'Lower this if GitHub reports rate limits.',k:'concurrency speed',t:'select',o:[['2','2'],['4','4'],['8','8']]},
  {c:'upload',key:'junk',l:'Skip system files',h:'Ignore .DS_Store, Thumbs.db and desktop.ini.',k:'ignore junk',t:'toggle'},
  {c:'upload',key:'msg',l:'Default commit message',h:'Used when you do not type one in the upload panel.',k:'commit',t:'text'},
+ {c:'upload',key:'sound',l:'Play a sound when Pages updates',h:'Plays a short chime when the GitHub Pages build finishes after an upload, edit, rename or delete. Works while this tab is open.',k:'audio chime notification beep alert deploy build done site live',t:'toggle'},
+ {c:'upload',l:'Test sound',h:'Plays the chime once.',k:'audio chime volume speaker',t:'btn',cls:'btn',bt:'Play sound',a:()=>chime()},
  {c:'viewer',key:'viewMax',l:'Preview size limit',h:'Larger files are never loaded automatically; you can load just the first part. This protects the browser from huge files.',k:'text file viewer large memory crash',t:'select',o:[['262144','256 KB'],['1048576','1 MB'],['5242880','5 MB']]},
  {c:'viewer',key:'wrap',l:'Wrap long lines',h:'Wrap lines in the file viewer instead of scrolling sideways.',k:'word wrap text',t:'toggle'},
- {c:'data',l:'Forget all tokens',h:'Removes every saved token from this browser.',k:'delete remove sign out clear',t:'btn',bt:'Forget tokens',a:()=>{if(confirm('Remove all saved tokens from this browser?')){ACCTS=[];A=null;R=null;saveTokens();buildAcct();renderRepos();renderMain();renderInsp();setStat();renderSettingsAccts?.();toast('Tokens removed')}}},
- {c:'data',l:'Reset settings',h:'Restores appearance and upload preferences. Tokens are kept.',k:'default restore',t:'btn',bt:'Reset settings',a:()=>{if(confirm('Reset all settings to defaults?')){P={...D,acct:P.acct};sp();applyTheme();location.reload()}}},
+ {c:'data',l:'Forget all tokens',h:'Removes every saved token from this browser.',k:'delete remove sign out clear',t:'btn',bt:'Forget tokens',a:async()=>{if(await sure('Forget all tokens?','Remove every saved token from this browser. You will need to add them again.','Forget tokens')){ACCTS=[];A=null;R=null;saveTokens();buildAcct();renderRepos();renderMain();renderInsp();setStat();renderSettingsAccts?.();toast('Tokens removed')}}},
+ {c:'data',l:'Reset settings',h:'Restores appearance and upload preferences. Tokens are kept.',k:'default restore',t:'btn',bt:'Reset settings',a:async()=>{if(await sure('Reset settings?','Appearance and upload preferences go back to their defaults. Your tokens are kept.','Reset settings')){P={...D,acct:P.acct};sp();applyTheme();location.reload()}}},
  {c:'about',l:'About',h:'Bulk Push uploads through the GitHub Git Data API, so one commit can hold any number of files. Everything runs in your browser.',k:'version help info',t:'none'}];
 let renderSettingsAccts;
-function acctPanel(){const w=el('div');renderSettingsAccts=()=>{w.replaceChildren(...ACCTS.map(a=>el('div',{class:'row',style:'padding-left:0'},el('span',{class:'n',text:a.login+(A&&A.login===a.login?' (in use)':'')}),el('button',{class:'btn',text:'Use',onclick:()=>{selectAcct(a.login);renderSettingsAccts()}}),el('button',{class:'btn d',text:'Remove',onclick:()=>{if(confirm('Remove the token for '+a.login+'?')){ACCTS=ACCTS.filter(x=>x!==a);saveTokens();if(A===a){A=null;R=null;renderMain();renderRepos()}buildAcct();renderSettingsAccts()}}}))),ACCTS.length?'':el('p',{class:'mute',text:'No saved tokens yet.'}),el('label',{class:'l',text:'Add a personal access token'}),tokenForm())};renderSettingsAccts();return w}
-function themePanel(){let q='',f='all';const w=el('div'),g=el('div',{class:'tg'}),qi=el('input',{type:'search','aria-label':'Search themes',placeholder:'Search themes',oninput:e=>{q=e.target.value.toLowerCase();draw()}}),ch=el('div',{class:'chips'});
- const draw=()=>{const L=TH.filter(t=>t.n.toLowerCase().includes(q)&&(f==='all'||(f==='dark')===isDark(t)));cnt.textContent=L.length+' themes';
+function acctPanel(){const w=el('div');renderSettingsAccts=()=>{w.replaceChildren(...ACCTS.map(a=>el('div',{class:'row',style:'padding-left:0'},el('span',{class:'n',text:a.login+(A&&A.login===a.login?' (in use)':'')}),el('button',{class:'btn',text:'Use',onclick:()=>{selectAcct(a.login);renderSettingsAccts()}}),el('button',{class:'btn d',text:'Remove',onclick:async()=>{if(await sure('Remove token?','Remove the token for '+a.login+'?','Remove')){ACCTS=ACCTS.filter(x=>x!==a);saveTokens();if(A===a){A=null;R=null;renderMain();renderRepos()}buildAcct();renderSettingsAccts()}}}))),ACCTS.length?'':el('p',{class:'mute',text:'No saved tokens yet.'}),el('label',{class:'l',text:'Add a personal access token'}),tokenForm())};renderSettingsAccts();return w}
+const FEAT=new Set(['Classic Light','Classic Dark','Soft Grey','Graphite','Slate','Midnight','Paper','Nord','Solarized Light','Solarized Dark','Forest','Lavender','High Contrast Light','High Contrast Dark']);
+function themePanel(){let q='',f='all',more=false;const w=el('div'),g=el('div',{class:'tg'}),qi=el('input',{type:'search','aria-label':'Search themes',placeholder:'Search themes',oninput:e=>{q=e.target.value.toLowerCase();draw()}}),ch=el('div',{class:'chips'});
+ const draw=()=>{const L=TH.filter(t=>t.n.toLowerCase().includes(q)&&(f==='all'||(f==='dark')===isDark(t))&&(more||q||FEAT.has(t.n)||P.theme===t.n));cnt.textContent=L.length+' themes';mb.hidden=!!q;mb.textContent=more?'Show fewer themes':`More themes (${TH.length})`;
   g.replaceChildren(...L.map(t=>{const d=isDark(t),fg=d?'#e9edf0':'#1c2024';return el('button',{class:'tc','aria-pressed':String(P.theme===t.n),onclick:()=>{P.theme=t.n;P.mode=d?'dark':'light';sp();applyTheme();draw();toast(`${t.n} (${P.mode})`)}},el('div',{class:'tp',style:`background:${t.b}`},el('i',{style:`width:60%;background:${fg};opacity:.7`}),el('i',{style:`width:35%;background:${t.a}`})),(P.theme===t.n?'✓ ':'')+t.n)}));
   $$('button',ch).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)))};
  const cnt=el('span',{class:'mute'});for(const[v,t]of[['all','All'],['light','Light'],['dark','Dark']])ch.append(el('button',{'data-f':v,text:t,onclick:()=>{f=v;draw()}}));ch.append(cnt);
- w.append(qi,ch,g);draw();return w}
+ const mb=el('button',{class:'btn',type:'button',style:'margin-top:10px',onclick:()=>{more=!more;draw()}});w.append(qi,ch,g,mb);draw();return w}
 function accentPanel(){const w=el('div',{class:'sw'}),draw=()=>{w.replaceChildren(...'536dfe 2563eb 7c3aed c026d3 e11d48 ef4444 f97316 f59e0b 16a34a 0d9488 0891b2 475569'.split(' ').map(c=>el('button',{style:'background:#'+c,'aria-label':'Accent #'+c,'aria-pressed':String(P.accent==='#'+c),onclick:()=>{P.accent='#'+c;sp();applyTheme();draw()}})),el('input',{type:'color','aria-label':'Custom accent',value:P.accent||'#536dfe',oninput:e=>{P.accent=e.target.value;sp();applyTheme()}}),el('button',{class:'btn',text:'Reset',onclick:()=>{P.accent='';sp();applyTheme();draw()}}))};draw();return w}
 function ctl(s,id){
  if(s.t==='accounts')return acctPanel();if(s.t==='security')return secPanel();if(s.t==='themes')return themePanel();if(s.t==='accent')return accentPanel();if(s.t==='none')return el('span');
- if(s.t==='btn')return el('button',{class:'btn d',text:s.bt,onclick:s.a});
+ if(s.t==='btn')return el('button',{class:s.cls||'btn d',text:s.bt,onclick:()=>s.a()});
  if(s.t==='toggle'){const i=el('input',{type:'checkbox',id,onchange:()=>{P[s.key]=i.checked;sp()}});i.checked=!!P[s.key];return i}
  if(s.t==='select'){const i=el('select',{id,onchange:()=>{P[s.key]=i.value;sp();applyTheme()}},...s.o.map(o=>el('option',{value:o[0],text:o[1]})));i.value=String(P[s.key]);return i}
  const i=el('input',{type:s.t,id,value:P[s.key],oninput:()=>{P[s.key]=s.t==='number'?+i.value:i.value;sp()}});return i}
