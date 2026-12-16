@@ -195,7 +195,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-16 11:49:45'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-16 11:55:58'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -525,10 +525,13 @@ function renderRepos(msg){
  for(const r of rs)L.append(repoRow(r,A,false));
  fileHits(L)}
 $('#q').oninput=()=>{if(!$('#q').value)FR=null;renderRepos()};$('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchFiles($('#q').value)}};$('#rs').value=P.rsort;$('#rs').onchange=e=>{P.rsort=e.target.value;sp();renderRepos()};$('#rr').onclick=()=>{if(isAll())loadAll(true);else if(A)loadRepos()};
+/* After opening a repo from Recent: switch to the Repositories tab, clear any filter and scroll the repo into view. */
+function showInRepos(){VIEW='repo';if(FR||$('#q').value){FR=null;$('#q').value=''}renderRepos();syncRail();
+ const go=()=>{const b=$('#rl button.row.on');if(b)b.scrollIntoView({block:'center'})};setTimeout(go,0);setTimeout(go,500)}
 function renderRecent(){const L=$('#rcl');if(!L)return;
  const rec=(P.recent||[]).map(x=>typeof x==='string'?{a:P.acct,n:x}:x).map(x=>{const a=ACCTS.find(q=>q.login===x.a),r=a&&(A&&A.login===a.login?REPOS:RA.get(a.login)||[]).find(y=>y.full_name===x.n);return r?{a,r}:null}).filter(Boolean);
  $('#rcn').textContent=rec.length;
- L.replaceChildren(...(rec.length?rec.map(x=>repoRow(x.r,x.a,ACCTS.length>1)):[el('p',{class:'mute',style:'padding:8px',text:'Repositories you open will appear here.'})]))}
+ L.replaceChildren(...(rec.length?rec.map(x=>{const w=repoRow(x.r,x.a,ACCTS.length>1);w.addEventListener('click',e=>{if(!e.target.closest('button.row'))return;showInRepos()});return w}):[el('p',{class:'mute',style:'padding:8px',text:'Repositories you open will appear here.'})]))}
 function openRepo(r,p0=''){
  if(ST.size)toast(`Cleared ${ST.size} staged item(s) when switching repository.`);ST.clear();
  P.recent=[{a:A.login,n:r.full_name},...(P.recent||[]).map(x=>typeof x==='string'?{a:A.login,n:x}:x).filter(x=>!(x.a===A.login&&x.n===r.full_name))].slice(0,8);sp();R=r;BR=r.default_branch||'main';PATH=p0;VF=null;vctl?.abort();clearTimeout(pollT);RUNS=null;PG=null;PEND=null;WATCH=0;pollRuns();if(r.has_pages)api('/repos/'+r.full_name+'/pages').then(x=>{if(R===r){PG=x;if(!VF)renderMain()}}).catch(()=>{});BRS=[BR];renderRepos();renderRecent();renderInsp();loadDir();setStat();
