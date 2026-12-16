@@ -152,6 +152,8 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 #main .row small{min-width:60px;text-align:right}.row svg.fo{color:var(--ac)}
 .bar select{border-radius:99px;background:var(--hov);border-color:transparent;padding:5px 12px;font-size:13px;font-weight:500}
 @media(max-width:700px){#side::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}#side .pn{height:calc(100% - 12px)}}
+/* file viewer info strip */
+.vstrip{display:flex;align-items:center;gap:12px;padding:6px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}.vstrip>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* toolbar: location row on top, actions row below */
 .bar.stack{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px}
 .bar-nav,.bar-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
@@ -167,11 +169,11 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <button class="ib" id="tInsp" aria-label="Toggle upload panel" title="Upload panel"><span class="bd" id="nb" hidden></span></button>
 </header>
 <div id="ws">
-<nav id="rail" aria-label="Sections"><button class="ib on" id="rRepo" data-label="Repositories" aria-label="Repositories"></button><button class="ib" id="rAcct" data-label="Accounts" aria-label="Accounts"></button><span class="sp"></span><button class="ib" id="rSet" data-label="Settings" aria-label="Settings"></button></nav>
+<nav id="rail" aria-label="Sections"><button class="ib on" id="rRepo" data-label="Repositories" aria-label="Repositories"></button><button class="ib" id="rRecent" data-label="Recent" aria-label="Recent"></button><button class="ib" id="rAcct" data-label="Accounts" aria-label="Accounts"></button><span class="sp"></span><button class="ib" id="rSet" data-label="Settings" aria-label="Settings"></button></nav>
 <aside id="side"><div class="pn" id="vRepo">
 <div class="ph"><h2>Repositories</h2><span class="cnt" id="rc">0</span><span class="sp"></span><button class="ib" id="rn" aria-label="New repository" title="New repository"></button><button class="ib" id="rr" aria-label="Refresh repositories" title="Refresh"></button></div>
 <div style="padding:4px 14px 8px;display:flex;gap:6px"><input id="q" type="search" placeholder="Filter repositories" aria-label="Filter repositories"><select id="rs" aria-label="Sort repositories" title="Sort repositories" style="width:auto;flex:none"><option value="date">Date</option><option value="name">Name</option></select></div>
-<div class="pb" id="rl"></div><div class="pf" id="af" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div><div class="pn" id="vAcct" hidden><div class="ph"><h2>Accounts</h2><span class="cnt" id="ac">0</span></div><div class="pb" id="al"></div></div></aside>
+<div class="pb" id="rl"></div><div class="pf" id="af" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div><div class="pn" id="vAcct" hidden><div class="ph"><h2>Accounts</h2><span class="cnt" id="ac">0</span></div><div class="pb" id="al"></div></div><div class="pn" id="vRecent" hidden><div class="ph"><h2>Recent</h2><span class="cnt" id="rcn">0</span></div><div class="pb" id="rcl"></div></div></aside>
 <div class="rz" id="rzS" role="separator" aria-orientation="vertical" aria-label="Resize repositories panel" tabindex="0"></div>
 <main id="main"></main>
 <div class="rz" id="rzI" role="separator" aria-orientation="vertical" aria-label="Resize upload panel" tabindex="0"></div>
@@ -193,7 +195,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-16 11:40:05'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-16 11:49:45'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -230,7 +232,7 @@ showBuild(document.getElementById('build'), 'index.html');
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a){const v=a[n];n==='class'?e.className=v:n[0]==='o'&&n[1]==='n'?e[n]=v:n==='text'?e.textContent=v:e.setAttribute(n,v)}e.append(...k);return e};
 const IC={repo:'<path d="M6 3h12v15H8a2 2 0 0 0-2 2z"/><path d="M6 20h12"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',sync:'<path d="M20 11A8 8 0 0 0 5 8M4 4v4h4M4 13a8 8 0 0 0 15 3M20 20v-4h-4"/>',check:'<path d="M5 12l5 5 9-10"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
-IC.link='<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';IC.rename='<path d="M4 8h9M8.5 8v9"/><path d="M17 5v14M15 5h4M15 19h4"/>';IC.clip='<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 12h6M9 16h4"/>';IC.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>';IC.eye='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';IC.eyeoff='<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';IC.ext='<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';IC.down='<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>';IC.trash='<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>';IC.edit='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>';IC.copy='<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>';IC.dots='<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>';IC.back='<path d="M15 5l-7 7 7 7"/>';IC.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';IC.monitor='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
+IC.link='<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';IC.rename='<path d="M4 8h9M8.5 8v9"/><path d="M17 5v14M15 5h4M15 19h4"/>';IC.clip='<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 12h6M9 16h4"/>';IC.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>';IC.eye='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';IC.eyeoff='<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';IC.ext='<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';IC.down='<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>';IC.trash='<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>';IC.edit='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>';IC.copy='<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>';IC.clock='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';IC.dots='<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>';IC.back='<path d="M15 5l-7 7 7 7"/>';IC.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';IC.monitor='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
 const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.innerHTML=IC[n];return s};
 const clean=p=>p.replace(/\\/g,'/').split('/').filter(s=>s&&s!=='.').join('/');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -520,14 +522,16 @@ function renderRepos(msg){
  const rs=REPOS.filter(r=>r.name.toLowerCase().includes(f)).sort((x,y)=>rcmp({r:x},{r:y}));$('#rc').textContent=REPOS.length;$('#rc').title=rs.length+' shown';
  if(REPOS.length)L.append(el('p',{class:'mute',style:'padding:2px 8px 6px;margin:0;font-size:12.5px',text:'Press Enter to search file and folder names in these repositories.'}));
  if(!rs.length&&!FR)L.append(el('p',{class:'mute',style:'padding:8px',text:REPOS.length?'No repository matches that filter.':'No repositories found.'}));
- const rec=!f&&!FR?(P.recent||[]).map(n=>REPOS.find(r=>r.full_name===n)).filter(Boolean):[];
- if(rec.length){L.append(el('div',{class:'rg',text:'Recent'}));for(const r of rec)L.append(repoRow(r,A,false));L.append(el('div',{class:'rg',text:'All repositories'}))}
  for(const r of rs)L.append(repoRow(r,A,false));
  fileHits(L)}
 $('#q').oninput=()=>{if(!$('#q').value)FR=null;renderRepos()};$('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchFiles($('#q').value)}};$('#rs').value=P.rsort;$('#rs').onchange=e=>{P.rsort=e.target.value;sp();renderRepos()};$('#rr').onclick=()=>{if(isAll())loadAll(true);else if(A)loadRepos()};
+function renderRecent(){const L=$('#rcl');if(!L)return;
+ const rec=(P.recent||[]).map(x=>typeof x==='string'?{a:P.acct,n:x}:x).map(x=>{const a=ACCTS.find(q=>q.login===x.a),r=a&&(A&&A.login===a.login?REPOS:RA.get(a.login)||[]).find(y=>y.full_name===x.n);return r?{a,r}:null}).filter(Boolean);
+ $('#rcn').textContent=rec.length;
+ L.replaceChildren(...(rec.length?rec.map(x=>repoRow(x.r,x.a,ACCTS.length>1)):[el('p',{class:'mute',style:'padding:8px',text:'Repositories you open will appear here.'})]))}
 function openRepo(r,p0=''){
  if(ST.size)toast(`Cleared ${ST.size} staged item(s) when switching repository.`);ST.clear();
- P.recent=[r.full_name,...(P.recent||[]).filter(n=>n!==r.full_name)].slice(0,3);sp();R=r;BR=r.default_branch||'main';PATH=p0;VF=null;vctl?.abort();clearTimeout(pollT);RUNS=null;PG=null;PEND=null;WATCH=0;pollRuns();if(r.has_pages)api('/repos/'+r.full_name+'/pages').then(x=>{if(R===r){PG=x;if(!VF)renderMain()}}).catch(()=>{});BRS=[BR];renderRepos();renderInsp();loadDir();setStat();
+ P.recent=[{a:A.login,n:r.full_name},...(P.recent||[]).map(x=>typeof x==='string'?{a:A.login,n:x}:x).filter(x=>!(x.a===A.login&&x.n===r.full_name))].slice(0,8);sp();R=r;BR=r.default_branch||'main';PATH=p0;VF=null;vctl?.abort();clearTimeout(pollT);RUNS=null;PG=null;PEND=null;WATCH=0;pollRuns();if(r.has_pages)api('/repos/'+r.full_name+'/pages').then(x=>{if(R===r){PG=x;if(!VF)renderMain()}}).catch(()=>{});BRS=[BR];renderRepos();renderRecent();renderInsp();loadDir();setStat();
  rp('/branches?per_page=100').then(b=>{BRS=b.map(x=>x.name);if(!BRS.includes(BR))BRS.unshift(BR);renderMain()}).catch(()=>{});
  if(innerWidth<=700){document.body.classList.add('noside');syncRail()}}
 async function loadDir(){
@@ -817,16 +821,12 @@ function renderViewer(){
   main.append(el('div',{class:'bar'},back,el('strong',{text:f.name,title:f.path}),cm,wrap,fb,el('button',{class:'btn',text:'Cancel',onclick:()=>{if(dirty()&&!confirm('Discard your unsaved changes?'))return;VF.edit=false;renderViewer()}}),sv),
    el('div',{class:'mute',style:'padding:6px 16px;border-bottom:1px solid var(--line)',text:`Editing ${f.path}. Saving makes a commit on ${BR}.`}),ta);ta.focus();return}
  const canW=!(R.permissions&&R.permissions.push===false);
- const vbar=el('div',{class:'bar'},back,el('strong',{text:f.name,title:f.path}),el('small',{class:'mute',text:sz(f.size||0)}),el('span',{class:'sp'}),wrap,
-  tb('copy','Copy raw path',{onclick:()=>copy(rawUrl(f),'Raw file path copied')}),
-  ghLink(ghUrl('blob',f.path),'btn','Open this file on GitHub',ic('ext'),lb('Open on GitHub')),
-  tb('link','Copy repo path',{onclick:()=>copy(f.path,'Repo path copied')}),
-  tb('down','Download',{onclick:()=>downloadItem(f)}),
-  ...(canW?[tb('rename','Rename',{onclick:()=>renamePath(f)}),tb('trash','Delete',{cls:'btn d',onclick:()=>deletePath(f)})]:[]),
-  ...(k==='text'?[tb('clip','Copy text',{onclick:()=>copy(VF.crlf?VF.text.replace(/\n/g,'\r\n'):VF.text,'Text copied')}),
-   ...(VF.why?[]:[tb('edit','Edit',{cls:'btn p',onclick:()=>{VF.edit=true;VF.cm='Update '+f.name;renderViewer()}})])]:[]));
- main.append(vbar);fitBar(vbar);
- if(k==='text'){const n=[VF.note,VF.why&&'Read-only: '+VF.why+'.'].filter(Boolean).join(' ');if(n)main.append(el('div',{class:'mute',style:'padding:8px 16px;border-bottom:1px solid var(--line)',text:n}));main.append(el('pre',{class:'code'+(P.wrap?' wrap':''),tabindex:'0','aria-label':'File contents',text:VF.text}));return}
+ const items=[{t:'Copy raw path',ic:'copy',fn:()=>copy(rawUrl(f),'Raw file path copied')},{t:'Copy repo path',ic:'link',fn:()=>copy(f.path,'Repo path copied')},{t:'Open on GitHub',ic:'ext',fn:()=>openTab(ghUrl('blob',f.path))},...(canW?[{sep:1},{t:'Rename',ic:'rename',fn:()=>renamePath(f)},{t:'Delete',ic:'trash',danger:1,fn:()=>deletePath(f)}]:[])];
+ const mb=el('button',{class:'ib',type:'button',title:'More actions','aria-label':'More actions','aria-haspopup':'menu',onclick:e=>{const r=e.currentTarget.getBoundingClientRect();showMenu(Math.max(4,r.right-210),r.bottom+4,items,e.currentTarget)}},ic('dots'));
+ const vbar=el('div',{class:'bar'},back,el('strong',{text:f.name,title:f.path}),el('small',{class:'mute',text:sz(f.size||0)}),el('span',{class:'sp'}),
+  ...(k==='text'?[...(VF.why?[]:[tb('edit','Edit',{cls:'btn p',onclick:()=>{VF.edit=true;VF.cm='Update '+f.name;renderViewer()}})]),tb('clip','Copy text',{onclick:()=>copy(VF.crlf?VF.text.replace(/\n/g,'\r\n'):VF.text,'Text copied')})]:[]),
+  tb('down','Download',{onclick:()=>downloadItem(f)}),mb);main.append(vbar);fitBar(vbar);
+ if(k==='text'){const n=[VF.note,VF.why&&'Read-only: '+VF.why+'.'].filter(Boolean).join(' ');main.append(el('div',{class:'vstrip'},el('span',{text:f.path+(n?' · '+n:''),title:n||f.path}),wrap));main.append(el('pre',{class:'code'+(P.wrap?' wrap':''),tabindex:'0','aria-label':'File contents',text:VF.text}));return}
  const m={load:'Loading…',big:`${f.name} is ${sz(f.size)}, above your ${sz(+P.viewMax)} preview limit. Only the first ${sz(+P.viewMax)} would be loaded.`,bin:'This looks like a binary file, so it is not shown as text.',empty:'This file is empty.',err:'Could not load the file: '+(VF.msg||'')}[k];
  main.append(el('div',{style:'padding:24px 16px'},el('p',{class:k==='err'?'err':'mute',text:m}),...(k==='big'?[el('button',{class:'btn p',text:'Load first '+sz(+P.viewMax),onclick:loadFile})]:[])))}
 
@@ -919,11 +919,11 @@ async function upload(){
 function setStat(){updateCI();$('#sbl').textContent=A?`${A.login}${R?` · ${R.name}@${BR}${PATH?'/'+PATH:''}`:''}`:'No account'}
 
 /* ---------- shell: icons, toggles, resizing ---------- */
-$('#rRepo').append(ic('repo'));$('#rSet').append(ic('gear'));$('#rr').append(ic('sync'));$('#rAcct').append(ic('user'));$('#rn').append(ic('plus'));$('#tInsp').prepend(ic('panel'));
+$('#rRepo').append(ic('repo'));$('#rSet').append(ic('gear'));$('#rr').append(ic('sync'));$('#rAcct').append(ic('user'));$('#rRecent').append(ic('clock'));$('#rn').append(ic('plus'));$('#tInsp').prepend(ic('panel'));
 let VIEW='repo';
 /* Rail icons: active marker. Clicking the active icon collapses the side panel. */
-function syncRail(){const o=!document.body.classList.contains('noside');$('#vRepo').hidden=VIEW!=='repo';$('#vAcct').hidden=VIEW!=='acct';
- for(const[id,v,n]of[['#rRepo','repo','Repositories'],['#rAcct','acct','Accounts']]){const b=$(id),on=o&&VIEW===v;b.classList.toggle('on',on);b.setAttribute('aria-expanded',on);on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}}
+function syncRail(){const o=!document.body.classList.contains('noside');$('#vRepo').hidden=VIEW!=='repo';$('#vAcct').hidden=VIEW!=='acct';$('#vRecent').hidden=VIEW!=='recent';if(VIEW==='recent')renderRecent();
+ for(const[id,v,n]of[['#rRepo','repo','Repositories'],['#rRecent','recent','Recent'],['#rAcct','acct','Accounts']]){const b=$(id),on=o&&VIEW===v;b.classList.toggle('on',on);b.setAttribute('aria-expanded',on);on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')}}
 function setView(v){const b=document.body.classList;if(!b.contains('noside')&&VIEW===v)b.add('noside');else{b.remove('noside');VIEW=v}syncRail()}
 /* Rail hover or keyboard focus: only that button grows to show its name. A short delay on leave stops flicker between buttons. */
 (()=>{const rail=$('#rail');let cur=null,tm=0;
@@ -935,7 +935,7 @@ function setView(v){const b=document.body.classList;if(!b.contains('noside')&&VI
  rail.addEventListener('pointerout',e=>{const b=e.target.closest('.ib');if(b&&!b.contains(e.relatedTarget))close(b)});
  rail.addEventListener('focusin',e=>{const b=e.target.closest('.ib');if(b&&b.matches(':focus-visible'))open(b)});
  rail.addEventListener('focusout',e=>{const b=e.target.closest('.ib');if(b)close(b)})})();
-$('#rRepo').onclick=()=>setView('repo');$('#rAcct').onclick=()=>setView('acct');$('#rn').onclick=newRepo;
+$('#rRepo').onclick=()=>setView('repo');$('#rAcct').onclick=()=>setView('acct');$('#rRecent').onclick=()=>setView('recent');$('#rn').onclick=newRepo;
 function newRepo(){
  if(!A)return toast('Add a token first.','err');
  const d=$('#nr'),nm=el('input',{type:'text',placeholder:'my-new-repo','aria-label':'Repository name'}),ds=el('input',{type:'text',placeholder:'Description (optional)','aria-label':'Description'}),
