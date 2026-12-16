@@ -84,22 +84,6 @@ label.l{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
 a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--mute);margin-right:6px;flex:none}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.run{background:#e8a317;animation:pl 1s ease-in-out infinite}@keyframes pl{50%{opacity:.35}}.sdot:not(.ok):not(.bad):not(.run){display:none}.av{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;display:grid;place-items:center;outline-offset:2px;flex:none}.av[aria-pressed=true]{outline:2px solid var(--ac)}.av:hover{filter:brightness(1.12)}.cm{position:fixed;z-index:90;min-width:210px;background:var(--surf);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 28px #0005;padding:4px}.cm button{display:flex;gap:10px;align-items:center;width:100%;padding:7px 10px;border:0;background:none;text-align:left;border-radius:calc(var(--r) - 4px)}.cm button:hover,.cm button:focus-visible{background:var(--hov)}.cm .danger{color:var(--bad)}.cms{height:1px;background:var(--line);margin:4px 2px}.row.dt,.crumb button.dt{background:var(--soft);outline:2px solid var(--ac)}#build{white-space:nowrap}#ci{display:flex;align-items:center;color:inherit;text-decoration:none}#ci:hover{text-decoration:underline}.pw{position:relative;flex:1;min-width:0;display:flex}.pw input{padding-right:42px}.pw .ib{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:32px;height:32px}textarea.code{border:0;resize:none;color:inherit;display:block;width:100%;outline-offset:-2px}.code{margin:0;flex:1;min-height:0;overflow:auto;padding:14px 16px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;background:var(--surf)}.code.wrap{white-space:pre-wrap;overflow-wrap:anywhere}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:36ch}#acct[data-l]{cursor:pointer;color:var(--bad)}
 .reduce *,.reduce *::before{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.build-new{--new-bg:var(--soft);--new-fg:var(--fg);--new-line:var(--ac);margin-right:.5em;padding:.05em .55em;border:1px solid var(--new-line);border-radius:9px;font:inherit;font-size:.8em;font-weight:600;line-height:1.5;cursor:pointer;background:var(--new-bg);color:var(--new-fg)}
-.build-new:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-@media(prefers-reduced-motion:no-preference){.build-new{animation:build-new-pulse 2.4s ease-out 2}@keyframes build-new-pulse{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--new-line) 50%,transparent)}to{box-shadow:0 0 0 .6em color-mix(in srgb,var(--new-line) 0%,transparent)}}}
-/* Toolbar buttons: icon + label. fitBar() adds .ico (icon only) before a bar would wrap onto a second row. */
-.btn .lbl{white-space:nowrap}
-.btn.ico{padding:7px 9px}.btn.ico .lbl{display:none}
-/* Rail: on hover or keyboard focus only that button grows to the right, over the side panel, to show its name (icon stays put). Desktop only. */
-@media(min-width:701px){
-#rail{position:relative;z-index:25;align-items:flex-start;padding:8px 0 8px 8px;box-sizing:border-box}
-#rail .ib{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:flex-start;padding:0;border:1px solid transparent;white-space:nowrap}
-#rail .ib svg{flex:none;margin:0 10px;pointer-events:none}
-#rail .nm{display:none;padding-right:14px;font-size:13px;font-weight:500;pointer-events:none}
-#rail .ib.ext{width:auto;z-index:5;background:var(--surf);color:var(--fg);border-color:var(--line);box-shadow:0 2px 10px color-mix(in srgb,var(--fg) 28%,transparent)}
-#rail .ib.ext.on{color:var(--ac)}
-#rail .ib.ext .nm{display:inline}
-}
 </style></head>
 <body class="noinsp">
 <header>
@@ -109,10 +93,10 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;wi
 <button class="ib" id="tInsp" aria-label="Toggle upload panel" title="Upload panel"><span class="bd" id="nb" hidden></span></button>
 </header>
 <div id="ws">
-<nav id="rail" aria-label="Sections"><button class="ib on" id="rRepo" data-label="Repositories" aria-label="Repositories"></button><button class="ib" id="rAcct" data-label="Accounts" aria-label="Accounts"></button><span class="sp"></span><button class="ib" id="rSet" data-label="Settings" aria-label="Settings"></button></nav>
+<nav id="rail" aria-label="Sections"><button class="ib on" id="rRepo" aria-label="Repositories" title="Repositories"></button><button class="ib" id="rAcct" aria-label="Accounts" title="Accounts"></button><span class="sp"></span><button class="ib" id="rSet" aria-label="Settings" title="Settings"></button></nav>
 <aside id="side"><div class="pn" id="vRepo">
 <div class="ph"><h2>Repositories</h2><span class="cnt" id="rc">0</span><span class="sp"></span><button class="ib" id="rn" aria-label="New repository" title="New repository"></button><button class="ib" id="rr" aria-label="Refresh repositories" title="Refresh"></button></div>
-<div style="padding:4px 14px 8px;display:flex;gap:6px"><input id="q" type="search" placeholder="Filter repositories" aria-label="Filter repositories"><select id="rs" aria-label="Sort repositories" title="Sort repositories" style="width:auto;flex:none"><option value="date">Date</option><option value="name">Name</option></select></div>
+<div style="padding:4px 14px 8px"><input id="q" type="search" placeholder="Filter repositories" aria-label="Filter repositories"></div>
 <div class="pb" id="rl"></div><div class="pf" id="af" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div><div class="pn" id="vAcct" hidden><div class="ph"><h2>Accounts</h2><span class="cnt" id="ac">0</span></div><div class="pb" id="al"></div></div></aside>
 <div class="rz" id="rzS" role="separator" aria-orientation="vertical" aria-label="Resize repositories panel" tabindex="0"></div>
 <main id="main"></main>
@@ -135,44 +119,19 @@ a.ib,a.btn{text-decoration:none}a.btn{color:inherit}.dot{display:inline-block;wi
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-15 21:10:27'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-14 19:13:59'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
-/* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
-   (or has no stored build), shows a "New" tag and saves the build at once, so a refresh shows no tag. */
-function showBuild(el, key) {
-  el.textContent = BUILD_STAMP !== 'unknown'
-    ? 'Build ' + BUILD_STAMP
-    : 'Build unknown · v' + BUILD_VERSION + ' (' + BUILD_NOTE + ')';
-
-  const old = el.previousElementSibling;
-  if (old && old.classList.contains('build-new')) old.remove();   // safe to call twice
-
-  const id = BUILD_STAMP + '|' + (BUILD_VERSION === null ? '' : BUILD_VERSION);
-  const k  = 'build-seen:' + key;
-  let seen = null;                                                 // null = nothing to compare to
-  try { seen = localStorage.getItem(k); } catch (e) {}             // blocked storage also reads as null
-  if (seen === id) return;                                         // already loaded this build: no tag
-
-  try { localStorage.setItem(k, id); } catch (e) {}                // save now, so a refresh shows no tag
-
-  const tag = document.createElement('button');
-  tag.type = 'button';
-  tag.className = 'build-new';
-  tag.textContent = 'New';
-  tag.title = 'This build is new to this browser. Click to hide.';
-  tag.setAttribute('aria-label', 'New build, hide');
-  tag.addEventListener('click', () => tag.remove());               // optional early dismiss; stores nothing
-  el.insertAdjacentElement('beforebegin', tag);
-}
-showBuild(document.getElementById('build'), 'index.html');
+document.getElementById('build').textContent = BUILD_STAMP !== 'unknown'
+  ? 'Build ' + BUILD_STAMP
+  : 'Build unknown · v' + BUILD_VERSION + ' (' + BUILD_NOTE + ')';
 </script>
 <script>
 (()=>{
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const n in a){const v=a[n];n==='class'?e.className=v:n[0]==='o'&&n[1]==='n'?e[n]=v:n==='text'?e.textContent=v:e.setAttribute(n,v)}e.append(...k);return e};
 const IC={repo:'<path d="M6 3h12v15H8a2 2 0 0 0-2 2z"/><path d="M6 20h12"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',panel:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',sync:'<path d="M20 11A8 8 0 0 0 5 8M4 4v4h4M4 13a8 8 0 0 0 15 3M20 20v-4h-4"/>',check:'<path d="M5 12l5 5 9-10"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
-IC.link='<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';IC.rename='<path d="M4 8h9M8.5 8v9"/><path d="M17 5v14M15 5h4M15 19h4"/>';IC.clip='<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 12h6M9 16h4"/>';IC.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>';IC.eye='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';IC.eyeoff='<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';IC.ext='<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';IC.down='<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>';IC.trash='<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>';IC.edit='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>';IC.copy='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>';IC.back='<path d="M15 5l-7 7 7 7"/>';
+IC.globe='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>';IC.eye='<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';IC.eyeoff='<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.1 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';IC.ext='<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';IC.down='<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>';IC.trash='<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>';IC.edit='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>';IC.copy='<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>';IC.back='<path d="M15 5l-7 7 7 7"/>';
 const ic=n=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.innerHTML=IC[n];return s};
 const clean=p=>p.replace(/\\/g,'/').split('/').filter(s=>s&&s!=='.').join('/');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -180,7 +139,7 @@ const sz=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixe
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
 
 /* ---------- storage ---------- */
-const D={mode:'system',theme:'Classic Light',accent:'',density:'comfortable',radius:'rounded',fs:'14',motion:'system',keep:'.gitkeep',lockMin:'15',exist:'over',rsort:'date',fsort:'name',viewMax:'1048576',wrap:false,per:500,par:4,junk:true,msg:'Add files via Bulk Push',acct:'',sideW:320,inspW:380,side:true};
+const D={mode:'system',theme:'Classic Light',accent:'',density:'comfortable',radius:'rounded',fs:'14',motion:'system',keep:'.gitkeep',lockMin:'15',exist:'over',viewMax:'1048576',wrap:false,per:500,par:4,junk:true,msg:'Add files via Bulk Push',acct:'',sideW:320,inspW:380,side:true};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Browser storage is unavailable, so changes will not persist.','err')}};
 let P={...D,...load('ghu.prefs',{})},ACCTS=load('ghu.tokens',[]);
@@ -302,7 +261,7 @@ async function downloadItem(f){
 function fileMenu(f){
  const d=f.type==='dir',w=!(R.permissions&&R.permissions.push===false),it=[{t:d?'Open folder':'Open file',ic:d?'folder':'file',fn:()=>d?go(f.path):openFile(f)}];
  if(f.type==='file')it.push({t:'Copy raw path',ic:'copy',fn:()=>copy(rawUrl(f),'Raw file path copied')});
- if(d)it.push({t:'Copy raw path (index.html, or the only file)',ic:'copy',fn:()=>copyFolderRaw(f)});
+ if(d)it.push({t:'Copy raw path of index.html',ic:'copy',fn:()=>copyFolderRaw(f)});
  it.push({t:d?'Download as zip':'Download',ic:'down',fn:()=>downloadItem(f)},{t:'Copy repo path',ic:'copy',fn:()=>copy(f.path,'Repo path copied')},{t:'Open on GitHub',ic:'ext',fn:()=>openTab(ghUrl(d?'tree':'blob',f.path))});
  if(w&&(d||f.type==='file'))it.push({t:'Rename',ic:'edit',fn:()=>renamePath(f)},{sep:1},{t:'Delete',ic:'trash',danger:1,fn:()=>deletePath(f)});
  return it}
@@ -331,7 +290,6 @@ async function deleteRepo(r,a){
   renderRepos();renderMain();setStat();toast(`Deleted ${r.name}`)}
  catch(e){toast('Could not delete: '+e.message+(e.status===403||e.status===404?' (deleting needs a classic token with the delete_repo scope, or a fine-grained token with Administration write)':''),'err')}}
 const RA=new Map();let FR=null,ALLBUSY=false;
-const rcmp=(x,y)=>P.rsort==='name'?x.r.name.localeCompare(y.r.name):new Date(y.r.pushed_at||0)-new Date(x.r.pushed_at||0);
 const isAll=()=>!!P.allView&&ACCTS.length>1,slug=t=>t.trim().replace(/\s+/g,'-');
 function askText({title,label,value='',ok='Save',note='',sl=false}){return new Promise(res=>{
  const d=$('#nr'),inp=el('input',{type:'text','aria-label':label,value,autocomplete:'off',spellcheck:'false'});let done=false;
@@ -341,7 +299,7 @@ function askText({title,label,value='',ok='Save',note='',sl=false}){return new P
   el('div',{class:'tf',style:'justify-content:flex-end;margin-top:16px'},el('button',{class:'btn',type:'button',text:'Cancel',onclick:()=>fin(null)}),el('button',{class:'btn p',type:'submit',text:ok}))));
  d.onclose=()=>fin(null);d.showModal();inp.focus();inp.select()})}
 function askChoice(title,text,opts){return new Promise(res=>{const d=$('#nr');let done=false;const fin=v=>{if(done)return;done=true;d.onclose=null;if(d.open)d.close();res(v)};
- d.replaceChildren(el('div',{style:'padding:20px;width:100%'},el('h2',{style:'margin:0 0 6px',text:title}),el('p',{class:'mute',style:'margin:0 0 4px;white-space:pre-line',text}),el('div',{class:'tf',style:'justify-content:flex-end;flex-wrap:wrap;margin-top:16px'},...opts.map(o=>el('button',{class:'btn'+(o.p?' p':''),type:'button',text:o.t,onclick:()=>fin(o.v)})))));
+ d.replaceChildren(el('div',{style:'padding:20px;width:100%'},el('h2',{style:'margin:0 0 6px',text:title}),el('p',{class:'mute',style:'margin:0 0 4px',text}),el('div',{class:'tf',style:'justify-content:flex-end;flex-wrap:wrap;margin-top:16px'},...opts.map(o=>el('button',{class:'btn'+(o.p?' p':''),type:'button',text:o.t,onclick:()=>fin(o.v)})))));
  d.onclose=()=>fin(null);d.showModal()})}
 /* modified dates: one GraphQL request per 40 items (GitHub's REST listing has no dates) */
 const DTC=new Map(),DTE=new Map();
@@ -353,7 +311,7 @@ async function loadDates(items){
  for(let i=0;i<need.length;i+=40){const ch=need.slice(i,i+40),vars={o,n,ref:'refs/heads/'+br};ch.forEach((f,j)=>vars['p'+j]=f.path);
   const q=`query($o:String!,$n:String!,$ref:String!${ch.map((_,j)=>`,$p${j}:String`).join('')}){repository(owner:$o,name:$n){ref(qualifiedName:$ref){target{... on Commit{${ch.map((_,j)=>`a${j}:history(first:1,path:$p${j}){nodes{committedDate}}`).join(' ')}}}}}}`;
   try{const r=await fetch('https://api.github.com/graphql',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({query:q,variables:vars})}),j=await r.json(),t=j.data&&j.data.repository&&j.data.repository.ref&&j.data.repository.ref.target;
-   if(!t)return;ch.forEach((f,k)=>{const nd=t['a'+k]&&t['a'+k].nodes[0];if(nd)DTC.set(key(f.path),nd.committedDate)});if(R===my&&BR===br){fillDates();if(P.fsort==='date'&&!VF&&DIR===items)renderMain()}}catch{return}}}
+   if(!t)return;ch.forEach((f,k)=>{const nd=t['a'+k]&&t['a'+k].nodes[0];if(nd)DTC.set(key(f.path),nd.committedDate)});if(R===my&&BR===br)fillDates()}catch{return}}}
 /* copy the raw path of a folder's index.html, or of its only file */
 async function copyFolderRaw(f,list){
  try{const L=list||await rp('/contents/'+enc(f.path)+'?ref='+encodeURIComponent(BR)),A2=Array.isArray(L)?L:[];
@@ -393,43 +351,15 @@ async function loadAll(force){
  ALLBUSY=false;renderRepos()}
 function toggleAll(){P.allView=!P.allView;sp();renderAvatars();renderRepos()}
 function openFromAll(a,r,p){if(!A||A.login!==a.login)selectAcct(a.login,RA.get(a.login)||[]);openRepo(REPOS.find(x=>x.id===r.id)||r,p||'')}
-/* File and folder search. It reads each repository's git tree, so it is always current and finds folder names such as
-   "build-timestamp". GitHub's code-search index lags behind pushes, skips new or small repos and never matches folders. */
-const TRC=new Map();let FSN=0;
-function repoTree(a,r){
- const br=r.default_branch||'main',k=a.login+'|'+r.full_name+'|'+br+'|'+(r.pushed_at||''),h=TRC.get(k);if(h)return h;
- const p=api(`/repos/${r.full_name}/git/trees/${encodeURIComponent(br)}?recursive=1`,{token:a.token}).then(t=>({list:t.tree||[],trunc:!!t.truncated})).catch(e=>{TRC.delete(k);if(e.status===409||e.status===404)return{list:[],trunc:false};throw e});
- TRC.set(k,p);return p}
 async function searchFiles(term){
  term=term.trim().slice(0,80);if(!term){FR=null;renderRepos();return}
- if(LOCKED||!ACCTS.length)return;
- const my=++FSN,words=term.toLowerCase().split(/\s+/).filter(Boolean),all=isAll(),usePath=term.includes('/');
- FR={q:term,busy:true,items:[],err:'',done:0,total:0};renderRepos();
- if(all)await loadAll();if(my!==FSN)return;
- const scope=all?ACCTS.flatMap(a=>(RA.get(a.login)||[]).map(r=>({a,r}))):REPOS.map(r=>({a:A,r}));
- FR.total=scope.length;renderRepos();
- const out=[],errs=new Set();let trunc=0,i=0;
- const ok=(path,name)=>{const s=(usePath?path:name).toLowerCase();return words.every(w=>s.includes(w))};
- const worker=async()=>{while(i<scope.length&&my===FSN){const x=scope[i++];
-  try{const t=await repoTree(x.a,x.r);if(t.trunc)trunc++;for(const e of t.list){if(e.type!=='blob'&&e.type!=='tree')continue;const name=e.path.split('/').pop();if(ok(e.path,name))out.push({a:x.a.login,repo:x.r.full_name,path:e.path,name,dir:e.type==='tree'})}}
-  catch(e){errs.add(e.message)}
-  if(my!==FSN)return;FR.done++;if(FR.done%5===0)renderRepos()}};
- await Promise.all(Array.from({length:Math.min(6,scope.length)},worker));if(my!==FSN)return;
- out.sort((x,y)=>(y.dir-x.dir)||x.name.localeCompare(y.name)||x.repo.localeCompare(y.repo));
- FR={q:term,busy:false,items:out.slice(0,200),more:Math.max(0,out.length-200),trunc,err:[...errs].slice(0,3).join(' · ')};renderRepos()}
-function fileHits(L){
- if(!FR)return;
- L.append(el('div',{class:'rg',style:'padding:10px 8px 4px',text:`Files and folders matching “${FR.q}”`}));
- if(FR.busy){L.append(el('p',{class:'mute',style:'padding:4px 8px',text:`Searching… ${FR.done||0} of ${FR.total||'?'} repositories`}));return}
- if(FR.err)L.append(el('p',{class:'err',style:'padding:4px 8px',text:FR.err}));
- if(!FR.items.length&&!FR.err)L.append(el('p',{class:'mute',style:'padding:4px 8px',text:'Nothing found.'}));
- for(const it of FR.items)L.append(el('button',{class:'row',onclick:()=>jumpToFile(it)},ic(it.dir?'folder':'file'),el('span',{class:'n',text:it.name,title:it.repo+'/'+it.path}),el('small',{text:isAll()?it.repo:it.repo.split('/')[1]})));
- if(FR.more>0)L.append(el('p',{class:'mute',style:'padding:4px 8px',text:`${FR.more} more not shown. Type more of the name to narrow it down.`}));
- if(FR.trunc)L.append(el('p',{class:'mute',style:'padding:4px 8px',text:`${FR.trunc} very large repositor${FR.trunc>1?'ies were':'y was'} only partly searched (GitHub cuts off its file list).`}))}
+ FR={q:term,busy:true,items:[],err:''};renderRepos();await loadAll();const out=[],errs=[];
+ await Promise.all(ACCTS.map(async a=>{const own=[...new Set((RA.get(a.login)||[]).map(r=>r.owner&&r.owner.login).filter(Boolean))].slice(0,8);if(!own.length)return;
+  try{const r=await api('/search/code?per_page=20&q='+encodeURIComponent(`${term} in:path ${own.map(o=>'user:'+o).join(' ')}`),{token:a.token});for(const it of r.items||[])out.push({a:a.login,repo:it.repository.full_name,path:it.path,name:it.name})}
+  catch(e){errs.push(`${a.login}: ${e.status===403||e.status===429?'GitHub’s search limit was reached, try again in a minute':e.message}`)}}));
+ const seen=new Set();FR={q:term,busy:false,items:out.filter(x=>{const k=x.a+x.repo+x.path;if(seen.has(k))return false;seen.add(k);return true}),err:errs.join(' · ')};renderRepos()}
 async function jumpToFile(it){
- const a=ACCTS.find(x=>x.login===it.a),r=a&&((RA.get(a.login)||[]).find(x=>x.full_name===it.repo)||(A&&A.login===a.login?REPOS.find(x=>x.full_name===it.repo):null));
- if(!r)return toast('That repository is not in the list.','err');
- if(it.dir){openFromAll(a,r,it.path);return}
+ const a=ACCTS.find(x=>x.login===it.a),r=a&&(RA.get(a.login)||[]).find(x=>x.full_name===it.repo);if(!r)return toast('That repository is not in the list.','err');
  openFromAll(a,r,zdir(it.path));const my=R;
  try{const f=await rp('/contents/'+enc(it.path)+'?ref='+encodeURIComponent(BR));if(R===my&&!Array.isArray(f))openFile(f)}catch(e){toast('Could not open the file: '+e.message,'err')}}
 function repoRow(r,a,all){
@@ -440,29 +370,30 @@ function repoRow(r,a,all){
 function renderAll(msg){
  const L=$('#rl'),f=$('#q').value.toLowerCase();L.replaceChildren();
  if(msg||!ACCTS.every(a=>RA.has(a.login))){L.append(el('p',{class:'mute',style:'padding:8px',text:msg||'Loading repositories from all accounts…'}));if(!ALLBUSY)loadAll();return}
- const all=ACCTS.flatMap(a=>(RA.get(a.login)||[]).map(r=>({a,r}))).sort(rcmp),rs=all.filter(x=>x.r.name.toLowerCase().includes(f));
+ const all=ACCTS.flatMap(a=>(RA.get(a.login)||[]).map(r=>({a,r}))).sort((x,y)=>new Date(y.r.pushed_at||0)-new Date(x.r.pushed_at||0)),rs=all.filter(x=>x.r.name.toLowerCase().includes(f));
  $('#rc').textContent=all.length;$('#rc').title=rs.length+' shown';
- L.append(el('p',{class:'mute',style:'padding:2px 8px 6px;margin:0;font-size:12.5px',text:'Press Enter to search file and folder names in every account.'}));
- if(!rs.length&&!FR)L.append(el('p',{class:'mute',style:'padding:8px',text:'No repository matches that filter.'}));
+ L.append(el('p',{class:'mute',style:'padding:2px 8px 6px;margin:0;font-size:12.5px',text:'Press Enter to search file names in every account.'}));
+ if(!rs.length)L.append(el('p',{class:'mute',style:'padding:8px',text:'No repository matches that filter.'}));
  for(const x of rs)L.append(repoRow(x.r,x.a,true));
- fileHits(L)}
+ if(FR){L.append(el('div',{class:'rg',style:'padding:10px 8px 4px',text:`Files matching “${FR.q}”`}));
+  if(FR.busy)L.append(el('p',{class:'mute',style:'padding:4px 8px',text:'Searching…'}));
+  else{if(FR.err)L.append(el('p',{class:'err',style:'padding:4px 8px',text:FR.err}));if(!FR.items.length&&!FR.err)L.append(el('p',{class:'mute',style:'padding:4px 8px',text:'No files found.'}));
+   for(const it of FR.items)L.append(el('button',{class:'row',onclick:()=>jumpToFile(it)},avatar(it.a,18),el('span',{class:'n',text:it.name,title:it.repo+'/'+it.path}),el('small',{text:it.repo.split('/')[1]})))}}}
 function selectAcct(l,repos){A=ACCTS.find(a=>a.login===l);if(!A)return;P.acct=l;sp();R=null;ST.clear();PATH='';DIR=null;buildAcct();if(repos){REPOS=repos;renderRepos()}else loadRepos();renderMain();renderInsp();setStat()}
 async function loadRepos(){
  REPOS=[];renderRepos('Loading repositories…');
  try{for(let p=1;p<=10;p++){const r=await api(`/user/repos?per_page=100&page=${p}&sort=pushed&affiliation=owner,collaborator,organization_member`);REPOS.push(...r);if(r.length<100)break}renderRepos()}
  catch(e){renderRepos();toast('Could not list repositories: '+e.message,'err')}}
 function renderRepos(msg){
-  $('#vRepo .ph h2').textContent=isAll()?'All repositories':'Repositories';$('#q').placeholder='Filter repos · Enter searches files';if(isAll()&&!LOCKED)return renderAll(msg);
+  $('#vRepo .ph h2').textContent=isAll()?'All repositories':'Repositories';$('#q').placeholder=isAll()?'Filter repos · Enter searches files':'Filter repositories';if(isAll()&&!LOCKED)return renderAll(msg);
  if(LOCKED){const L=$('#rl');L.replaceChildren(el('div',{style:'padding:10px'},el('p',{class:'mute',text:'Your tokens are locked.'}),el('button',{class:'btn p',text:'Unlock',onclick:()=>showLock('locked')})));$('#rc').textContent=0;return}
  const f=$('#q').value.toLowerCase(),L=$('#rl');L.replaceChildren();
  if(!ACCTS.length){L.append(el('div',{style:'padding:8px'},el('p',{text:'Add a GitHub token to list your repositories.'}),tokenForm()));$('#rc').textContent=0;return}
  if(msg){L.append(el('p',{class:'mute',style:'padding:8px',text:msg}));return}
- const rs=REPOS.filter(r=>r.name.toLowerCase().includes(f)).sort((x,y)=>rcmp({r:x},{r:y}));$('#rc').textContent=REPOS.length;$('#rc').title=rs.length+' shown';
- if(REPOS.length)L.append(el('p',{class:'mute',style:'padding:2px 8px 6px;margin:0;font-size:12.5px',text:'Press Enter to search file and folder names in these repositories.'}));
- if(!rs.length&&!FR)L.append(el('p',{class:'mute',style:'padding:8px',text:REPOS.length?'No repository matches that filter.':'No repositories found.'}));
- for(const r of rs)L.append(repoRow(r,A,false));
- fileHits(L)}
-$('#q').oninput=()=>{if(!$('#q').value)FR=null;renderRepos()};$('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchFiles($('#q').value)}};$('#rs').value=P.rsort;$('#rs').onchange=e=>{P.rsort=e.target.value;sp();renderRepos()};$('#rr').onclick=()=>{if(isAll())loadAll(true);else if(A)loadRepos()};
+ const rs=REPOS.filter(r=>r.name.toLowerCase().includes(f));$('#rc').textContent=REPOS.length;$('#rc').title=rs.length+' shown';
+ if(!rs.length)L.append(el('p',{class:'mute',style:'padding:8px',text:REPOS.length?'No repository matches that filter.':'No repositories found.'}));
+ for(const r of rs)L.append(repoRow(r,A,false))}
+$('#q').oninput=()=>{if(!$('#q').value)FR=null;renderRepos()};$('#q').onkeydown=e=>{if(e.key==='Enter'&&isAll()){e.preventDefault();searchFiles($('#q').value)}};$('#rr').onclick=()=>{if(isAll())loadAll(true);else if(A)loadRepos()};
 function openRepo(r,p0=''){
  if(ST.size)toast(`Cleared ${ST.size} staged item(s) when switching repository.`);ST.clear();
  R=r;BR=r.default_branch||'main';PATH=p0;VF=null;vctl?.abort();clearTimeout(pollT);RUNS=null;PG=null;PEND=null;pollRuns();if(r.has_pages)api('/repos/'+r.full_name+'/pages').then(x=>{if(R===r){PG=x;if(!VF)renderMain()}}).catch(()=>{});BRS=[BR];renderRepos();renderInsp();loadDir();setStat();
@@ -486,12 +417,11 @@ function renderMain(){
   st(0,'Choose a repository from the list'),st(0,'Drop files or folders, then upload'),
   el('p',{class:'mute',style:'font-size:12.5px;margin-bottom:0',text:'Tip: you can drop folders anywhere on this page once a repository is open.'})));return}
  const bs=el('select',{'aria-label':'Branch',onchange:e=>{if(ST.size)toast('Staged items will upload to '+e.target.value);BR=e.target.value;PATH='';loadDir();renderInsp()}},...[...new Set([BR,...BRS])].map(b=>el('option',{value:b,text:b})));bs.value=BR;
- const ss=el('select',{'aria-label':'Sort files',title:'Sort files',onchange:e=>{P.fsort=e.target.value;sp();renderMain()}},...[['name','Name'],['date','Date (newest first)']].map(([v,t])=>el('option',{value:v,text:t})));ss.value=P.fsort;
  const cr=el('div',{class:'crumb'},el('button',{text:R.name,onclick:()=>go('')}));
  PATH.split('/').filter(Boolean).forEach((s,i,a)=>cr.append(el('i',{text:'/'}),el('button',{text:s,onclick:()=>go(a.slice(0,i+1).join('/'))})));
  {const sg=PATH.split('/').filter(Boolean);$$('button',cr).forEach((b,i)=>dropOn(b,sg.slice(0,i).join('/')))}
  const ixf=DIR&&(DIR.find(x=>x.type==='file'&&x.name==='index.html')||(DIR.length===1&&DIR[0].type==='file'?DIR[0]:null));
- const bar=el('div',{class:'bar'},bs,ss,cr,ghLink(ghUrl('tree',PATH),'ib',PATH?'Open this folder on GitHub':'Open this repository on GitHub',ic('ext')),...(PG&&PG.html_url?[ghLink(PG.html_url,'btn','Open the GitHub Pages site',el('span',{class:'dot sdot '+stateOf(RUNS&&RUNS.find(r=>/pages/i.test(r.name||'')))}),ic('globe'),lb('Site'))]:[]),...(!R.has_pages&&!PG&&!(R.permissions&&R.permissions.admin===false)?[tb('globe','Enable Pages',{onclick:enablePages})]:[]),tb('file','Add files',{onclick:()=>$('#fIn').click()}),tb('folder','Add folder',{onclick:()=>$('#dIn').click()}),tb('plus','New folder',{onclick:newFolder}),...(ixf?[tb('copy',ixf.name==='index.html'?'Raw index.html':'Raw '+ixf.name,{title:`Copy the raw path of ${ixf.name}`,'aria-label':`Copy the raw path of ${ixf.name}`,onclick:()=>copy(rawUrl(ixf),`Raw path of ${ixf.name} copied`)})]:[]));main.append(bar);fitBar(bar);
+ main.append(el('div',{class:'bar'},bs,cr,ghLink(ghUrl('tree',PATH),'ib',PATH?'Open this folder on GitHub':'Open this repository on GitHub',ic('ext')),...(PG&&PG.html_url?[ghLink(PG.html_url,'btn','Open the GitHub Pages site',el('span',{class:'dot sdot '+stateOf(RUNS&&RUNS.find(r=>/pages/i.test(r.name||'')))}),ic('globe'),'Site')]:[]),...(!R.has_pages&&!PG&&!(R.permissions&&R.permissions.admin===false)?[el('button',{class:'btn',type:'button',onclick:enablePages},ic('globe'),'Enable Pages')]:[]),el('button',{class:'btn',onclick:()=>$('#fIn').click()},ic('file'),'Add files'),el('button',{class:'btn',onclick:()=>$('#dIn').click()},ic('folder'),'Add folder'),el('button',{class:'btn',type:'button',onclick:newFolder},ic('plus'),'New folder'),...(ixf?[el('button',{class:'btn',type:'button',title:`Copy the raw path of ${ixf.name}`,onclick:()=>copy(rawUrl(ixf),`Raw path of ${ixf.name} copied`)},ic('copy'),ixf.name==='index.html'?'Raw index.html':'Raw '+ixf.name)]:[])));
  const body=el('div',{style:'padding:12px 16px'});DTE.clear();
  if(DIR===null)body.append(el('p',{class:'mute',text:'Loading…'}));
  else{
@@ -499,7 +429,7 @@ function renderMain(){
   const pre=PATH?PATH+'/':'',pend=new Map();
   for(const q of ST.keys()){if(!q.startsWith(pre))continue;const rest=q.slice(pre.length),seg=rest.split('/')[0],isD=rest.includes('/');if(DIR.some(x=>x.name===seg))continue;if(!pend.has(seg)||isD)pend.set(seg,isD)}
   for(const[seg,isD]of [...pend].sort((a,b)=>(b[1]-a[1])||a[0].localeCompare(b[0])))body.append(el('div',{class:'row mute',style:'font-style:italic'},el('button',{class:'row',style:'flex:1;min-width:0;font-style:italic',...(isD?{}:{disabled:''}),onclick:()=>isD&&go(clean(pre+seg))},ic(isD?'folder':'file'),el('span',{class:'n',text:seg}),el('small',{text:'staged'}))));
-  const dk=f=>+new Date(DTC.get(`${R.full_name}|${BR}|${f.path}`)||0),s=[...DIR].sort((a,b)=>(a.type==='dir'?0:1)-(b.type==='dir'?0:1)||(P.fsort==='date'?dk(b)-dk(a):0)||a.name.localeCompare(b.name)),w=!(R.permissions&&R.permissions.push===false);
+  const s=[...DIR].sort((a,b)=>(a.type==='dir'?0:1)-(b.type==='dir'?0:1)||a.name.localeCompare(b.name)),w=!(R.permissions&&R.permissions.push===false);
   for(const f of s){const d=f.type==='dir',de=el('small',{class:'mute',style:'min-width:62px;text-align:right;padding-right:4px'});DTE.set(f.path,de);
    const rw=el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},
    el('button',{class:'row',style:'flex:1;min-width:0',onclick:()=>d?go(f.path):openFile(f)},ic(d?'folder':'file'),el('span',{class:'n',text:f.name}),...(d?[]:[el('small',{text:sz(f.size||0)})]),de));attachMenu(rw,()=>fileMenu(f));if(d)dropOn(rw,f.path);body.append(rw)}
@@ -510,47 +440,22 @@ let dc=0;
 main.ondragover=e=>{e.preventDefault();if(R)main.classList.add('over')};
 main.ondragleave=e=>{if(!main.contains(e.relatedTarget))main.classList.remove('over')};
 main.ondrop=e=>{e.preventDefault();main.classList.remove('over');if(R)handleDrop(e.dataTransfer,PATH)};
-/* Which new files should take over the name of a file that is already in the folder?
-   Returns Map(new name -> existing name), or null if the person cancelled. Rules:
-   1. "name (1).ext" when "name.ext" exists is a copy of it.
-   2. One new file in a folder that holds exactly one file replaces that file (the old single-file prompt).
-   3. With several files, only a file type (extension) that is singular is matched: exactly one new file of that type
-      (dropped now or already staged here) and exactly one existing file of that type.
-   An existing file that is already being overwritten or replaced (a staged file has its name) is never offered again. */
-async function renamePlan(names,base){
- let L=null;try{L=base===PATH&&DIR?DIR:await rp('/contents/'+enc(base)+'?ref='+encodeURIComponent(BR))}catch{}
- const plan=new Map();if(!Array.isArray(L))return plan;
- const ex=L.filter(x=>x.type==='file'),exN=new Set(ex.map(x=>x.name)),b=clean(base);
- const ext=n=>((/\.([^./]+)$/.exec(n)||[])[1]||'').toLowerCase(),norm=n=>n.replace(/ \(\d+\)(?=(\.[^./]*)?$)/,'');
- const staged=[...ST.keys()].filter(k=>zdir(k)===b).map(k=>k.split('/').pop());
- const used=new Set([...staged,...names].filter(n=>exN.has(n)));
- for(const n of names){const m=norm(n);if(m!==n&&exN.has(m)&&!used.has(m)){plan.set(n,m);used.add(m)}}
- const rest=names.filter(n=>!plan.has(n)&&!exN.has(n)),fresh=staged.filter(n=>!exN.has(n));
- if(names.length===1&&rest.length===1&&ex.length===1&&!used.has(ex[0].name)&&!fresh.length)plan.set(rest[0],ex[0].name);
- else for(const t of new Set(rest.map(ext))){if(!t)continue;
-  const d=rest.filter(n=>ext(n)===t),s=fresh.filter(n=>ext(n)===t),e1=ex.filter(x=>ext(x.name)===t);
-  if(d.length+s.length!==1||e1.length!==1||used.has(e1[0].name))continue;
-  plan.set(d[0],e1[0].name);used.add(e1[0].name)}
- if(!plan.size)return plan;
- const one=plan.size===1,[[n1,m1]]=[...plan],where=(b||R.name)+'/';
- const c=await askChoice(one?'Replace the existing file?':'Replace the existing files?',
-  one?`${where} already has “${m1}”. Rename “${n1}” to “${m1}” and replace it?`:`These match files already in ${where} Rename each one to the name after the arrow and replace it?\n`+[...plan].map(([n,m])=>`“${n}” → “${m}”`).join('\n'),
-  [{t:'Cancel',v:null},{t:one?`Add as “${n1}”`:'Add under their own names',v:'add'},{t:'Rename and replace',v:'rep',p:1}]);
- return c===null?null:c==='rep'?plan:new Map()}
 async function handleDrop(dt,base){
  const en=[...dt.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
- const ren=await renamePlan(en.filter(x=>x.isFile).map(x=>x.name),base);if(ren===null)return;
- if(ren.size&&P.exist==='skip'){P.exist='over';sp()}
- for(const x of en){RT.add(x.isDirectory?clean(base+'/'+x.name):clean(base));await walk(x,'',base,ren)}
- afterStage();toast(`Staged ${ST.size} item(s) for ${base||'the repository root'}`+(ren.size?` (${ren.size} renamed to replace an existing file)`:''))}
+ if(en.length===1&&en[0].isFile){let L=null;try{L=base===PATH&&DIR?DIR:await rp('/contents/'+enc(base)+'?ref='+encodeURIComponent(BR))}catch{}
+  if(Array.isArray(L)&&L.length===1&&L[0].type==='file'){const ex=L[0],file=await new Promise((a,b)=>en[0].file(a,b));
+   if(ex.name!==file.name){const c=await askChoice('Replace the existing file?',`${base||R.name}/ only contains “${ex.name}”. Rename “${file.name}” to “${ex.name}” and replace it?`,[{t:'Cancel',v:null},{t:`Add as “${file.name}”`,v:'add'},{t:'Rename and replace',v:'rep',p:1}]);
+    if(c===null)return;if(c==='rep'){if(P.exist==='skip'){P.exist='over';sp()}RT.add(clean(base));stage(ex.name,file,base);afterStage();toast(`“${file.name}” will replace “${ex.name}”`);return}}}}
+ for(const x of en){RT.add(x.isDirectory?clean(base+'/'+x.name):clean(base));await walk(x,'',base)}
+ afterStage();toast(`Staged ${ST.size} item(s) for ${base||'the repository root'}`)}
 function dropOn(n,base){
  const over=e=>{e.preventDefault();e.stopPropagation();main.classList.remove('over');n.classList.add('dt')};
  n.addEventListener('dragenter',over);n.addEventListener('dragover',over);
  n.addEventListener('dragleave',e=>{if(!n.contains(e.relatedTarget))n.classList.remove('dt')});
  n.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();n.classList.remove('dt');handleDrop(e.dataTransfer,base)})}
 const readAll=r=>new Promise((a,b)=>r.readEntries(a,b));
-async function walk(en,pre,base,ren){
- if(en.isFile)stage((!pre&&ren&&ren.get(en.name))||pre+en.name,await new Promise((a,b)=>en.file(a,b)),base);
+async function walk(en,pre,base){
+ if(en.isFile)stage(pre+en.name,await new Promise((a,b)=>en.file(a,b)),base);
  else if(en.isDirectory){const rd=en.createReader();let all=[],b;do{b=await readAll(rd);all=all.concat(b)}while(b.length);
   if(!all.length)stage(pre+en.name+'/'+keep(),null,base);for(const c of all)await walk(c,pre+en.name+'/',base)}}
 const keep=()=>clean(P.keep)||'.gitkeep';
@@ -610,7 +515,7 @@ function zipCards(){
  return out}
 function stage(rel,f,base=PATH){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(rel)))return;{const k=clean(base+'/'+rel);ST.set(k,f);if(f&&/\.zip$/i.test(rel)){ZC.set(k,{mode:'unpack',folder:false,strip:false,info:null});readZip(f).then(en=>{const z=ZC.get(k);if(z&&ST.get(k)===f){z.info=zipPlan(en);if(z.info.err)z.mode='zip';renderInsp()}}).catch(e=>{const z=ZC.get(k);if(z){z.info={err:e.message};z.mode='zip';renderInsp()}})}}}
 function afterStage(){renderInsp();if(ST.size)document.body.classList.remove('noinsp');if(R&&!VF)renderMain()}
-$('#fIn').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const ren=await renamePlan(fs.map(f=>f.name),PATH);if(ren===null)return;if(ren.size&&P.exist==='skip'){P.exist='over';sp()}for(const f of fs)stage(ren.get(f.name)||f.name,f);RT.add(clean(PATH));afterStage();if(ren.size)toast(`${ren.size} renamed to replace an existing file`)};
+$('#fIn').onchange=e=>{for(const f of e.target.files)stage(f.name,f);RT.add(clean(PATH));e.target.value='';afterStage()};
 $('#dIn').onchange=e=>{for(const f of e.target.files){const r=f.webkitRelativePath||f.name;stage(r,f);if(r.includes('/'))RT.add(clean(PATH+'/'+r.split('/')[0]))}e.target.value='';afterStage()};
 
 /* ---------- Actions / Pages build status ---------- */
@@ -670,18 +575,6 @@ async function openSite(r){
 const ghUrl=(kind,path)=>`https://github.com/${R.full_name}/${kind}/${enc(BR)}${path?'/'+enc(path):''}`;
 const rawUrl=f=>f.download_url||`https://raw.githubusercontent.com/${R.full_name}/${enc(BR)}/${enc(f.path)}`;
 const ghLink=(href,cls,label,...k)=>el('a',{class:cls,href,target:'_blank',rel:'noopener noreferrer',title:label,'aria-label':label},...k);
-/* Toolbar buttons with a .lbl label. When the bar would wrap onto a second row, labels are hidden one button at a time
-   (rightmost first, the primary button last). The name stays as tooltip and aria-label. */
-const lb=t=>el('span',{class:'lbl',text:t});
-const tb=(icon,label,o={})=>{const{cls='btn',...p}=o;return el('button',{class:cls,type:'button',title:label,'aria-label':label,...p},ic(icon),lb(label))};
-let FITRO=null;
-function fitBar(bar){
- FITRO?.disconnect();
- const run=()=>{const all=[...bar.querySelectorAll('.btn')].filter(b=>b.querySelector('.lbl'));all.forEach(b=>b.classList.remove('ico'));
-  const order=[...all.filter(b=>!b.classList.contains('p')).reverse(),...all.filter(b=>b.classList.contains('p'))];
-  const oneRow=()=>bar.clientHeight<=Math.max(...[...bar.children].map(c=>c.offsetHeight))+28;
-  for(const b of order){if(oneRow())break;b.classList.add('ico')}};
- let w=-1;FITRO=new ResizeObserver(()=>{if(bar.clientWidth===w)return;w=bar.clientWidth;run()});FITRO.observe(bar);run()}
 
 /* ---------- file viewer ---------- */
 const BIN=/\.(png|jpe?g|gif|webp|bmp|ico|pdf|zip|gz|tgz|7z|rar|tar|exe|dll|so|dylib|bin|woff2?|ttf|otf|eot|mp[34]|mov|avi|mkv|wav|flac|ogg|webm|psd|class|jar|wasm|pyc|sqlite|db)$/i;
@@ -743,16 +636,13 @@ function renderViewer(){
   const fb=el('button',{class:'btn',type:'button',text:'Format',title:parserFor(f.name)?'Pretty-print this file':'No formatter for this file type',onclick:()=>formatText(ta,f.name,fb)});if(!parserFor(f.name))fb.disabled=true;
   main.append(el('div',{class:'bar'},back,el('strong',{text:f.name,title:f.path}),cm,wrap,fb,el('button',{class:'btn',text:'Cancel',onclick:()=>{if(dirty()&&!confirm('Discard your unsaved changes?'))return;VF.edit=false;renderViewer()}}),sv),
    el('div',{class:'mute',style:'padding:6px 16px;border-bottom:1px solid var(--line)',text:`Editing ${f.path}. Saving makes a commit on ${BR}.`}),ta);ta.focus();return}
- const canW=!(R.permissions&&R.permissions.push===false);
- const vbar=el('div',{class:'bar'},back,el('strong',{text:f.name,title:f.path}),el('small',{class:'mute',text:sz(f.size||0)}),el('span',{class:'sp'}),wrap,
-  tb('copy','Copy raw path',{onclick:()=>copy(rawUrl(f),'Raw file path copied')}),
-  ghLink(ghUrl('blob',f.path),'btn','Open this file on GitHub',ic('ext'),lb('Open on GitHub')),
-  tb('link','Copy repo path',{onclick:()=>copy(f.path,'Repo path copied')}),
-  tb('down','Download',{onclick:()=>downloadItem(f)}),
-  ...(canW?[tb('rename','Rename',{onclick:()=>renamePath(f)}),tb('trash','Delete',{cls:'btn d',onclick:()=>deletePath(f)})]:[]),
-  ...(k==='text'?[tb('clip','Copy text',{onclick:()=>copy(VF.crlf?VF.text.replace(/\n/g,'\r\n'):VF.text,'Text copied')}),
-   ...(VF.why?[]:[tb('edit','Edit',{cls:'btn p',onclick:()=>{VF.edit=true;VF.cm='Update '+f.name;renderViewer()}})])]:[]));
- main.append(vbar);fitBar(vbar);
+ main.append(el('div',{class:'bar'},back,el('strong',{text:f.name,title:f.path}),el('small',{class:'mute',text:sz(f.size||0)}),el('span',{class:'sp'}),wrap,
+  el('button',{class:'btn',onclick:()=>copy(rawUrl(f),'Raw file path copied')},ic('copy'),'Copy raw path'),
+  ghLink(ghUrl('blob',f.path),'btn','Open this file on GitHub',ic('ext'),'Open on GitHub'),
+  el('button',{class:'btn',onclick:()=>copy(f.path,'Repo path copied'),text:'Copy repo path'}),
+  ...(R.permissions&&R.permissions.push===false?[]:[el('button',{class:'btn',onclick:()=>renamePath(f),text:'Rename'})]),
+  ...(k==='text'?[el('button',{class:'btn',onclick:()=>copy(VF.crlf?VF.text.replace(/\n/g,'\r\n'):VF.text,'Text copied'),text:'Copy text'}),
+   ...(VF.why?[]:[el('button',{class:'btn p',onclick:()=>{VF.edit=true;VF.cm='Update '+f.name;renderViewer()},text:'Edit'})])]:[])));
  if(k==='text'){const n=[VF.note,VF.why&&'Read-only: '+VF.why+'.'].filter(Boolean).join(' ');if(n)main.append(el('div',{class:'mute',style:'padding:8px 16px;border-bottom:1px solid var(--line)',text:n}));main.append(el('pre',{class:'code'+(P.wrap?' wrap':''),tabindex:'0','aria-label':'File contents',text:VF.text}));return}
  const m={load:'Loading…',big:`${f.name} is ${sz(f.size)}, above your ${sz(+P.viewMax)} preview limit. Only the first ${sz(+P.viewMax)} would be loaded.`,bin:'This looks like a binary file, so it is not shown as text.',empty:'This file is empty.',err:'Could not load the file: '+(VF.msg||'')}[k];
  main.append(el('div',{style:'padding:24px 16px'},el('p',{class:k==='err'?'err':'mute',text:m}),...(k==='big'?[el('button',{class:'btn p',text:'Load first '+sz(+P.viewMax),onclick:loadFile})]:[])))}
@@ -848,20 +738,8 @@ function setStat(){updateCI();$('#sbl').textContent=A?`${A.login}${R?` · ${R.na
 /* ---------- shell: icons, toggles, resizing ---------- */
 $('#rRepo').append(ic('repo'));$('#rSet').append(ic('gear'));$('#rr').append(ic('sync'));$('#rAcct').append(ic('user'));$('#rn').append(ic('plus'));$('#tMode').append(ic('moon'));$('#tInsp').prepend(ic('panel'));
 let VIEW='repo';
-/* Rail icons: active marker. Clicking the active icon collapses the side panel. */
-function syncRail(){const o=!document.body.classList.contains('noside');$('#vRepo').hidden=VIEW!=='repo';$('#vAcct').hidden=VIEW!=='acct';
- for(const[id,v,n]of[['#rRepo','repo','Repositories'],['#rAcct','acct','Accounts']]){const b=$(id),on=o&&VIEW===v;b.classList.toggle('on',on);b.setAttribute('aria-expanded',on)}}
+function syncRail(){const o=!document.body.classList.contains('noside');$('#vRepo').hidden=VIEW!=='repo';$('#vAcct').hidden=VIEW!=='acct';$('#rRepo').classList.toggle('on',o&&VIEW==='repo');$('#rAcct').classList.toggle('on',o&&VIEW==='acct')}
 function setView(v){const b=document.body.classList;if(!b.contains('noside')&&VIEW===v)b.add('noside');else{b.remove('noside');VIEW=v}syncRail()}
-/* Rail hover or keyboard focus: only that button grows to show its name. A short delay on leave stops flicker between buttons. */
-(()=>{const rail=$('#rail');let cur=null,tm=0;
- for(const b of rail.querySelectorAll('.ib'))b.append(el('span',{class:'nm',text:b.dataset.label}));
- const phone=()=>matchMedia('(max-width:700px)').matches;
- const open=b=>{if(phone())return;clearTimeout(tm);if(cur&&cur!==b)cur.classList.remove('ext');cur=b;b.classList.add('ext')};
- const close=b=>{tm=setTimeout(()=>{b.classList.remove('ext');if(cur===b)cur=null},90)};
- rail.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest('.ib');if(b)open(b)});
- rail.addEventListener('pointerout',e=>{const b=e.target.closest('.ib');if(b&&!b.contains(e.relatedTarget))close(b)});
- rail.addEventListener('focusin',e=>{const b=e.target.closest('.ib');if(b&&b.matches(':focus-visible'))open(b)});
- rail.addEventListener('focusout',e=>{const b=e.target.closest('.ib');if(b)close(b)})})();
 $('#rRepo').onclick=()=>setView('repo');$('#rAcct').onclick=()=>setView('acct');$('#rn').onclick=newRepo;
 function newRepo(){
  if(!A)return toast('Add a token first.','err');
@@ -1030,7 +908,7 @@ async function showLock(st,msg,auto){
 
 /* ---------- start ---------- */
 VAULT=load('ghu.vault',null);if(VAULT){LOCKED=true;ACCTS=[]}
-applyTheme();initSettings();buildAcct();renderMain();renderInsp();renderRepos();syncRail();
+applyTheme();initSettings();buildAcct();renderMain();renderInsp();renderRepos();
 if(window.innerWidth<=900)document.body.classList.add('noinsp');
 if(LOCKED)showLock('locked','',true);else{const first=ACCTS.find(a=>a.login===P.acct)||ACCTS[0];if(first)selectAcct(first.login);if(ACCTS.length)showLock('found')}
 })();
