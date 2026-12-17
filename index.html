@@ -152,6 +152,9 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 #main .row small{min-width:60px;text-align:right}.row svg.fo{color:var(--ac)}
 .bar select{border-radius:99px;background:var(--hov);border-color:transparent;padding:5px 12px;font-size:13px;font-weight:500}
 @media(max-width:700px){#side::before{content:'';display:block;width:38px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 0}#side .pn{height:calc(100% - 12px)}}
+/* file history */
+.hl{max-height:34vh;overflow:auto;border-bottom:1px solid var(--line);padding:6px 10px}
+.diff{white-space:pre;overflow:auto}.dl{padding:0 14px;min-height:1.4em}.dl.a{background:color-mix(in srgb,#2da44e 20%,transparent)}.dl.r{background:color-mix(in srgb,#cf222e 18%,transparent)}.dl.s{color:var(--mute);text-align:center;font-size:12px;background:var(--hov)}
 /* file viewer info strip */
 .vstrip{display:flex;align-items:center;gap:12px;padding:6px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute)}.vstrip>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* toolbar: location row on top, actions row below */
@@ -195,7 +198,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-17 11:02:10'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-17 12:13:16'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -818,11 +821,61 @@ async function formatText(ta,name,btn){
   else{await fmtLoad();out=await prettier.format(src,{parser:ps,plugins:Object.values(prettierPlugins),tabWidth:2,printWidth:100})}
   if(out===src)toast('Already formatted.');else{ta.focus();ta.select();if(!(document.execCommand&&document.execCommand('insertText',false,out)))ta.value=out;toast('Formatted. Review the changes, then save.')}}
  catch(e){toast('Could not format: '+String(e.message||e).split('\n')[0],'err')}btn.disabled=false}
+/* ---------- file history: commits that touched this file, preview, compare with current, restore ---------- */
+function openHistory(){VF.hist={list:[],page:0,more:true,busy:false,sel:null,cache:{},diff:false};renderViewer();histMore()}
+async function histMore(){const H=VF.hist,f=VF.f;if(!H||H.busy)return;H.busy=true;H.err='';renderViewer();
+ try{const r=await rp('/commits?sha='+encodeURIComponent(BR)+'&path='+encodeURIComponent(f.path)+'&per_page=30&page='+(H.page+1));H.page++;H.list.push(...r);H.more=r.length===30;H.busy=false;
+  if(!H.sel&&H.list[0]){histPick(H.list[0].sha);return}}
+ catch(e){H.err=e.message}
+ H.busy=false;if(VF&&VF.hist===H)renderViewer()}
+async function histPick(sha){const H=VF.hist,f=VF.f;H.sel=sha;renderViewer();if(H.cache[sha])return;
+ try{const r=await fetch('https://api.github.com/repos/'+R.full_name+'/contents/'+enc(f.path)+'?ref='+sha,{headers:{Authorization:'Bearer '+A.token,Accept:'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'}});
+  if(r.status===404)H.cache[sha]={gone:1};else if(!r.ok)throw new Error(r.status+' '+r.statusText);
+  else{const u=new Uint8Array(await r.arrayBuffer()),big=u.length>+P.viewMax,bin=u.subarray(0,8192).includes(0);
+   H.cache[sha]={u,t:big||bin?null:new TextDecoder().decode(u).replace(/^\uFEFF/,'').replace(/\r\n/g,'\n'),why:big?'too large to preview':'a binary file'}}}
+ catch(e){H.cache[sha]={err:e.message}}
+ if(VF&&VF.hist===H&&H.sel===sha)renderViewer()}
+async function histRestore(sha){const H=VF.hist,c=H.cache[sha],f=VF.f;if(!c||!c.u)return;
+ if(!await sure('Restore this version?',`${f.path} will be replaced with the version from commit ${sha.slice(0,7)}. This adds a new commit on ${BR}; nothing in the history is lost.`,'Restore'))return;
+ try{const r=await rp('/contents/'+enc(f.path),'PUT',{message:`Restore ${f.name} to ${sha.slice(0,7)}`,content:b64u8(c.u),sha:f.sha,branch:BR});
+  f.sha=r.content.sha;f.size=c.u.length;VF.hist=null;toast(`Restored as commit ${r.commit.sha.slice(0,7)} on ${BR}`);loadFile();kick(r.commit.sha)}
+ catch(e){toast('Could not restore: '+(e.status===409?'the file changed on GitHub since you opened it. Go Back and reopen it.':e.message),'err')}}
+function lineDiff(a,b){a=a.split('\n');b=b.split('\n');const n=a.length,m=b.length;if(n*m>4e6)return null;
+ const w=m+1,t=new Uint16Array((n+1)*w);for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)t[i*w+j]=a[i]===b[j]?t[(i+1)*w+j+1]+1:Math.max(t[(i+1)*w+j],t[i*w+j+1]);
+ const o=[];let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){o.push([' ',a[i]]);i++;j++}else if(t[(i+1)*w+j]>=t[i*w+j+1])o.push(['-',a[i++]]);else o.push(['+',b[j++]])}
+ while(i<n)o.push(['-',a[i++]]);while(j<m)o.push(['+',b[j++]]);return o}
+function diffView(oldT,newT){const d=lineDiff(oldT,newT);if(!d)return el('p',{class:'mute',style:'padding:12px 16px',text:'This file is too large to compare here.'});
+ if(!d.some(x=>x[0]!==' '))return el('p',{class:'mute',style:'padding:12px 16px',text:'This version is identical to the current file.'});
+ const keep=new Uint8Array(d.length);d.forEach((x,i)=>{if(x[0]!==' ')for(let k=Math.max(0,i-3);k<=Math.min(d.length-1,i+3);k++)keep[k]=1});
+ const rows=[];let skip=0;d.forEach((x,i)=>{if(keep[i]){if(skip){rows.push(el('div',{class:'dl s',text:`${skip} unchanged line${skip===1?'':'s'}`}));skip=0}rows.push(el('div',{class:'dl '+(x[0]==='+'?'a':x[0]==='-'?'r':''),text:x[0]+' '+x[1]}))}else skip++});
+ if(skip)rows.push(el('div',{class:'dl s',text:`${skip} unchanged line${skip===1?'':'s'}`}));
+ return el('div',{class:'code diff',tabindex:'0','aria-label':'Changes from this version to the current file'},...rows)}
+function renderHistory(){const f=VF.f,H=VF.hist,canW=!(R.permissions&&R.permissions.push===false),sel=H.list.find(x=>x.sha===H.sel),c=sel&&H.cache[sel.sha];
+ const back=el('button',{class:'btn',onclick:()=>{VF.hist=null;renderViewer()}},ic('back'),'File');
+ main.append(el('div',{class:'bar'},back,el('strong',{text:'History of '+f.name,title:f.path}),el('span',{class:'sp'}),ghLink(`https://github.com/${R.full_name}/commits/${enc(BR)}/${enc(f.path)}`,'btn','Open the full history on GitHub',ic('ext'),lb('GitHub'))));
+ const rows=H.list.map(x=>{const m=x.commit.message.split('\n')[0],who=(x.author&&x.author.login)||x.commit.author.name;
+  return el('button',{class:'row'+(x.sha===H.sel?' on':''),type:'button','aria-pressed':x.sha===H.sel,onclick:()=>histPick(x.sha)},el('span',{class:'n',text:m,title:m}),el('small',{text:who}),el('small',{text:ago(x.commit.author.date),style:'min-width:62px'}),el('small',{text:x.sha.slice(0,7)}))});
+ main.append(el('div',{class:'hl'},...rows,...(H.err?[el('p',{class:'err',style:'padding:8px',text:'Could not load the history: '+H.err})]:[]),
+  ...(!H.list.length&&!H.busy&&!H.err?[el('p',{class:'mute',style:'padding:8px',text:'No commits were found for this path on '+BR+'. If the file was renamed, its older history is under its previous name.'})]:[]),
+  ...(H.busy?[el('p',{class:'mute',style:'padding:8px',text:'Loading…'})]:H.more&&H.list.length?[el('button',{class:'btn',style:'margin:8px',text:'Load older commits',onclick:histMore})]:[])));
+ if(!sel)return;
+ const cmp=el('input',{type:'checkbox',id:'hdf',onchange:e=>{H.diff=e.target.checked;renderViewer()}});cmp.checked=H.diff;
+ const canCmp=VF.k==='text'&&c&&c.t!=null;
+ main.append(el('div',{class:'vstrip'},el('span',{text:`${sel.commit.message.split('\n')[0]} · ${sel.commit.author.name} · ${new Date(sel.commit.author.date).toLocaleString()}`,title:sel.commit.message}),
+  ...(canCmp?[el('label',{for:'hdf',class:'mute',style:'display:flex;gap:6px;align-items:center'},cmp,'Compare with current')]:[]),
+  ghLink(`https://github.com/${R.full_name}/commit/${sel.sha}`,'btn','Open this commit on GitHub',ic('ext'),lb('Commit')),
+  ...(canW&&c&&c.u?[el('button',{class:'btn p',type:'button',text:'Restore this version',onclick:()=>histRestore(sel.sha)})]:[])));
+ if(!c)main.append(el('p',{class:'mute',style:'padding:12px 16px',text:'Loading this version…'}));
+ else if(c.err)main.append(el('p',{class:'err',style:'padding:12px 16px',text:'Could not load this version: '+c.err}));
+ else if(c.gone)main.append(el('p',{class:'mute',style:'padding:12px 16px',text:'The file did not exist in this commit. It may have been deleted or moved there.'}));
+ else if(c.t==null)main.append(el('p',{class:'mute',style:'padding:12px 16px',text:`This version (${sz(c.u.length)}) is ${c.why}. You can still restore it.`}));
+ else main.append(H.diff&&canCmp?diffView(c.t,VF.text):el('pre',{class:'code'+(P.wrap?' wrap':''),tabindex:'0','aria-label':'File contents at this commit',text:c.t}))}
 function renderViewer(){
  const f=VF.f,k=VF.k;main.replaceChildren();
  const wr=el('input',{type:'checkbox',id:'vwr',onchange:e=>{P.wrap=e.target.checked;sp();const c=$('.code');if(c){c.classList.toggle('wrap',P.wrap);c.setAttribute('wrap',P.wrap?'soft':'off')}}});wr.checked=!!P.wrap;
  const wrap=el('label',{for:'vwr',class:'mute',style:'display:flex;gap:6px;align-items:center'},wr,'Wrap'),
   back=el('button',{class:'btn',onclick:()=>{if(dirty()&&!confirm('Discard your unsaved changes?'))return;vctl?.abort();VF=null;renderMain()}},ic('back'),'Back');
+ if(VF.hist)return renderHistory();
  if(k==='text'&&VF.edit){
   const cm=el('input',{type:'text',value:VF.cm,'aria-label':'Commit message',style:'flex:1;min-width:160px;width:auto',oninput:e=>VF.cm=e.target.value}),
    sv=el('button',{class:'btn p',text:'Save commit',onclick:()=>saveEdit(sv)}),
@@ -832,12 +885,12 @@ function renderViewer(){
   main.append(el('div',{class:'bar'},back,el('strong',{text:f.name,title:f.path}),cm,wrap,fb,el('button',{class:'btn',text:'Cancel',onclick:()=>{if(dirty()&&!confirm('Discard your unsaved changes?'))return;VF.edit=false;renderViewer()}}),sv),
    el('div',{class:'mute',style:'padding:6px 16px;border-bottom:1px solid var(--line)',text:`Editing ${f.path}. Saving makes a commit on ${BR}.`}),ta);ta.focus();return}
  const canW=!(R.permissions&&R.permissions.push===false);
- const items=[{t:'Copy raw path',ic:'copy',fn:()=>copy(rawUrl(f),'Raw file path copied')},{t:'Copy repo path',ic:'link',fn:()=>copy(f.path,'Repo path copied')},{t:'Open on GitHub',ic:'ext',fn:()=>openTab(ghUrl('blob',f.path))},...(canW?[{sep:1},{t:'Rename',ic:'rename',fn:()=>renamePath(f)},{t:'Delete',ic:'trash',danger:1,fn:()=>deletePath(f)}]:[])];
+ const items=[{t:'File history',ic:'clock',fn:openHistory},{sep:1},{t:'Copy raw path',ic:'copy',fn:()=>copy(rawUrl(f),'Raw file path copied')},{t:'Copy repo path',ic:'link',fn:()=>copy(f.path,'Repo path copied')},{t:'Open on GitHub',ic:'ext',fn:()=>openTab(ghUrl('blob',f.path))},...(canW?[{sep:1},{t:'Rename',ic:'rename',fn:()=>renamePath(f)},{t:'Delete',ic:'trash',danger:1,fn:()=>deletePath(f)}]:[])];
  const mb=el('button',{class:'ib',type:'button',title:'More actions','aria-label':'More actions','aria-haspopup':'menu',onclick:e=>{const r=e.currentTarget.getBoundingClientRect();showMenu(Math.max(4,r.right-210),r.bottom+4,items,e.currentTarget)}},ic('dots'));
  const vbar=el('div',{class:'bar'},back,el('strong',{text:f.name,title:f.path}),el('small',{class:'mute',text:sz(f.size||0)}),el('span',{class:'sp'}),
   ...(k==='text'?[...(VF.why?[]:[tb('edit','Edit',{cls:'btn p',onclick:()=>{VF.edit=true;VF.cm='Update '+f.name;renderViewer()}})]),tb('clip','Copy text',{onclick:()=>copy(VF.crlf?VF.text.replace(/\n/g,'\r\n'):VF.text,'Text copied')})]:[]),
   tb('down','Download',{onclick:()=>downloadItem(f)}),mb);main.append(vbar);fitBar(vbar);
- if(k==='text'){const n=[VF.note,VF.why&&'Read-only: '+VF.why+'.'].filter(Boolean).join(' ');main.append(el('div',{class:'vstrip'},el('span',{text:f.path+(n?' · '+n:''),title:n||f.path}),wrap));main.append(el('pre',{class:'code'+(P.wrap?' wrap':''),tabindex:'0','aria-label':'File contents',text:VF.text}));return}
+ if(k==='text'){const n=[VF.note,VF.why&&'Read-only: '+VF.why+'.'].filter(Boolean).join(' ');main.append(el('div',{class:'vstrip'},el('span',{text:f.path+(n?' · '+n:''),title:n||f.path}),el('button',{class:'btn',type:'button',title:'View earlier versions of this file',onclick:openHistory},ic('clock'),'History'),wrap));main.append(el('pre',{class:'code'+(P.wrap?' wrap':''),tabindex:'0','aria-label':'File contents',text:VF.text}));return}
  const m={load:'Loading…',big:`${f.name} is ${sz(f.size)}, above your ${sz(+P.viewMax)} preview limit. Only the first ${sz(+P.viewMax)} would be loaded.`,bin:'This looks like a binary file, so it is not shown as text.',empty:'This file is empty.',err:'Could not load the file: '+(VF.msg||'')}[k];
  main.append(el('div',{style:'padding:24px 16px'},el('p',{class:k==='err'?'err':'mute',text:m}),...(k==='big'?[el('button',{class:'btn p',text:'Load first '+sz(+P.viewMax),onclick:loadFile})]:[])))}
 
