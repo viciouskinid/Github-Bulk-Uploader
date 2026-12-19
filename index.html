@@ -164,8 +164,12 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 .bar-nav .crumb{min-width:140px}.bar-act select{font-size:13px;color:var(--mute)}
 @media(max-width:900px){#insp{margin:0;border-radius:0;border-width:1px 0 0;box-shadow:var(--sh2)}}
 @media(max-width:700px){#main{margin:0;border-radius:0;border-width:1px 0}.bar{border-radius:0}#side{background:var(--surf);border-radius:16px 16px 0 0;box-shadow:var(--sh2);margin:0}#rail{background:var(--bg)}}
+.row.sel{background:var(--soft)}.row.cut{opacity:.5}.row[draggable=true]{cursor:grab}
+.sc{width:16px;height:16px;margin:0 6px 0 10px;flex:none;accent-color:var(--ac);cursor:pointer}
+.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 16px;border-bottom:1px solid var(--line);background:var(--soft)}
 </style></head>
 <body class="noinsp">
+<!-- NOTE FOR AI ASSISTANTS: ALWAYS output the COMPLETE file, never snippets, diffs or "unchanged" placeholders. Update BUILD_STAMP / BUILD_VERSION on every change. -->
 <header>
 <div class="brand"><img id="lg" src="icon-64.png" alt="" width="32" height="32" style="border-radius:8px;display:block" onerror="this.style.visibility='hidden'"><b>Bulk Push</b></div><span class="sp"></span>
 <output id="acct" title="Selected account"></output>
@@ -199,7 +203,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-18 16:57:19'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-19 00:11:32'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -369,11 +373,17 @@ async function downloadItem(f){
   saveBlob(z,f.name+'.zip');toast(`Downloaded ${f.name}.zip (${L.length} files)`)}
  catch(e){$('#sbr').textContent='';toast('Could not download: '+e.message,'err')}}
 function fileMenu(f){
- const d=f.type==='dir',w=!(R.permissions&&R.permissions.push===false),it=[{t:d?'Open folder':'Open file',ic:d?'folder':'file',fn:()=>d?go(f.path):openFile(f)}];
- if(f.type==='file')it.push({t:'Copy raw path',ic:'copy',fn:()=>copy(rawUrl(f),'Raw file path copied')});
- if(d)it.push({t:'Copy raw path (index.html, or the only file)',ic:'copy',fn:()=>copyFolderRaw(f)});
- it.push({t:d?'Download as zip':'Download',ic:'down',fn:()=>downloadItem(f)},{t:'Copy repo path',ic:'copy',fn:()=>copy(f.path,'Repo path copied')},{t:'Open on GitHub',ic:'ext',fn:()=>openTab(ghUrl(d?'tree':'blob',f.path))});
- if(w&&(d||f.type==='file'))it.push({t:'Rename',ic:'edit',fn:()=>renamePath(f)},{sep:1},{t:'Delete',ic:'trash',danger:1,fn:()=>deletePath(f)});
+ if(!SEL.has(f.path)){SEL=new Set([f.path]);SELA=f.path;syncSelUI()}
+ const n=SEL.size,d=f.type==='dir',w=!(R.permissions&&R.permissions.push===false),it=[];
+ if(n===1){it.push({t:d?'Open folder':'Open file',ic:d?'folder':'file',fn:()=>d?go(f.path):openFile(f)});
+  if(f.type==='file')it.push({t:'Copy raw path',ic:'copy',fn:()=>copy(rawUrl(f),'Raw file path copied')});
+  if(d)it.push({t:'Copy raw path (index.html, or the only file)',ic:'copy',fn:()=>copyFolderRaw(f)});
+  it.push({t:d?'Download as zip':'Download',ic:'down',fn:()=>downloadItem(f)},{t:'Copy repo path',ic:'copy',fn:()=>copy(f.path,'Repo path copied')},{t:'Open on GitHub',ic:'ext',fn:()=>openTab(ghUrl(d?'tree':'blob',f.path))},{sep:1})}
+ const tag=n>1?` ${n} items`:'';
+ if(w)it.push({t:'Cut'+tag,ic:'cut',fn:()=>doCopy(true)});
+ it.push({t:'Copy'+tag,ic:'copy',fn:()=>doCopy(false)});
+ if(CLIP&&w)it.push({t:`Paste ${CLIP.items.length} ${d&&n===1?'into this folder':'here'}`,ic:'clip',fn:()=>doPaste(d&&n===1?f.path:PATH)});
+ if(w){if(n===1)it.push({t:'Rename',ic:'edit',fn:()=>renamePath(f)});it.push({sep:1},{t:n>1?`Delete ${n} items`:'Delete',ic:'trash',danger:1,fn:()=>deleteItems(selItems())})}
  return it}
 function repoMenu(r,a,all){
  const ad=!(r.permissions&&r.permissions.admin===false),it=[{t:'Open',ic:'repo',fn:()=>all?openFromAll(a,r):openRepo(r)}];
@@ -381,16 +391,7 @@ function repoMenu(r,a,all){
  it.push({t:'Open on GitHub',ic:'ext',fn:()=>openTab(r.html_url||'https://github.com/'+r.full_name)});
  if(ad)it.push({t:'Rename',ic:'edit',fn:()=>renameRepo(r,a)},{sep:1},{t:'Delete repository',ic:'trash',danger:1,fn:()=>deleteRepo(r,a)});
  return it}
-async function deletePath(f){
- try{gateReset();const ref=await rp('/git/ref/heads/'+enc(BR)),bc=await rp('/git/commits/'+ref.object.sha),tr=await rp('/git/trees/'+bc.tree.sha+'?recursive=1');
-  if(tr.truncated)throw new Error('this repository is too large to delete from here');
-  const gone=tr.tree.filter(x=>x.type==='blob'&&(x.path===f.path||x.path.startsWith(f.path+'/')));
-  if(!gone.length)throw new Error('nothing found to delete (it may have changed on GitHub)');
-  const c=await askChoice(`Delete ${f.type==='dir'?'folder':'file'}?`,`“${f.path}”${f.type==='dir'?` and its ${gone.length} file(s)`:''} will be removed in a new commit on ${BR}. You can restore it from Git history.`,[{t:'Cancel',v:null},{t:'Delete',v:'del',p:1}]);
-  if(c!=='del')return;
-  const nt=await retry(()=>rpw('/git/trees','POST',{base_tree:bc.tree.sha,tree:gone.map(x=>({path:x.path,mode:x.mode,type:'blob',sha:null}))}),6,true),cm=await retry(()=>rpw('/git/commits','POST',{message:`Delete ${f.path}`,tree:nt.sha,parents:[ref.object.sha]}),6,true);
-  await retry(()=>rpw('/git/refs/heads/'+enc(BR),'PATCH',{sha:cm.sha,force:false}));toast(`Deleted ${f.path}`);VF=null;kick(cm.sha);loadDir()}
- catch(e){toast('Could not delete: '+e.message,'err')}}
+function deletePath(f){return deleteItems([f])}
 async function deleteRepo(r,a){
  const t=await askText({title:'Delete repository',label:`Type “${r.name}” to confirm`,ok:'Delete forever',note:`This permanently deletes ${r.full_name} with all its files, issues and history. It cannot be undone.`});
  if(t===null)return;if(t!==r.name)return toast('That did not match the repository name, so nothing was deleted.','err');
@@ -514,7 +515,7 @@ function repoRow(r,a,all){
  const on=R&&R.id===r.id&&A&&A.login===a.login;
  const row=el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},
   el('button',{class:'row'+(on?' on':''),style:'flex:1;min-width:0',onclick:()=>all?openFromAll(a,r):openRepo(r)},all?avatar(a.login,18):ic(r.private?'lock':'repo'),el('span',{class:'n',text:r.name,title:r.full_name}),...(all&&r.private?[ic('lock')]:[]),el('small',{text:new Date(r.pushed_at||r.updated_at).toLocaleDateString()})),
-  ...(r.has_pages?[el('button',{class:'ib',type:'button',style:'color:var(--ac)',title:'Open GitHub Pages site','aria-label':`Open the GitHub Pages site for ${r.name}`,onclick:()=>openSite(r)},ic('globe'))]:[]));attachMenu(row,()=>repoMenu(r,a,all));return row}
+  ...(r.has_pages?[el('button',{class:'ib',type:'button',style:'color:var(--ac)',title:'Open GitHub Pages site','aria-label':`Open the GitHub Pages site for ${r.name}`,onclick:()=>openSite(r)},ic('globe'))]:[]));attachMenu(row,()=>repoMenu(r,a,all));repoDrop(row,r,a,all);return row}
 function renderAll(msg){
  const L=$('#rl'),f=$('#q').value.toLowerCase();L.replaceChildren();
  if(msg||!ACCTS.every(a=>RA.has(a.login))){L.append(el('p',{class:'mute',style:'padding:8px',text:msg||'Loading repositories from all accounts…'}));if(!ALLBUSY)loadAll();return}
@@ -550,16 +551,16 @@ function renderRecent(){const L=$('#rcl');if(!L)return;
  L.replaceChildren(...(rec.length?rec.map(x=>{const w=repoRow(x.r,x.a,ACCTS.length>1);w.addEventListener('click',e=>{if(!e.target.closest('button.row'))return;showInRepos()});return w}):[el('p',{class:'mute',style:'padding:8px',text:'Repositories you open will appear here.'})]))}
 function openRepo(r,p0=''){
  if(ST.size)toast(`Cleared ${ST.size} staged item(s) when switching repository.`);ST.clear();
- P.recent=[{a:A.login,n:r.full_name},...(P.recent||[]).map(x=>typeof x==='string'?{a:A.login,n:x}:x).filter(x=>!(x.a===A.login&&x.n===r.full_name))].slice(0,8);sp();R=r;BR=r.default_branch||'main';PATH=p0;VF=null;vctl?.abort();clearTimeout(pollT);RUNS=null;PG=null;PEND=null;WATCH=0;pollRuns();if(r.has_pages)api('/repos/'+r.full_name+'/pages').then(x=>{if(R===r){PG=x;if(!VF)renderMain()}}).catch(()=>{});BRS=[BR];renderRepos();renderRecent();renderInsp();loadDir();setStat();
+ P.recent=[{a:A.login,n:r.full_name},...(P.recent||[]).map(x=>typeof x==='string'?{a:A.login,n:x}:x).filter(x=>!(x.a===A.login&&x.n===r.full_name))].slice(0,8);sp();R=r;BR=r.default_branch||'main';PATH=p0;VF=null;SEL.clear();vctl?.abort();clearTimeout(pollT);RUNS=null;PG=null;PEND=null;WATCH=0;pollRuns();if(r.has_pages)api('/repos/'+r.full_name+'/pages').then(x=>{if(R===r){PG=x;if(!VF)renderMain()}}).catch(()=>{});BRS=[BR];renderRepos();renderRecent();renderInsp();loadDir();setStat();
  rp('/branches?per_page=100').then(b=>{BRS=b.map(x=>x.name);if(!BRS.includes(BR))BRS.unshift(BR);renderMain()}).catch(()=>{});
  if(innerWidth<=700){document.body.classList.add('noside');syncRail()}}
 async function loadDir(){
  DIR=null;renderMain();const r0=R,p0=PATH,b0=BR;let d0;
  try{const d=await rp('/contents/'+enc(PATH)+'?ref='+encodeURIComponent(BR));d0=Array.isArray(d)?d:[]}
  catch(e){d0=[];if(e.status!==404)toast('Could not read folder: '+e.message,'err')}
- if(R!==r0||PATH!==p0||BR!==b0)return;DIR=d0;
+ if(R!==r0||PATH!==p0||BR!==b0)return;DIR=d0;SEL=new Set([...SEL].filter(p=>d0.some(f=>f.path===p)));
  renderMain();setStat();if(DIR.length)loadDates(DIR)}
-function go(p){VF=null;PATH=p;loadDir()}
+function go(p){VF=null;PATH=p;SEL.clear();loadDir()}
 
 /* ---------- main ---------- */
 const main=$('#main');
@@ -580,7 +581,7 @@ function renderMain(){
  const more=[...(!R.has_pages&&!PG&&!(R.permissions&&R.permissions.admin===false)?[{t:'Enable GitHub Pages',ic:'globe',fn:enablePages}]:[]),...(ixf?[{t:ixf.name==='index.html'?'Copy raw index.html path':'Copy raw '+ixf.name+' path',ic:'copy',fn:()=>copy(rawUrl(ixf),`Raw path of ${ixf.name} copied`)}]:[])];
  const mb=more.length?el('button',{class:'ib',type:'button',title:'More actions','aria-label':'More actions','aria-haspopup':'menu',onclick:e=>{const r=e.currentTarget.getBoundingClientRect();showMenu(Math.max(4,r.right-210),r.bottom+4,more,e.currentTarget)}},ic('dots')):null;
  const act=el('div',{class:'bar-act'},tb('file','Add files',{cls:'btn p',onclick:()=>$('#fIn').click()}),tb('folder','Folder',{'aria-haspopup':'menu',onclick:e=>{const r=e.currentTarget.getBoundingClientRect();showMenu(r.left,r.bottom+4,[{t:'Upload a folder from your computer',ic:'folder',fn:()=>$('#dIn').click()},{t:'New empty folder',ic:'plus',fn:newFolder}],e.currentTarget)}}),el('span',{class:'sp'}),ss,...(mb?[mb]:[]));
- const bar=el('div',{class:'bar stack'},el('div',{class:'bar-nav'},cr,bs,ghLink(ghUrl('tree',PATH),'ib',PATH?'Open this folder on GitHub':'Open this repository on GitHub',ic('ext')),...(site?[site]:[])),act);main.append(bar);fitBar(act);
+ const bar=el('div',{class:'bar stack'},el('div',{class:'bar-nav'},cr,bs,ghLink(ghUrl('tree',PATH),'ib',PATH?'Open this folder on GitHub':'Open this repository on GitHub',ic('ext')),...(site?[site]:[])),act);main.append(bar);fitBar(act);main.append(el('div',{id:'selbar',class:'selbar',hidden:''}));
  const body=el('div',{style:'padding:12px 16px'});DTE.clear();
  if(DIR===null)body.append(el('p',{class:'mute',text:'Loading…'}));
  else{
@@ -590,15 +591,16 @@ function renderMain(){
   for(const q of ST.keys()){if(!q.startsWith(pre))continue;const rest=q.slice(pre.length),seg=rest.split('/')[0],isD=rest.includes('/');if(DIR.some(x=>x.name===seg))continue;if(!pend.has(seg)||isD)pend.set(seg,isD)}
   for(const[seg,isD]of [...pend].sort((a,b)=>(b[1]-a[1])||a[0].localeCompare(b[0])))body.append(el('div',{class:'row mute',style:'font-style:italic'},el('button',{class:'row',style:'flex:1;min-width:0;font-style:italic',...(isD?{}:{disabled:''}),onclick:()=>isD&&go(clean(pre+seg))},ic(isD?'folder':'file'),el('span',{class:'n',text:seg}),el('small',{text:'staged'}))));
   const dk=f=>+new Date(DTC.get(`${R.full_name}|${BR}|${f.path}`)||0),s=[...DIR].sort((a,b)=>(a.type==='dir'?0:1)-(b.type==='dir'?0:1)||(P.fsort==='date'?dk(b)-dk(a):0)||a.name.localeCompare(b.name)),w=!(R.permissions&&R.permissions.push===false);
-  for(const f of s){const d=f.type==='dir',de=el('small',{class:'mute',style:'min-width:62px;text-align:right;padding-right:4px'});DTE.set(f.path,de);
-   const rw=el('div',{class:'row',style:'padding:0 4px 0 0;gap:0'},
-   el('button',{class:'row',style:'flex:1;min-width:0',onclick:()=>d?go(f.path):openFile(f)},(()=>{const i=ic(d?'folder':'file');if(d)i.classList.add('fo');return i})(),el('span',{class:'n',text:f.name}),el('small',{text:d?'':sz(f.size||0)}),de));
-   if(BUSY.has(bkey(R,BR,f.path))){rw.classList.add('busy');rw.setAttribute('aria-busy','true');$('small',rw).replaceWith(el('small',{class:'rn'},el('i',{class:'spin','aria-hidden':'true'}),'Renaming…'))}attachMenu(rw,()=>fileMenu(f));if(d)dropOn(rw,f.path);body.append(rw)}
+  ORDER=s;for(const f of s){const d=f.type==='dir',de=el('small',{class:'mute',style:'min-width:62px;text-align:right;padding-right:4px'});DTE.set(f.path,de);
+   const cb=el('input',{type:'checkbox',class:'sc','aria-label':'Select '+f.name,onclick:e=>{e.stopPropagation();selPick(f,e)}});
+   const rw=el('div',{class:'row'+(SEL.has(f.path)?' sel':''),style:'padding:0 4px 0 0;gap:0','data-p':f.path,draggable:'true'},cb,
+   el('button',{class:'row',style:'flex:1;min-width:0',onclick:e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return selPick(f,e);d?go(f.path):openFile(f)}},(()=>{const i=ic(d?'folder':'file');if(d)i.classList.add('fo');return i})(),el('span',{class:'n',text:f.name}),el('small',{text:d?'':sz(f.size||0)}),de));
+   if(BUSY.has(bkey(R,BR,f.path))){rw.classList.add('busy');rw.setAttribute('aria-busy','true');$('small',rw).replaceWith(el('small',{class:'rn'},el('i',{class:'spin','aria-hidden':'true'}),'Renaming…'))}attachMenu(rw,()=>fileMenu(f));rw.ondragstart=e=>dragStart(e,f);if(d)dropOn(rw,f.path);body.append(rw)}
   if(DIR.length)body.append(el('p',{class:'mute',style:'font-size:12.5px;margin:12px 0 0',text:'Tip: right-click (or long-press) a file or folder to copy its raw path, rename, open it on GitHub or delete it.'}));
   if(!DIR.length&&!pend.size)body.append(el('div',{class:'dz'},ic('up'),el('strong',{text:'Drop files or folders here'}),el('p',{class:'mute',text:`They will be added to ${PATH||R.name}. This folder is empty or does not exist yet, and adding files creates it.`}),el('div',{class:'tf'},tb('file','Choose files',{cls:'btn p',onclick:()=>$('#fIn').click()}),tb('folder','Choose folder',{onclick:()=>$('#dIn').click()}))))}
- main.append(body);fillDates()}
+ main.append(body);fillDates();syncSelUI()}
 let dc=0;
-main.ondragover=e=>{e.preventDefault();if(R)main.classList.add('over')};
+main.ondragover=e=>{e.preventDefault();if(!R)return;main.classList.add('over');const i=[...e.dataTransfer.types].includes(BKX);main.setAttribute('data-drop',i?`Drop to move into ${PATH||R.name} (hold Ctrl/Option to copy)`:'Drop to upload into '+(PATH||R.name+' (repository root)'));e.dataTransfer.dropEffect=i?((e.ctrlKey||e.altKey||e.metaKey)?'copy':'move'):'copy'};
 main.ondragleave=e=>{if(!main.contains(e.relatedTarget))main.classList.remove('over')};
 main.ondrop=e=>{e.preventDefault();main.classList.remove('over');if(R)handleDrop(e.dataTransfer,PATH)};
 /* Which new files should take over the name of a file that is already in the folder?
@@ -629,13 +631,14 @@ async function renamePlan(names,base){
   [{t:'Cancel',v:null},{t:one?`Add as “${n1}”`:'Add under their own names',v:'add'},{t:'Rename and replace',v:'rep',p:1}]);
  return c===null?null:c==='rep'?plan:new Map()}
 async function handleDrop(dt,base){
+ if([...dt.types].includes(BKX))return dropInternal({repo:R.full_name,br:BR,tok:A.token},clean(base),DROPCOPY);
  const en=[...dt.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
  const ren=await renamePlan(en.filter(x=>x.isFile).map(x=>x.name),base);if(ren===null)return;
  if(ren.size&&P.exist==='skip'){P.exist='over';sp()}
  for(const x of en){RT.add(x.isDirectory?clean(base+'/'+x.name):clean(base));await walk(x,'',base,ren)}
  afterStage();toast(`Staged ${ST.size} item(s) for ${base||'the repository root'}`+(ren.size?` (${ren.size} renamed to replace an existing file)`:''))}
 function dropOn(n,base){
- const over=e=>{e.preventDefault();e.stopPropagation();main.classList.remove('over');n.classList.add('dt')};
+ const over=e=>{e.preventDefault();e.stopPropagation();main.classList.remove('over');n.classList.add('dt');if([...e.dataTransfer.types].includes(BKX))e.dataTransfer.dropEffect=(e.ctrlKey||e.altKey||e.metaKey)?'copy':'move'};
  n.addEventListener('dragenter',over);n.addEventListener('dragover',over);
  n.addEventListener('dragleave',e=>{if(!n.contains(e.relatedTarget))n.classList.remove('dt')});
  n.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();n.classList.remove('dt');handleDrop(e.dataTransfer,base)})}
@@ -704,6 +707,116 @@ function stage(rel,f,base=PATH){rel=clean(rel);if(!rel||(P.junk&&/(^|\/)(\.DS_St
 function afterStage(){renderInsp();if(ST.size)document.body.classList.remove('noinsp');if(R&&!VF)renderMain()}
 $('#fIn').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;const ren=await renamePlan(fs.map(f=>f.name),PATH);if(ren===null)return;if(ren.size&&P.exist==='skip'){P.exist='over';sp()}for(const f of fs)stage(ren.get(f.name)||f.name,f);RT.add(clean(PATH));afterStage();if(ren.size)toast(`${ren.size} renamed to replace an existing file`)};
 $('#dIn').onchange=e=>{for(const f of e.target.files){const r=f.webkitRelativePath||f.name;stage(r,f);if(r.includes('/'))RT.add(clean(PATH+'/'+r.split('/')[0]))}e.target.value='';afterStage()};
+
+/* ---------- multi-select, clipboard, drag and drop, move/copy/delete ---------- */
+IC.cut='<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>';
+let SEL=new Set(),SELA=null,ORDER=[],CLIP=null,DRAG=null,DROPCOPY=false,XFER=false;
+const BKX='application/x-bulkpush';
+const gapi=(repo,tok)=>async(p,m,b,w)=>{if(w)await gate();return api('/repos/'+repo+p,{method:m,body:b,token:tok})};
+const selItems=()=>(DIR||[]).filter(f=>SEL.has(f.path)).map(f=>({path:f.path,name:f.name,type:f.type}));
+const srcCtx=()=>({repo:R.full_name,br:BR,tok:A.token});
+async function snapshot(g,br){const ref=await g('/git/ref/heads/'+enc(br)),bc=await g('/git/commits/'+ref.object.sha),tr=await g('/git/trees/'+bc.tree.sha+'?recursive=1');
+ if(tr.truncated)throw new Error('this repository is too large to move files here');return{ref:ref.object.sha,tree:bc.tree.sha,list:tr.tree.filter(x=>x.type==='blob')}}
+function selPick(f,e){const o=ORDER.map(x=>x.path);
+ if(e.shiftKey&&SELA&&o.includes(SELA)){const a=o.indexOf(SELA),b=o.indexOf(f.path),[i,j]=a<b?[a,b]:[b,a];SEL=new Set(o.slice(i,j+1))}
+ else{SEL.has(f.path)?SEL.delete(f.path):SEL.add(f.path);SELA=f.path}
+ syncSelUI()}
+function syncSelUI(){
+ const cutSet=CLIP&&CLIP.mode==='cut'&&R&&CLIP.ctx.repo===R.full_name&&CLIP.ctx.br===BR?new Set(CLIP.items.map(i=>i.path)):null;
+ $$('#main .row[data-p]').forEach(r=>{const p=r.dataset.p,on=SEL.has(p),c=$('input.sc',r);r.classList.toggle('sel',on);r.classList.toggle('cut',!!(cutSet&&cutSet.has(p)));if(c)c.checked=on});
+ const b=$('#selbar');if(!b)return;const n=SEL.size,w=!(R&&R.permissions&&R.permissions.push===false);
+ b.hidden=!n&&!CLIP;
+ b.replaceChildren(...(n?[el('strong',{text:n+' selected'}),...(w?[tb('cut','Cut',{onclick:()=>doCopy(true)})]:[]),tb('copy','Copy',{onclick:()=>doCopy(false)}),...(w?[tb('trash','Delete',{cls:'btn d',onclick:()=>deleteItems(selItems())})]:[]),tb('check','All',{onclick:()=>{SEL=new Set((DIR||[]).map(f=>f.path));syncSelUI()}}),tb('x','Clear',{onclick:()=>{SEL.clear();syncSelUI()}})]:[]),
+  el('span',{class:'sp'}),...(CLIP&&w?[tb('clip',`Paste ${CLIP.items.length} item(s) here (${CLIP.mode})`,{cls:'btn p',onclick:()=>doPaste()})]:[]))}
+function doCopy(cut){const it=selItems();if(!it.length)return;CLIP={mode:cut?'cut':'copy',ctx:srcCtx(),items:it};syncSelUI();toast(`${it.length} item(s) ${cut?'cut':'copied'}. Open a folder or repository and paste.`)}
+function doPaste(dir){if(!CLIP)return toast('Nothing to paste. Cut or copy something first.');
+ if(!R||(R.permissions&&R.permissions.push===false))return toast('You do not have write access to this repository.','err');
+ return moveCopy(CLIP,{repo:R.full_name,br:BR,tok:A.token},dir===undefined?PATH:dir,CLIP.mode)}
+function dragStart(e,f){
+ if(!SEL.has(f.path)){SEL=new Set([f.path]);SELA=f.path;syncSelUI()}
+ const items=selItems();DRAG={ctx:srcCtx(),items};
+ e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData(BKX,'1');e.dataTransfer.setData('text/plain',items.map(x=>x.path).join('\n'));
+ if(items.length>1){const g=el('div',{text:items.length+' items',style:'position:fixed;top:-100px;padding:6px 12px;background:var(--ac);color:var(--onac);border-radius:8px;font-weight:600'});document.body.append(g);e.dataTransfer.setDragImage(g,10,10);setTimeout(()=>g.remove(),0)}}
+function dropInternal(dst,dir,copyIt){const d=DRAG;DRAG=null;if(!d)return;moveCopy(d,dst,dir,copyIt?'copy':'cut')}
+function repoDrop(row,r,a,all){let t=null;
+ const ok=e=>DRAG&&[...e.dataTransfer.types].includes(BKX),clr=()=>{clearTimeout(t);t=null;row.classList.remove('dt')};
+ row.addEventListener('dragover',e=>{if(!ok(e))return;e.preventDefault();e.dataTransfer.dropEffect=(e.ctrlKey||e.altKey||e.metaKey)?'copy':'move';row.classList.add('dt');
+  if(!t&&!(R&&R.id===r.id&&A&&A.login===a.login))t=setTimeout(()=>{all?openFromAll(a,r):openRepo(r)},900)});
+ row.addEventListener('dragleave',e=>{if(!row.contains(e.relatedTarget))clr()});
+ row.addEventListener('drop',e=>{if(!ok(e))return;e.preventDefault();e.stopPropagation();clr();dropInternal({repo:r.full_name,br:r.default_branch||'main',tok:a.token},'',DROPCOPY)})}
+document.addEventListener('drop',e=>{DROPCOPY=e.ctrlKey||e.altKey||e.metaKey},true);
+document.addEventListener('dragend',()=>{DRAG=null});
+document.addEventListener('keydown',e=>{
+ if(!R||VF||CM||busy||XFER||!DIR)return;
+ if(e.target.closest&&(e.target.closest('input:not(.sc),textarea,select')||document.querySelector('dialog[open]')))return;
+ const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&k==='a'){e.preventDefault();SEL=new Set(DIR.map(f=>f.path));syncSelUI()}
+ else if(mod&&(k==='c'||k==='x')&&SEL.size){e.preventDefault();doCopy(k==='x')}
+ else if(mod&&k==='v'&&CLIP){e.preventDefault();doPaste()}
+ else if(e.key==='Delete'&&SEL.size){e.preventDefault();deleteItems(selItems())}
+ else if(e.key==='Escape'&&SEL.size){SEL.clear();syncSelUI()}});
+
+async function moveCopy(clip,dst,dir,mode){
+ if(busy||XFER)return toast('Wait for the current operation to finish.');
+ dir=clean(dir||'');const cut=mode==='cut';XFER=true;const t=busyToast('Reading the repositories…');
+ try{gateReset();
+  const sg=gapi(clip.ctx.repo,clip.ctx.tok),dg=gapi(dst.repo,dst.tok),sameRepo=clip.ctx.repo===dst.repo,same=sameRepo&&clip.ctx.br===dst.br;
+  const S=await snapshot(sg,clip.ctx.br),D=same?S:await snapshot(dg,dst.br);
+  const taken=new Set(),exists=p=>D.list.some(x=>x.path===p||x.path.startsWith(p+'/')),isTaken=p=>exists(p)||taken.has(p);
+  const plan=[];let noop=0;
+  for(const it of clip.items){
+   if(it.type==='dir'&&same&&(dir===it.path||dir.startsWith(it.path+'/')))throw new Error(`“${it.name}” cannot be moved or copied into itself`);
+   if(same&&cut&&zdir(it.path)===dir){noop++;continue}
+   const files=S.list.filter(x=>it.type==='dir'?x.path.startsWith(it.path+'/'):x.path===it.path);
+   if(!files.length)continue;
+   plan.push({it,files,to:clean(dir+'/'+it.name)})}
+  if(!plan.length){toast(noop?'Those items are already in that folder.':'Nothing to do (the files may have changed on GitHub).');return}
+  const conf=[];
+  for(const p of plan){const file=p.it.type==='file',ex=D.list.some(x=>x.path===p.to),dx=D.list.some(x=>x.path.startsWith(p.to+'/'));
+   if(file?ex:dx){if(same&&!cut&&zdir(p.it.path)===dir)p.rename=true;else conf.push(p)}else if(ex||dx)p.rename=true}
+  if(conf.length){const c=await askChoice('Already exists',`${conf.length} item(s) already exist in ${dir||'the repository root'}:\n`+conf.slice(0,8).map(p=>'“'+p.it.name+'”').join('\n')+(conf.length>8?'\n…':'')+'\n\nOverwrite replaces files with the same path (folders are merged).',[{t:'Cancel',v:null},{t:'Keep both',v:'both'},{t:'Overwrite',v:'over',p:1}]);
+   if(c===null)return;if(c==='both')conf.forEach(p=>p.rename=true)}
+  for(const p of plan){if(p.rename){const dot=p.it.type==='file'?p.it.name.lastIndexOf('.'):-1,stem=dot>0?p.it.name.slice(0,dot):p.it.name,ext=dot>0?p.it.name.slice(dot):'';
+   let n=1,to;do{to=clean(dir+'/'+stem+(n===1?' (copy)':` (copy ${n})`)+ext);n++}while(isTaken(to));p.to=to}
+   taken.add(p.to)}
+  const mm=new Map();
+  for(const p of plan)for(const x of p.files){const to=p.to+(p.it.type==='dir'?x.path.slice(p.it.path.length):'');mm.set(to,{from:x.path,to,sha:x.sha,mode:x.mode})}
+  const moves=[...mm.values()];
+  if(!sameRepo){const shas=[...new Set(moves.map(m=>m.sha))],map=new Map();let i=0,done=0;
+   await Promise.all(Array.from({length:Math.min(4,shas.length)},async()=>{while(i<shas.length){const s=shas[i++],bl=await retry(()=>sg('/git/blobs/'+s)),nb=await retry(()=>dg('/git/blobs','POST',{content:bl.content.replace(/\s/g,''),encoding:'base64'},1));map.set(s,nb.sha);t.set(`Copying files between repositories ${++done}/${shas.length}…`)}}));
+   moves.forEach(m=>m.sha=map.get(m.sha))}
+  const tree=moves.map(m=>({path:m.to,mode:m.mode,type:'blob',sha:m.sha}));
+  if(cut&&same)for(const m of moves)tree.push({path:m.from,mode:m.mode,type:'blob',sha:null});
+  const verb=cut?'Move':'Copy',label=plan.length===1?plan[0].it.path:plan.length+' items';
+  t.set(`${verb}: creating the commit…`);
+  const nt=await retry(()=>dg('/git/trees','POST',{base_tree:D.tree,tree},1),6,true);
+  const cm=await retry(()=>dg('/git/commits','POST',{message:`${verb} ${label} to ${sameRepo?'':dst.repo+'/'}${dir||'repository root'}`,tree:nt.sha,parents:[D.ref]},1),6,true);
+  await retry(()=>dg('/git/refs/heads/'+enc(dst.br),'PATCH',{sha:cm.sha,force:false},1));
+  if(cut&&!same){t.set('Removing the originals…');
+   const dt=await retry(()=>sg('/git/trees','POST',{base_tree:S.tree,tree:moves.map(m=>({path:m.from,mode:m.mode,type:'blob',sha:null}))},1),6,true);
+   const dc=await retry(()=>sg('/git/commits','POST',{message:`Move ${label} to ${dst.repo}`,tree:dt.sha,parents:[S.ref]},1),6,true);
+   await retry(()=>sg('/git/refs/heads/'+enc(clip.ctx.br),'PATCH',{sha:dc.sha,force:false},1))}
+  toast(`${cut?'Moved':'Copied'} ${plan.length} item(s)${noop?` (${noop} already there)`:''}`);
+  if(cut&&CLIP===clip)CLIP=null;SEL.clear();
+  const hit=(rp2,b)=>R&&R.full_name===rp2&&BR===b;
+  if(hit(dst.repo,dst.br)){VF=null;kick(cm.sha);loadDir()}else if(hit(clip.ctx.repo,clip.ctx.br)){VF=null;DTC.clear();loadDir()}}
+ catch(e){toast(`Could not ${cut?'move':'copy'}: `+e.message,'err')}
+ finally{XFER=false;t.done();syncSelUI()}}
+async function deleteItems(items){
+ if(!items.length)return;if(R.permissions&&R.permissions.push===false)return toast('You do not have write access to this repository.','err');
+ const my=R,br=BR;
+ try{gateReset();const g=gapi(my.full_name,A.token),S=await snapshot(g,br);
+  const gone=S.list.filter(x=>items.some(f=>x.path===f.path||x.path.startsWith(f.path+'/')));
+  if(!gone.length)throw new Error('nothing found to delete (it may have changed on GitHub)');
+  const one=items.length===1,list=items.slice(0,8).map(f=>`“${f.path}”`).join('\n')+(items.length>8?'\n…':'');
+  const c=await askChoice(one?`Delete ${items[0].type==='dir'?'folder':'file'}?`:`Delete ${items.length} items?`,`${list}\n\n${gone.length} file(s) will be removed in a new commit on ${br}. You can restore them from Git history.`,[{t:'Cancel',v:null},{t:'Delete',v:'del',p:1}]);
+  if(c!=='del')return;
+  const nt=await retry(()=>g('/git/trees','POST',{base_tree:S.tree,tree:gone.map(x=>({path:x.path,mode:x.mode,type:'blob',sha:null}))},1),6,true);
+  const cm=await retry(()=>g('/git/commits','POST',{message:one?`Delete ${items[0].path}`:`Delete ${items.length} items`,tree:nt.sha,parents:[S.ref]},1),6,true);
+  await retry(()=>g('/git/refs/heads/'+enc(br),'PATCH',{sha:cm.sha,force:false},1));
+  toast(`Deleted ${one?items[0].path:items.length+' items'}`);SEL.clear();
+  if(R===my&&BR===br){VF=null;kick(cm.sha);loadDir()}}
+ catch(e){toast('Could not delete: '+e.message,'err')}}
 
 /* ---------- Actions / Pages build status ---------- */
 let WATCH=0,AC=null;
@@ -1154,7 +1267,7 @@ async function unlock(pw){
  KEY=key;ACCTS=t;LOCKED=false;buildAcct();renderRepos();const f=ACCTS.find(a=>a.login===P.acct)||ACCTS[0];if(f)selectAcct(f.login);secDraw?.();bump()}
 function lockNow(){
  if(!KEY)return;if(busy||(VF&&VF.edit)){if(VF&&VF.edit)toast('Locking is postponed while you have an open edit.');bump();return}
- ACCTS=[];A=null;R=null;REPOS=[];VF=null;ST.clear();PATH='';KEY=null;LOCKED=true;buildAcct();renderRepos();renderMain();renderInsp();setStat();secDraw?.();showLock('locked')}
+ ACCTS=[];A=null;R=null;REPOS=[];VF=null;ST.clear();SEL.clear();CLIP=null;PATH='';KEY=null;LOCKED=true;buildAcct();renderRepos();renderMain();renderInsp();setStat();secDraw?.();showLock('locked')}
 function turnOff(){if(!KEY||!confirm('Store tokens unencrypted again?'))return;save('ghu.tokens',ACCTS);try{localStorage.removeItem('ghu.vault')}catch{}KEY=VAULT=null;secDraw?.();toast('Encryption turned off')}
 function forget(){if(!confirm('Delete the encrypted tokens? You will need to add your GitHub tokens again.'))return;try{localStorage.removeItem('ghu.vault')}catch{}VAULT=null;KEY=null;LOCKED=false;ACCTS=[];$('#lk').close();buildAcct();renderRepos();renderMain();secDraw?.()}
 const bump=()=>{clearTimeout(idle);if(KEY&&+P.lockMin)idle=setTimeout(lockNow,P.lockMin*6e4)};
