@@ -203,7 +203,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-19 00:11:32'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-19 08:15:32'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -1023,6 +1023,36 @@ function renderViewer(){
 
 /* ---------- upload panel ---------- */
 let MSG=null;
+/* overwrite check: compares each staged file with the copy already on GitHub (% different + diff viewer) */
+const XI=new Map(),XR=new Map();let XQ=Promise.resolve();
+const xk=p=>R.full_name+'@'+BR+':'+p;
+async function gitSha(f){const b=new Uint8Array(await f.arrayBuffer()),h=new TextEncoder().encode('blob '+b.length+'\0'),u=new Uint8Array(h.length+b.length);u.set(h);u.set(b,h.length);return[...new Uint8Array(await crypto.subtle.digest('SHA-1',u))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function xShow(p){const t=XR.get(p);if(!t||!R)return;const e=XI.get(xk(p));t.replaceChildren();
+ if(!e||e.f!==ST.get(p)||e.s==='new'||e.s==='err'){t.hidden=true;return}
+ let m='';if(e.s==='busy')m='Checking for an existing copy…';else if(e.s==='dir')m='A folder with this name already exists';else if(e.s==='same')m='Identical to the existing file, so it will be skipped';else if(e.s==='eol')m='Only line endings differ from the existing file';
+ else if(e.s==='diff')m=`Overwrites existing file · ${e.pct}% different · +${e.add} −${e.del} lines`;
+ else m=`Overwrites existing file · ${e.pct?e.pct+'% size change':'contents differ'} (${sz(e.old)} → ${sz(e.f.size)})`;
+ t.append(m);if(e.s==='diff')t.append(el('button',{class:'btn',type:'button',style:'padding:1px 8px;font-size:12px;margin-left:8px',text:'Compare',onclick:()=>xCompare(p)}));t.hidden=false}
+async function xProbe(p){const f=ST.get(p);if(!f||!R)return;const k=xk(p),o=XI.get(k);if(o&&o.f===f)return;if(XI.size>200)XI.clear();
+ const e={f,s:'busy'};XI.set(k,e);xShow(p);
+ try{let m;try{m=await rp('/contents/'+enc(p)+'?ref='+encodeURIComponent(BR))}catch(x){if(x.status===404){e.s='new';return}throw x}
+  if(Array.isArray(m)||m.type==='dir'){e.s='dir';return}
+  e.old=m.size;if(await gitSha(f)===m.sha){e.s='same';e.pct=0;return}
+  if(f.size<=2e6&&m.size<=2e6){const nt=await textOf(f),ot=nt===null?null:await textOf(await rawBlob(p));
+   if(nt!==null&&ot!==null){const nm=t=>t.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');e.o=nm(ot);e.n=nm(nt);const d=lineDiff(e.o,e.n);
+    if(d){e.add=d.filter(x=>x[0]==='+').length;e.del=d.filter(x=>x[0]==='-').length;
+     if(!e.add&&!e.del){e.s='eol';e.pct=0;return}
+     e.pct=Math.max(1,Math.round(100*(e.add+e.del)/(e.o.split('\n').length+e.n.split('\n').length)));e.s='diff';return}}}
+  e.s='size';e.pct=Math.round(100*Math.abs(f.size-m.size)/Math.max(f.size,m.size,1))}
+ catch(x){e.s='err'}
+ finally{xShow(p)}}
+function xCompare(p){const e=XI.get(xk(p));if(!e||e.s!=='diff')return;const d=$('#nr'),w=d.style.width;let done=false;
+ const fin=()=>{if(done)return;done=true;d.onclose=null;d.style.width=w;if(d.open)d.close()};d.style.width='min(960px,96vw)';
+ d.replaceChildren(el('div',{style:'padding:20px;width:100%'},el('h2',{style:'margin:0 0 4px;overflow-wrap:anywhere',text:'Compare '+p}),
+  el('p',{class:'mute',style:'margin:0 0 10px',text:`Existing file on ${BR} → the file you are uploading · ${e.pct}% different (+${e.add} −${e.del} lines). Red lines are removed, green lines are added.`}),
+  el('div',{style:'max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:8px'},diffView(e.o,e.n)),
+  el('div',{class:'tf',style:'justify-content:flex-end;margin-top:14px'},el('button',{class:'btn p',type:'button',text:'Close',onclick:fin}))));
+ d.onclose=fin;d.showModal()}
 function renderInsp(){
  const b=$('#ib');b.replaceChildren();const n=ST.size;$('#nb').hidden=!n;$('#nb').textContent=n;if(UP)return renderUp(b);
  const paths=[...ST.keys()].sort();
@@ -1031,7 +1061,7 @@ function renderInsp(){
   exs=el('select',{'aria-label':'If a file already exists',onchange:e=>{P.exist=e.target.value;sp();renderInsp()}},...[['over','Overwrite same-named files'],['skip','Skip files that already exist'],['repl','Replace folder contents (deletes the rest)']].map(o=>el('option',{value:o[0],text:o[1]})));exs.value=P.exist;
  const exnote=el('p',{class:P.exist==='repl'?'err':'mute',style:'margin:6px 0 0;font-size:12.5px',text:P.exist==='repl'?(rts.includes('')?'Replace needs a folder. Drop onto a folder (or open one) instead of the repository root.':rts.length?`Replaces the contents of ${rts.join(', ')}. Files there that you are not uploading will be deleted (you will be asked to confirm).`:'Nothing to replace yet.'):P.exist==='skip'?'Files that already exist are left unchanged.':'Files with the same name are overwritten.'});
  const list=el('div',{class:'list',hidden:''});list.hidden=!n;
- for(const p of paths){const f=ST.get(p);list.append(el('div',{class:'it'},el('span',{text:p}),el('span',{class:'mute'},f?(zroot(p)!==null?'unpacks · ':'')+sz(f.size)+' ':'folder ',el('button',{class:'ib',style:'width:22px;height:22px;display:inline-grid',title:'Remove','aria-label':'Remove '+p,onclick:()=>{ST.delete(p);renderInsp();if(R&&!VF)renderMain()}},ic('x')))))}
+ XR.clear();let xn=0;for(const p of paths){const f=ST.get(p);const xs=el('div',{class:'mute',style:'font:12px/1.4 system-ui,-apple-system,sans-serif;margin-top:2px',hidden:''});XR.set(p,xs);xShow(p);if(f&&R&&zroot(p)===null&&xn++<40)XQ=XQ.then(()=>xProbe(p)).catch(()=>{});list.append(el('div',{class:'it'},el('span',{style:'min-width:0;overflow-wrap:anywhere'},el('span',{text:p}),xs),el('span',{class:'mute'},f?(zroot(p)!==null?'unpacks · ':'')+sz(f.size)+' ':'folder ',el('button',{class:'ib',style:'width:22px;height:22px;display:inline-grid',title:'Remove','aria-label':'Remove '+p,onclick:()=>{ST.delete(p);renderInsp();if(R&&!VF)renderMain()}},ic('x')))))}
  const up=el('button',{class:'btn p',disabled:off?'':null,onclick:upload},ic('up'),'Upload to GitHub');if(!off)up.removeAttribute('disabled');
  b.append(el('div',{class:'ph'},el('h2',{text:'Upload'}),el('span',{class:'cnt',text:n}),el('span',{class:'sp'}),el('button',{class:'ib',onclick:()=>document.body.classList.add('noinsp'),'aria-label':'Close upload panel'},ic('x'))),
   el('div',{class:'pb',style:'padding:6px 14px'},el('p',{class:'mute',style:'margin:0',text:R?`${R.name} on ${BR}`:'Choose a repository first.'}),
