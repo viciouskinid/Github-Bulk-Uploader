@@ -204,7 +204,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-20 08:45:00'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-20 09:05:00'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -860,9 +860,17 @@ function tickRuns(){
  if(!RUNS)return;
  const act=RUNS.find(r=>r.status!=='completed'),pr=RUNS.find(x=>/pages/i.test(x.name||''));
  const tip=r=>{const st=r&&r.status!=='completed'?runStart(r):0;return st?`${r.name||'Workflow'} ${r.status==='queued'?'queued for':'running for'} ${dur(Date.now()-st)}`:''};
- const d=$('#ci .dot'),e=$('#ci .el');
- if(d&&act){d.title=tip(act);if(e){const st=runStart(act);e.textContent=st?' · '+dur(Date.now()-st):''}}
- const pt=tip(pr);for(const x of $$('.sdot.run'))if(pt)x.title=pt}
+ const e=$('#ci .el');if(e&&act){const st=runStart(act);e.textContent=st?' · '+dur(Date.now()-st):''}
+ /* The tooltip is our own element whose text is rewritten in place, so it never flickers the way a changing title="" does. The empty title keeps the link's own tooltip from showing over it. */
+ for(const x of $$('.dot.run'))if(x.getAttribute('title')!=='')x.setAttribute('title','');
+ let t=$('#runtip');const h=document.querySelector('.dot.run:hover'),txt=h?tip(h.classList.contains('sdot')?pr:act):'';
+ if(!txt){if(t)t.hidden=true;return}
+ if(!t){t=el('div',{id:'runtip',style:'position:fixed;z-index:9999;pointer-events:none;background:var(--fg);color:var(--bg);padding:5px 10px;border-radius:8px;font-size:12px;box-shadow:var(--sh2);white-space:nowrap'});document.body.append(t)}
+ if(t.textContent!==txt)t.textContent=txt;
+ t.hidden=false;const r=h.getBoundingClientRect(),w=t.offsetWidth,th=t.offsetHeight;
+ t.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';
+ t.style.top=(r.bottom+8+th>innerHeight?r.top-8-th:r.bottom+8)+'px'}
+document.addEventListener('mouseover',e=>{if(e.target.closest&&e.target.closest('.dot.run'))tickRuns()});
 setInterval(tickRuns,1000);
 function updateCI(){
  const a=$('#ci');if(!a)return;if(!R||!RUNS||!RUNS.length){a.hidden=true;$$('.sdot').forEach(x=>x.className='dot sdot');return}
