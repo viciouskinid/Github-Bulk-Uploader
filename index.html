@@ -204,7 +204,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-20 10:10:00'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-20 10:35:00'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -1148,10 +1148,15 @@ function renderUp(b){
 const b64=f=>new Promise((a,b)=>{const r=new FileReader();r.onload=()=>a(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>b(r.error);r.readAsDataURL(f)});
 const EMPTY_SHA='e69de29bb2d1d6434b8b29ae775ad8c2e48c5391';
 async function gitSha(f){const b=new Uint8Array(await f.arrayBuffer()),h=new TextEncoder().encode(`blob ${b.length}\0`),u=new Uint8Array(h.length+b.length);u.set(h);u.set(b,h.length);return[...new Uint8Array(await crypto.subtle.digest('SHA-1',u))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* One blob upload. GitHub's API refuses very large request bodies (base64 adds a third) with a 422 well below the 100 MB file limit, so say which file and why instead of a generic retry message. */
+async function putBlob(path,file){
+ const c=file?await b64(file):'';
+ try{return await retry(()=>rpw('/git/blobs','POST',{content:c,encoding:'base64'}))}
+ catch(er){if(er.status===422&&/too large/i.test(er.message||'')){const m=new Error(`${path} (${((file&&file.size||0)/1048576).toFixed(1)} MB) is too large for GitHub's web API to accept. In practice the API refuses files well under the 100 MB limit. Remove it from this upload and push it from a local clone (git push) or with Git LFS. Nothing is changed until a commit completes, so your other files are unaffected.`);m.ff=true;m.status=422;throw m}throw er}}
 async function upload(){
   if(!R||!ST.size||busy)return;const MAXB=100*1024*1024,big=[...ST].filter(([p,f])=>f&&f.size>MAXB&&zroot(p)===null);
   if(big.length)return toast(`${big[0][0]} is ${(big[0][1].size/1048576).toFixed(1)} MB, over GitHub's 100 MB limit for a file. Remove it or use Git LFS.`,'err');
-  {const mid=[...ST].filter(([p,f])=>f&&f.size>5e7&&f.size<=MAXB&&zroot(p)===null);if(mid.length)toast(`${mid.length===1?mid[0][0]:mid.length+' files'} over 50 MB: GitHub accepts it but warns, and large files slow every clone.`)}
+  {const mid=[...ST].filter(([p,f])=>f&&f.size>5e7&&f.size<=MAXB&&zroot(p)===null);if(mid.length)toast(`${mid.length===1?mid[0][0]:mid.length+' files'} over 50 MB: GitHub may accept it but warns, the web API sometimes refuses it, and large files slow every clone.`)}
   let E=[...ST].sort((a,b)=>a[0].localeCompare(b[0])).map(([path,file])=>({path,file})),per=Math.max(1,+P.per||500),msg=($('#ib input')?.value||P.msg).trim()||P.msg;
   busy=true;clearTimeout(upT);UP={k:'run',p:0,t:'Preparing…'};document.body.classList.remove('noinsp');renderInsp();let done=0;let T=E.length,dels=[];const ref0=enc(BR);gateReset();
   try{
@@ -1187,13 +1192,13 @@ async function upload(){
     const tick=n=>{done+=n;prog(done/T*95,`Uploading ${done}/${T}${tag}`)};
     for(const e of ch){if(e.file&&e.file.size>0&&e.file.size<=1048576){const t=await textOf(e.file);if(t!==null){inl.push({path:e.path,content:t,file:e.file});continue}}bl.push(e)}
     let i=0;
-    await Promise.all(Array.from({length:Math.min(+P.par||4,bl.length)},async()=>{while(i<bl.length){const e=bl[i++],c=e.file?await b64(e.file):'';
-     const x=await retry(()=>rpw('/git/blobs','POST',{content:c,encoding:'base64'}));ent.push({path:e.path,mode:'100644',type:'blob',sha:x.sha});tick(1)}}));
+    await Promise.all(Array.from({length:Math.min(+P.par||4,bl.length)},async()=>{while(i<bl.length){const e=bl[i++];
+     const x=await putBlob(e.path,e.file);ent.push({path:e.path,mode:'100644',type:'blob',sha:x.sha});tick(1)}}));
     let bt=base.tree.sha;
     for(let q=0;q<inl.length;){
      let n0=0;const grp=[];while(q<inl.length&&grp.length<200&&(!grp.length||n0+inl[q].content.length<3e6)){n0+=inl[q].content.length;grp.push(inl[q++])}
      try{const r=await retry(()=>rpw('/git/trees','POST',{base_tree:bt,tree:grp.map(g=>({path:g.path,mode:'100644',type:'blob',content:g.content}))}),3,true);bt=r.sha}
-     catch(er){if(er.status!==422)throw er;for(const g of grp){const c=await b64(g.file),x=await retry(()=>rpw('/git/blobs','POST',{content:c,encoding:'base64'}));ent.push({path:g.path,mode:'100644',type:'blob',sha:x.sha})}}
+     catch(er){if(er.status!==422)throw er;for(const g of grp){const x=await putBlob(g.path,g.file);ent.push({path:g.path,mode:'100644',type:'blob',sha:x.sha})}}
      tick(grp.length)}
     if(b===0&&dels.length)ent.push(...dels);prog(95,'Creating commit'+tag);
     const nt=ent.length?await retry(()=>rpw('/git/trees','POST',{base_tree:bt,tree:ent}),6,true):{sha:bt},cm=await retry(()=>rpw('/git/commits','POST',{message:nb>1?`${msg} (${b+1}/${nb})`:msg,tree:nt.sha,parents:[parent]}),6,true);
