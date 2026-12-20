@@ -204,7 +204,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-20 09:40:00'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-20 10:10:00'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -1149,12 +1149,13 @@ const b64=f=>new Promise((a,b)=>{const r=new FileReader();r.onload=()=>a(r.resul
 const EMPTY_SHA='e69de29bb2d1d6434b8b29ae775ad8c2e48c5391';
 async function gitSha(f){const b=new Uint8Array(await f.arrayBuffer()),h=new TextEncoder().encode(`blob ${b.length}\0`),u=new Uint8Array(h.length+b.length);u.set(h);u.set(b,h.length);return[...new Uint8Array(await crypto.subtle.digest('SHA-1',u))].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function upload(){
-  if(!R||!ST.size||busy)return;const big=[...ST].filter(([p,f])=>f&&f.size>5e7&&zroot(p)===null);
-  if(big.length)return toast(`${big[0][0]} exceeds 50 MB. Remove it or use Git LFS.`,'err');
+  if(!R||!ST.size||busy)return;const MAXB=100*1024*1024,big=[...ST].filter(([p,f])=>f&&f.size>MAXB&&zroot(p)===null);
+  if(big.length)return toast(`${big[0][0]} is ${(big[0][1].size/1048576).toFixed(1)} MB, over GitHub's 100 MB limit for a file. Remove it or use Git LFS.`,'err');
+  {const mid=[...ST].filter(([p,f])=>f&&f.size>5e7&&f.size<=MAXB&&zroot(p)===null);if(mid.length)toast(`${mid.length===1?mid[0][0]:mid.length+' files'} over 50 MB: GitHub accepts it but warns, and large files slow every clone.`)}
   let E=[...ST].sort((a,b)=>a[0].localeCompare(b[0])).map(([path,file])=>({path,file})),per=Math.max(1,+P.per||500),msg=($('#ib input')?.value||P.msg).trim()||P.msg;
   busy=true;clearTimeout(upT);UP={k:'run',p:0,t:'Preparing…'};document.body.classList.remove('noinsp');renderInsp();let done=0;let T=E.length,dels=[];const ref0=enc(BR);gateReset();
   try{
-   if(E.some(e=>e.file&&ZC.get(e.path)&&ZC.get(e.path).mode==='unpack')){E=await expandZips(E,t=>prog(4,t));T=E.length;const bg=E.find(e=>e.file&&e.file.size>5e7);if(bg)throw new Error(`${bg.path} is over 50 MB, which GitHub does not accept. Remove it or use Git LFS.`)}
+   if(E.some(e=>e.file&&ZC.get(e.path)&&ZC.get(e.path).mode==='unpack')){E=await expandZips(E,t=>prog(4,t));T=E.length;const bg=E.find(e=>e.file&&e.file.size>100*1024*1024);if(bg)throw new Error(`${bg.path} is over GitHub's 100 MB limit for a file. Remove it or use Git LFS.`)}
    let ref;
    try{ref=await rp('/git/ref/heads/'+ref0)}
    catch(e){
