@@ -204,7 +204,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-20 10:35:00'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-20 11:05:00'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -1104,12 +1104,19 @@ function xCompare(p){const e=XI.get(xk(p));if(!e||e.s!=='diff')return;const d=$(
 /* "Delete other files": which repository folders are checked. A dropped folder is checked recursively; loose files check only the folder they land in. */
 function pruneScope(paths){const roots=effRoots(paths).filter(r=>r!==''),flat=new Set();for(const p of paths)if(!roots.some(r=>p.startsWith(r+'/')))flat.add(zdir(p));return{roots,flat}}
 const inScope=(sc,q)=>sc.roots.some(r=>q.startsWith(r+'/'))||sc.flat.has(zdir(q));
-function confirmDeletes(list,keepN){return new Promise(res=>{const d=$('#nr');let done=false;const fin=v=>{if(done)return;done=true;d.onclose=null;if(d.open)d.close();res(v)};
- d.replaceChildren(el('div',{style:'padding:20px;width:100%'},el('h2',{style:'margin:0 0 6px',text:`Delete ${list.length} other file${list.length===1?'':'s'}?`}),
-  el('p',{class:'mute',style:'margin:0 0 8px',text:`These are in the repository folders you are uploading to but are not in your upload. They are removed in the same commit. The ${keepN} file${keepN===1?'':'s'} you are uploading are never deleted, including any identical to what is already in the repository.`}),
-  el('div',{class:'list',style:'max-height:260px;overflow:auto;text-align:left'},...[...list].sort().map(q=>el('div',{class:'it'},el('span',{style:'overflow-wrap:anywhere',text:q})))),
-  el('div',{class:'tf',style:'justify-content:flex-end;margin-top:16px'},el('button',{class:'btn',type:'button',text:'Cancel upload',onclick:()=>fin(false)}),el('button',{class:'btn d',type:'button',text:`Delete ${list.length} and upload`,onclick:()=>fin(true)}))));
- d.onclose=()=>fin(false);d.showModal()})}
+function confirmDeletes(list,keepN){return new Promise(res=>{const d=$('#nr'),paths=[...list].sort(),sel=new Set(paths);let done=false;
+ const fin=v=>{if(done)return;done=true;d.onclose=null;if(d.open)d.close();res(v)};
+ const all=el('input',{type:'checkbox','aria-label':'Select all'}),cnt=el('span',{class:'mute'}),okb=el('button',{class:'btn d',type:'button',onclick:()=>fin([...sel])});
+ const rows=paths.map(q=>{const cb=el('input',{type:'checkbox'});cb.checked=true;cb.onchange=()=>{cb.checked?sel.add(q):sel.delete(q);sync()};return{q,cb,row:el('label',{class:'it',style:'display:flex;justify-content:flex-start;align-items:flex-start;gap:10px;cursor:pointer'},cb,el('span',{style:'overflow-wrap:anywhere',text:q}))}});
+ function sync(){const n=sel.size;all.checked=n===paths.length;all.indeterminate=n>0&&n<paths.length;cnt.textContent=`${n} of ${paths.length} selected`;okb.textContent=n?`Delete ${n} file${n===1?'':'s'}`:'Delete';okb.disabled=!n}
+ all.onchange=()=>{for(const r of rows){r.cb.checked=all.checked;all.checked?sel.add(r.q):sel.delete(r.q)}sync()};
+ d.replaceChildren(el('div',{style:'padding:20px;width:100%;box-sizing:border-box'},
+  el('h2',{style:'margin:0 0 6px',text:'Delete other files?'}),
+  el('p',{class:'mute',style:'margin:0 0 10px',text:`Your upload is finished. These files are in the folders you uploaded to but were not part of the upload. Tick the ones to delete. The ${keepN} file${keepN===1?'':'s'} you uploaded are never listed here, including any that matched what was already in the repository.`}),
+  el('div',{style:'display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-bottom:0;border-radius:var(--r) var(--r) 0 0;background:var(--hov)'},el('label',{style:'display:flex;align-items:center;gap:10px;cursor:pointer'},all,el('b',{text:'Select all'})),el('span',{style:'flex:1'}),cnt),
+  el('div',{class:'list',style:'max-height:min(50vh,320px);overflow:auto;border:1px solid var(--line);border-radius:0 0 var(--r) var(--r);text-align:left'},...rows.map(r=>r.row)),
+  el('div',{class:'tf',style:'justify-content:flex-end;margin-top:16px'},el('button',{class:'btn',type:'button',text:'Keep all files',onclick:()=>fin(null)}),okb)));
+ sync();d.onclose=()=>fin(null);d.showModal()})}
 function renderInsp(){
  if(P.exist==='repl'){P.exist='over';P.prune=true;sp()}
  const b=$('#ib');b.replaceChildren();const n=ST.size;$('#nb').hidden=!n;$('#nb').textContent=n;if(UP)return renderUp(b);
@@ -1121,7 +1128,7 @@ function renderInsp(){
  const pcb=el('input',{type:'checkbox','aria-label':'Also delete other files in the folders I am uploading to',onchange:e=>{P.prune=e.target.checked;sp();renderInsp()}});pcb.checked=!!P.prune;
  const psc=pruneScope(paths.filter(p=>ST.get(p))),pwhere=[...psc.roots.map(r=>r+'/ (everything inside)'),...[...psc.flat].map(d=>(d||'the repository root')+' (this folder only)')];
  const prune=el('div',{style:'margin-top:12px'},el('label',{style:'display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer'},pcb,el('span',{text:'Also delete other files in the folders I’m uploading to'})),
-  ...(P.prune?[el('p',{class:'mute',style:'margin:6px 0 0;font-size:12.5px',text:(pwhere.length?`Looks in: ${pwhere.join(', ')}. `:'Nothing staged yet. ')+'Files there that are not in your upload are deleted, but you see the full list and confirm first. Files you are uploading are never deleted, even when they are identical to the repository.'})]:[]));
+  ...(P.prune?[el('p',{class:'mute',style:'margin:6px 0 0;font-size:12.5px',text:(pwhere.length?`Looks in: ${pwhere.join(', ')}. `:'Nothing staged yet. ')+'After the upload finishes, the other files there are listed so you can choose which to delete. Files you are uploading are never offered, even when they are identical to the repository.'})]:[]));
  const list=el('div',{class:'list',hidden:''});list.hidden=!n;
  XR.clear();let xn=0;for(const p of paths){const f=ST.get(p);const xs=el('div',{class:'mute',style:'font:12px/1.4 system-ui,-apple-system,sans-serif;margin-top:2px',hidden:''});XR.set(p,xs);xShow(p);if(f&&R&&zroot(p)===null&&xn++<40)XQ=XQ.then(()=>xProbe(p)).catch(()=>{});list.append(el('div',{class:'it'},el('span',{style:'min-width:0;overflow-wrap:anywhere'},el('span',{text:p,title:'Double-click to rename',ondblclick:()=>renameStaged(p)}),xs),el('span',{class:'mute'},f?(zroot(p)!==null?'unpacks · ':'')+sz(f.size)+' ':'folder ',el('button',{class:'ib',style:'width:22px;height:22px;display:inline-grid',title:'Rename before upload','aria-label':'Rename '+p,onclick:()=>renameStaged(p)},ic('edit')),el('button',{class:'ib',style:'width:22px;height:22px;display:inline-grid',title:'Remove','aria-label':'Remove '+p,onclick:()=>{ST.delete(p);renderInsp();if(R&&!VF)renderMain()}},ic('x')))))}
  const up=el('button',{class:'btn p',disabled:off?'':null,onclick:upload},ic('up'),'Upload to GitHub');if(!off)up.removeAttribute('disabled');
@@ -1176,15 +1183,12 @@ async function upload(){
     if(tr.truncated){if(P.exist!=='over')throw new Error('GitHub could not list every file in this repository, so it cannot compare. Switch to "Overwrite".')}
     else ex=new Map(tr.tree.filter(x=>x.type==='blob').map(x=>[x.path,x]))}
    const kp=new Set(E.map(e=>e.path)),scopeP=E.map(e=>e.path);
-   if(P.exist==='skip'){const sk=E.filter(e=>ex.has(e.path)).map(e=>e.path);E=E.filter(e=>!ex.has(e.path));sameList.push(...sk);T=E.length+done;if(!E.length&&!done){ST.clear();RT.clear();UP={k:'same',list:sameList,mode:'skip',repo:R.name,br:BR};prog(0,'');return}}
+   if(P.exist==='skip'){const sk=E.filter(e=>ex.has(e.path)).map(e=>e.path);E=E.filter(e=>!ex.has(e.path));sameList.push(...sk);T=E.length+done;if(!E.length&&!done&&!P.prune){ST.clear();RT.clear();UP={k:'same',list:sameList,mode:'skip',repo:R.name,br:BR};prog(0,'');return}}
 
-   if(P.prune){if(!ex)throw new Error('GitHub could not list every file in this repository, so the other files cannot be found. Turn off “Also delete other files” and try again.');
-    const sc=pruneScope(scopeP);
-    dels=[...ex.values()].filter(x=>inScope(sc,x.path)&&!kp.has(x.path)).map(x=>({path:x.path,mode:x.mode,type:'blob',sha:null}));
-    if(dels.length&&!await confirmDeletes(dels.map(x=>x.path),scopeP.length)){UP=null;prog(0,'');return}}
+   if(P.prune&&!ex)throw new Error('GitHub could not list every file in this repository, so the other files cannot be found. Turn off “Also delete other files” and try again.');
    if(ex){prog(3,'Checking for identical files…');const keepE=[];for(const e of E){const x=ex.get(e.path),n=e.file?e.file.size:0;if(x&&x.size===n&&(n===0?x.sha===EMPTY_SHA:await gitSha(e.file)===x.sha)){sameList.push(e.path);continue}keepE.push(e)}E=keepE;same=sameList.length;T=E.length+done}
-   if(!E.length&&!done&&!dels.length){ST.clear();RT.clear();UP={k:'same',list:sameList,mode:P.exist,repo:R.name,br:BR};prog(0,'');return}
-   const nb=Math.max(Math.ceil(E.length/per),dels.length?1:0);
+   if(!E.length&&!done&&!P.prune){ST.clear();RT.clear();UP={k:'same',list:sameList,mode:P.exist,repo:R.name,br:BR};prog(0,'');return}
+   const nb=Math.ceil(E.length/per);
    for(let b=0;b<nb;b++){
     const d0=done;
     for(let at=0;;at++){try{
@@ -1200,11 +1204,24 @@ async function upload(){
      try{const r=await retry(()=>rpw('/git/trees','POST',{base_tree:bt,tree:grp.map(g=>({path:g.path,mode:'100644',type:'blob',content:g.content}))}),3,true);bt=r.sha}
      catch(er){if(er.status!==422)throw er;for(const g of grp){const x=await putBlob(g.path,g.file);ent.push({path:g.path,mode:'100644',type:'blob',sha:x.sha})}}
      tick(grp.length)}
-    if(b===0&&dels.length)ent.push(...dels);prog(95,'Creating commit'+tag);
+    prog(95,'Creating commit'+tag);
     const nt=ent.length?await retry(()=>rpw('/git/trees','POST',{base_tree:bt,tree:ent}),6,true):{sha:bt},cm=await retry(()=>rpw('/git/commits','POST',{message:nb>1?`${msg} (${b+1}/${nb})`:msg,tree:nt.sha,parents:[parent]}),6,true);
     await retry(()=>rpw('/git/refs/heads/'+ref0,'PATCH',{sha:cm.sha,force:false}));parent=cm.sha;break}
     catch(e){if(at===0&&e.ff){done=d0;prog(done/T*95,'The branch changed on GitHub. Retrying on top of the latest commit…');const r2=await retry(()=>rp('/git/ref/heads/'+ref0));parent=r2.object.sha;continue}throw e}}}
-   prog(100,'Done');toast(`Uploaded ${T} item(s) to ${R.full_name}@${BR}${dels.length?` and removed ${dels.length}`:''}${same?` (${same} identical skipped)`:''}`);ST.clear();RT.clear();MSG=null;UP={k:'done',n:T,list:sameList,mode:P.exist,del:dels.length,sha:parent,repo:R.name,full:R.full_name,br:BR};renderInsp();clearTimeout(upT);if(!sameList.length)upT=setTimeout(()=>{if(UP&&UP.k==='done')closeUp()},2200);loadDir();kick(parent)}
+   let deleted=0;
+   if(P.prune){try{
+    prog(97,'Looking for other files to delete…');
+    const pc=await retry(()=>rp('/git/commits/'+parent)),pt=await retry(()=>rp('/git/trees/'+pc.tree.sha+'?recursive=1'));
+    if(pt.truncated)throw new Error('GitHub could not list every file in this repository.');
+    const sc=pruneScope(scopeP),cand=new Map(pt.tree.filter(x=>x.type==='blob'&&inScope(sc,x.path)&&!kp.has(x.path)).map(x=>[x.path,x]));
+    if(cand.size){const pick=await confirmDeletes([...cand.keys()],scopeP.length);
+     if(pick&&pick.length){prog(98,`Deleting ${pick.length} file${pick.length===1?'':'s'}…`);
+      const nt=await retry(()=>rpw('/git/trees','POST',{base_tree:pc.tree.sha,tree:pick.map(p=>({path:p,mode:cand.get(p).mode,type:'blob',sha:null}))}),6,true),
+       cm=await retry(()=>rpw('/git/commits','POST',{message:`${msg} (remove ${pick.length} other file${pick.length===1?'':'s'})`,tree:nt.sha,parents:[parent]}),6,true);
+      await retry(()=>rpw('/git/refs/heads/'+ref0,'PATCH',{sha:cm.sha,force:false}));parent=cm.sha;deleted=pick.length}}
+   }catch(er){toast('Your files were uploaded, but removing the other files failed: '+er.message,'err')}}
+   if(!E.length&&!done&&!deleted){ST.clear();RT.clear();UP={k:'same',list:sameList,mode:P.exist,repo:R.name,br:BR};prog(0,'');return}
+   prog(100,'Done');toast(`Uploaded ${T} item(s) to ${R.full_name}@${BR}${deleted?` and removed ${deleted}`:''}${same?` (${same} identical skipped)`:''}`);ST.clear();RT.clear();MSG=null;UP={k:'done',n:T,list:sameList,mode:P.exist,del:deleted,sha:parent,repo:R.name,full:R.full_name,br:BR};renderInsp();clearTimeout(upT);if(!sameList.length)upT=setTimeout(()=>{if(UP&&UP.k==='done')closeUp()},2200);loadDir();kick(parent)}
   catch(e){prog(0,'');UP={k:'err',msg:e.message+(e.status===422&&!e.ff?' GitHub kept refusing the data, even after retries. The files already sent are safe, so try again in a minute (or lower “Files per commit” in Settings).':''),sent:done,total:T};document.body.classList.remove('noinsp');toast('Upload stopped: '+e.message,'err')}
   finally{busy=false;renderInsp()}}
 function setStat(){updateCI();$('#sbl').textContent=A?`${A.login}${R?` · ${R.name}@${BR}${PATH?'/'+PATH:''}`:''}`:'No account'}
