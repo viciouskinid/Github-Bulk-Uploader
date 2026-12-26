@@ -143,6 +143,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 .list{border-radius:10px}.list .it{font:12.5px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;padding:6px 10px}
 .pf{background:var(--surf);box-shadow:0 -10px 14px -14px color-mix(in srgb,var(--fg) 40%,transparent)}
 .pf .btn.p{padding:9px 18px}
+#rcf{display:flex;gap:10px;align-items:center;justify-content:space-between}#rcf[hidden]{display:none}#rct{font-size:12.5px}
 .prog{height:6px}.prog div{border-radius:6px}
 .toast{border-radius:99px;padding:9px 18px;box-shadow:var(--sh2)}
 @media(prefers-reduced-motion:no-preference){.toast{animation:tin .22s ease-out}@keyframes tin{from{opacity:0;transform:translateY(10px)}}}
@@ -182,7 +183,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <aside id="side"><div class="pn" id="vRepo">
 <div class="ph"><h2>Repositories</h2><span class="cnt" id="rc">0</span><span class="sp"></span><button class="ib" id="rn" aria-label="New repository" title="New repository"></button><button class="ib" id="rr" aria-label="Refresh repositories" title="Refresh"></button></div>
 <div style="padding:4px 14px 8px;display:flex;gap:6px"><input id="q" type="search" placeholder="Filter repositories" aria-label="Filter repositories"><select id="rs" aria-label="Sort repositories" title="Sort repositories" style="width:auto;flex:none"><option value="date">Date</option><option value="name">Name</option></select></div>
-<div class="pb" id="rl"></div><div class="pf" id="af" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div><div class="pn" id="vAcct" hidden><div class="ph"><h2>Accounts</h2><span class="cnt" id="ac">0</span></div><div class="pb" id="al"></div></div><div class="pn" id="vRecent" hidden><div class="ph"><h2>Recent</h2><span class="cnt" id="rcn">0</span></div><div class="pb" id="rcl"></div></div></aside>
+<div class="pb" id="rl"></div><div class="pf" id="af" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div><div class="pn" id="vAcct" hidden><div class="ph"><h2>Accounts</h2><span class="cnt" id="ac">0</span></div><div class="pb" id="al"></div></div><div class="pn" id="vRecent" hidden><div class="ph"><h2>Recent</h2><span class="cnt" id="rcn">0</span></div><div class="pb" id="rcl"></div><div class="pf" id="rcf" hidden><span class="mute" id="rct">Your last 8 repositories are remembered on this device.</span><button class="btn" id="rcc" type="button">Clear recent</button></div></div></aside>
 <div class="rz" id="rzS" role="separator" aria-orientation="vertical" aria-label="Resize repositories panel" tabindex="0"></div>
 <main id="main"></main>
 <div class="rz" id="rzI" role="separator" aria-orientation="vertical" aria-label="Resize upload panel" tabindex="0"></div>
@@ -204,7 +205,7 @@ input:focus-visible,select:focus-visible{outline:0;border-color:var(--ac);box-sh
 <script>
 /* BUILD STAMP: on EVERY code change set BUILD_STAMP to the current local time (YYYY-MM-DD HH:MM:SS).
    If no clock is available set BUILD_STAMP = 'unknown' and increment BUILD_VERSION; with a clock set BUILD_VERSION = null. */
-const BUILD_STAMP   = '2026-12-20 11:05:00'; // BUILD_STAMP
+const BUILD_STAMP   = '2026-12-26 13:40:00'; // BUILD_STAMP
 const BUILD_VERSION = null;         // BUILD_VERSION
 const BUILD_NOTE    = 'AI had no clock access — version bumped.';
 /* Fills `el` with the stamp (from the constants only). If this browser has not loaded this exact build before
@@ -249,7 +250,7 @@ const sz=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixe
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
 
 /* ---------- storage ---------- */
-const D={mode:'system',theme:'Classic Light',accent:'',density:'comfortable',radius:'rounded',fs:'14',motion:'system',keep:'.gitkeep',lockMin:'15',exist:'over',rsort:'date',fsort:'name',viewMax:'1048576',wrap:false,per:500,par:4,junk:true,msg:'Add files via Bulk Push',acct:'',sideW:320,inspW:380,side:true};
+const D={mode:'system',theme:'Classic Light',accent:'',density:'comfortable',radius:'rounded',fs:'14',motion:'system',keep:'.gitkeep',lockMin:'15',exist:'over',rsort:'date',fsort:'name',viewMax:'1048576',wrap:false,per:500,par:4,smax:300,junk:true,msg:'Add files via Bulk Push',acct:'',sideW:320,inspW:380,side:true};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{toast('Browser storage is unavailable, so changes will not persist.','err')}};
 let P={...D,...load('ghu.prefs',{})},ACCTS=load('ghu.tokens',[]);
@@ -478,8 +479,8 @@ function openFromAll(a,r,p){if(!A||A.login!==a.login)selectAcct(a.login,RA.get(a
 /* File and folder search. It reads each repository's git tree, so it is always current and finds folder names such as
    "build-timestamp". GitHub's code-search index lags behind pushes, skips new or small repos and never matches folders. */
 const TRC=new Map();let FSN=0;
-function repoTree(a,r){
- const br=r.default_branch||'main',k=a.login+'|'+r.full_name+'|'+br+'|'+(r.pushed_at||''),h=TRC.get(k);if(h)return h;
+function repoTree(a,r,br0){
+ const br=br0||r.default_branch||'main',k=a.login+'|'+r.full_name+'|'+br+'|'+(br0?Math.floor(Date.now()/30000):(r.pushed_at||'')),h=TRC.get(k);if(h)return h;
  const p=api(`/repos/${r.full_name}/git/trees/${encodeURIComponent(br)}?recursive=1`,{token:a.token}).then(t=>({list:t.tree||[],trunc:!!t.truncated})).catch(e=>{TRC.delete(k);if(e.status===409||e.status===404)return{list:[],trunc:false};throw e});
  TRC.set(k,p);return p}
 async function searchFiles(term){
@@ -498,7 +499,7 @@ async function searchFiles(term){
   if(my!==FSN)return;FR.done++;if(FR.done%5===0)renderRepos()}};
  await Promise.all(Array.from({length:Math.min(6,scope.length)},worker));if(my!==FSN)return;
  out.sort((x,y)=>(y.dir-x.dir)||x.name.localeCompare(y.name)||x.repo.localeCompare(y.repo));
- FR={q:term,busy:false,items:out.slice(0,200),more:Math.max(0,out.length-200),trunc,err:[...errs].slice(0,3).join(' · ')};renderRepos()}
+ FR={q:term,busy:false,items:out.slice(0,smax()),more:Math.max(0,out.length-smax()),trunc,err:[...errs].slice(0,3).join(' · ')};renderRepos()}
 function fileHits(L){
  if(!FR)return;
  L.append(el('div',{class:'rg',style:'padding:10px 8px 4px',text:`Files and folders matching “${FR.q}”`}));
@@ -506,9 +507,48 @@ function fileHits(L){
  if(FR.err)L.append(el('p',{class:'err',style:'padding:4px 8px',text:FR.err}));
  if(!FR.items.length&&!FR.err)L.append(el('p',{class:'mute',style:'padding:4px 8px',text:'Nothing found.'}));
  for(const it of FR.items)L.append(el('button',{class:'row',onclick:()=>jumpToFile(it)},ic(it.dir?'folder':'file'),el('span',{class:'n',text:it.name,title:it.repo+'/'+it.path}),el('small',{text:isAll()?it.repo:it.repo.split('/')[1]})));
- if(FR.more>0)L.append(el('p',{class:'mute',style:'padding:4px 8px',text:`${FR.more} more not shown. Type more of the name to narrow it down.`}));
+ if(FR.more>0)L.append(el('p',{class:'mute',style:'padding:4px 8px',text:`${FR.more} more not shown. Type more of the name to narrow it down, or raise “Maximum search results” in Settings.`}));
  if(FR.trunc)L.append(el('p',{class:'mute',style:'padding:4px 8px',text:`${FR.trunc} very large repositor${FR.trunc>1?'ies were':'y was'} only partly searched (GitHub cuts off its file list).`}))}
+/* Search as you type: files and folders of the open repository, shown in the main window. Enter still searches every repository (sidebar). */
+var MS=null,MSN=0,QT=0;
+function searchHere(term){
+ term=(term||'').trim().slice(0,80);
+ if(!term||!R||!A||LOCKED){if(MS){MS=null;MSN++;renderMain()}return}
+ const my=++MSN,words=term.toLowerCase().split(/\s+/).filter(Boolean),usePath=term.includes('/'),r=R,a=A;
+ MS={q:term,busy:true,items:[],more:0,trunc:false,err:''};renderMain();
+ repoTree(a,r,BR).then(t=>{if(my!==MSN)return;const out=[];
+  for(const e of t.list){if(e.type!=='blob'&&e.type!=='tree')continue;const name=e.path.split('/').pop(),sx=(usePath?e.path:name).toLowerCase();if(words.every(w=>sx.includes(w)))out.push({path:e.path,name,dir:e.type==='tree'})}
+  out.sort((x,y)=>(y.dir-x.dir)||x.name.localeCompare(y.name)||x.path.localeCompare(y.path));
+  MS={q:term,busy:false,items:out.slice(0,smax()),more:Math.max(0,out.length-smax()),trunc:t.trunc,err:''};renderMain()})
+ .catch(e=>{if(my!==MSN)return;MS={q:term,busy:false,items:[],more:0,trunc:false,err:e.message};renderMain()})}
+async function openHit(it){
+ MS=null;MSN++;
+ if(it.dir){go(it.path);return}
+ go(zdir(it.path));const my=R;
+ try{const f=await rp('/contents/'+enc(it.path)+'?ref='+encodeURIComponent(BR));if(R===my&&!Array.isArray(f))openFile(f)}catch(e){toast('Could not open the file: '+e.message,'err')}}
+const smax=()=>Math.min(5000,Math.max(10,Math.round(+P.smax)||300));
+var FRSHOWN=false;
+/* The sidebar lists matching repositories only. File and folder matches live in the main window, so keep it in step with the search state. */
+function mainSearchSync(){const on=!!FR;if(on||FRSHOWN){FRSHOWN=on;if(!VF)renderMain()}}
+function renderSearchMain(){
+ const close=()=>{MS=null;MSN++;FR=null;FRSHOWN=false;FSN++;$('#q').value='';renderRepos();renderMain()};
+ const cur=R&&MS,n=cur?MS:FR,busy=n&&n.busy;
+ main.append(el('div',{class:'bar'},el('strong',{text:cur?`Files in ${R.name}`:'Files in all repositories'}),
+  el('small',{class:'mute',text:busy?'Searching…':`${n.items.length}${n.more?'+':''} match${n.items.length===1&&!n.more?'':'es'} for “${n.q}”`}),
+  el('span',{class:'sp'}),el('button',{class:'btn',type:'button',text:'Close search',onclick:close})));
+ const L=el('div',{style:'padding:6px 8px'});
+ if(cur){
+  if(MS.err)L.append(el('p',{class:'err',style:'padding:8px',text:MS.err}));
+  else if(!MS.busy&&!MS.items.length)L.append(el('p',{class:'mute',style:'padding:8px',text:'No files or folders in this repository match.'}));
+  for(const it of MS.items)L.append(el('button',{class:'row',type:'button',onclick:()=>openHit(it)},ic(it.dir?'folder':'file'),el('span',{class:'n',text:it.name,title:it.path}),el('small',{text:zdir(it.path)||'/'})));
+  if(MS.more)L.append(el('p',{class:'mute',style:'padding:8px',text:`${MS.more} more not shown. Type more of the name to narrow it down, or raise “Maximum search results” in Settings.`}));
+  if(MS.trunc)L.append(el('p',{class:'mute',style:'padding:8px',text:'This repository is very large, so GitHub returned only part of its file list.'}));
+  if(!FR)L.append(el('p',{class:'mute',style:'padding:8px',text:'Press Enter to search every repository too.'}))}
+ else if(!FR)L.append(el('p',{class:'mute',style:'padding:8px',text:'Open a repository to search its files as you type, or press Enter to search all repositories.'}));
+ fileHits(L);
+ main.append(L)}
 async function jumpToFile(it){
+ FR=null;FRSHOWN=false;FSN++;
  const a=ACCTS.find(x=>x.login===it.a),r=a&&((RA.get(a.login)||[]).find(x=>x.full_name===it.repo)||(A&&A.login===a.login?REPOS.find(x=>x.full_name===it.repo):null));
  if(!r)return toast('That repository is not in the list.','err');
  if(it.dir){openFromAll(a,r,it.path);return}
@@ -525,36 +565,38 @@ function renderAll(msg){
  const all=ACCTS.flatMap(a=>(RA.get(a.login)||[]).map(r=>({a,r}))).sort(rcmp),rs=all.filter(x=>x.r.name.toLowerCase().includes(f));
  $('#rc').textContent=all.length;$('#rc').title=rs.length+' shown';
  L.append(el('p',{class:'mute',style:'padding:2px 8px 6px;margin:0;font-size:12.5px',text:'Press Enter to search file and folder names in every account.'}));
- if(!rs.length&&!FR)L.append(el('p',{class:'mute',style:'padding:8px',text:'No repository matches that filter.'}));
+ if(!rs.length)L.append(el('p',{class:'mute',style:'padding:8px',text:'No repository matches that filter.'}));
  for(const x of rs)L.append(repoRow(x.r,x.a,true));
- fileHits(L)}
-function selectAcct(l,repos){A=ACCTS.find(a=>a.login===l);if(!A)return;P.acct=l;sp();R=null;ST.clear();PATH='';DIR=null;buildAcct();if(repos){REPOS=repos;renderRepos()}else loadRepos();renderMain();renderInsp();setStat()}
+ mainSearchSync()}
+function selectAcct(l,repos){A=ACCTS.find(a=>a.login===l);if(!A)return;MS=null;MSN++;FR=null;FRSHOWN=false;FSN++;P.acct=l;sp();R=null;ST.clear();PATH='';DIR=null;buildAcct();if(repos){REPOS=repos;renderRepos()}else loadRepos();renderMain();renderInsp();setStat()}
 async function loadRepos(){
  REPOS=[];renderRepos('Loading repositories…');
  try{for(let p=1;p<=10;p++){const r=await api(`/user/repos?per_page=100&page=${p}&sort=pushed&affiliation=owner,collaborator,organization_member`);REPOS.push(...r);if(r.length<100)break}renderRepos()}
  catch(e){renderRepos();toast('Could not list repositories: '+e.message,'err')}}
 function renderRepos(msg){
-  $('#vRepo .ph h2').textContent=isAll()?'All repositories':'Repositories';$('#q').placeholder='Filter repos · Enter searches files';if(isAll()&&!LOCKED)return renderAll(msg);
+  $('#vRepo .ph h2').textContent=isAll()?'All repositories':'Repositories';$('#q').placeholder=R?'Filter repos · search files in '+R.name:'Filter repos · Enter searches files';if(isAll()&&!LOCKED)return renderAll(msg);
  if(LOCKED){const L=$('#rl');L.replaceChildren(el('div',{style:'padding:10px'},el('p',{class:'mute',text:'Your tokens are locked.'}),el('button',{class:'btn p',text:'Unlock',onclick:()=>showLock('locked')})));$('#rc').textContent=0;return}
  const f=$('#q').value.toLowerCase(),L=$('#rl');L.replaceChildren();
  if(!ACCTS.length){L.append(el('div',{style:'padding:8px'},el('p',{text:'Add a GitHub token to list your repositories.'}),tokenForm()));$('#rc').textContent=0;return}
  if(msg){L.append(el('p',{class:'mute',style:'padding:8px',text:msg}));return}
  const rs=REPOS.filter(r=>r.name.toLowerCase().includes(f)).sort((x,y)=>rcmp({r:x},{r:y}));$('#rc').textContent=REPOS.length;$('#rc').title=rs.length+' shown';
  if(REPOS.length)L.append(el('p',{class:'mute',style:'padding:2px 8px 6px;margin:0;font-size:12.5px',text:'Press Enter to search file and folder names in these repositories.'}));
- if(!rs.length&&!FR)L.append(el('p',{class:'mute',style:'padding:8px',text:REPOS.length?'No repository matches that filter.':'No repositories found.'}));
+ if(!rs.length)L.append(el('p',{class:'mute',style:'padding:8px',text:REPOS.length?'No repository matches that filter.':'No repositories found.'}));
  for(const r of rs)L.append(repoRow(r,A,false));
- fileHits(L)}
-$('#q').oninput=()=>{if(!$('#q').value)FR=null;renderRepos()};$('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchFiles($('#q').value)}};$('#rs').value=P.rsort;$('#rs').onchange=e=>{P.rsort=e.target.value;sp();renderRepos()};$('#rr').onclick=()=>{if(isAll())loadAll(true);else if(A)loadRepos()};
+ mainSearchSync()}
+$('#q').oninput=()=>{if(!$('#q').value)FR=null;renderRepos();clearTimeout(QT);QT=setTimeout(()=>searchHere($('#q').value),300)};$('#q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchFiles($('#q').value)}};$('#rs').value=P.rsort;$('#rs').onchange=e=>{P.rsort=e.target.value;sp();renderRepos()};$('#rr').onclick=()=>{if(isAll())loadAll(true);else if(A)loadRepos()};
 /* After opening a repo from Recent: switch to the Repositories tab, clear any filter and scroll the repo into view. */
 function showInRepos(){VIEW='repo';if(FR||$('#q').value){FR=null;$('#q').value=''}renderRepos();syncRail();
  const go=()=>{const b=$('#rl button.row.on');if(b)b.scrollIntoView({block:'center'})};setTimeout(go,0);setTimeout(go,500)}
+const snapRepo=r=>({id:r.id,name:r.name,full_name:r.full_name,private:r.private,fork:r.fork,archived:r.archived,description:r.description,pushed_at:r.pushed_at,updated_at:r.updated_at,default_branch:r.default_branch,permissions:r.permissions,has_pages:r.has_pages,owner:r.owner&&{login:r.owner.login},html_url:r.html_url,language:r.language,visibility:r.visibility,size:r.size});
 function renderRecent(){const L=$('#rcl');if(!L)return;
- const rec=(P.recent||[]).map(x=>typeof x==='string'?{a:P.acct,n:x}:x).map(x=>{const a=ACCTS.find(q=>q.login===x.a),r=a&&(A&&A.login===a.login?REPOS:RA.get(a.login)||[]).find(y=>y.full_name===x.n);return r?{a,r}:null}).filter(Boolean);
- $('#rcn').textContent=rec.length;
+ const rec=(P.recent||[]).map(x=>typeof x==='string'?{a:P.acct,n:x}:x).map(x=>{const a=ACCTS.find(q=>q.login===x.a);if(!a)return null;const live=(A&&A.login===a.login?REPOS:RA.get(a.login)||[]).find(y=>y.full_name===x.n),r=live||x.r;return r?{a,r}:null}).filter(Boolean);
+ $('#rcn').textContent=rec.length;$('#rcf').hidden=!rec.length;
  L.replaceChildren(...(rec.length?rec.map(x=>{const w=repoRow(x.r,x.a,ACCTS.length>1);w.addEventListener('click',e=>{if(!e.target.closest('button.row'))return;showInRepos()});return w}):[el('p',{class:'mute',style:'padding:8px',text:'Repositories you open will appear here.'})]))}
 function openRepo(r,p0='',b0=''){
+ MS=null;MSN++;FR=null;FRSHOWN=false;FSN++;
  if(ST.size)toast(`Cleared ${ST.size} staged item(s) when switching repository.`);ST.clear();
- P.recent=[{a:A.login,n:r.full_name},...(P.recent||[]).map(x=>typeof x==='string'?{a:A.login,n:x}:x).filter(x=>!(x.a===A.login&&x.n===r.full_name))].slice(0,8);sp();R=r;BR=b0||r.default_branch||'main';PATH=p0;VF=null;SEL.clear();vctl?.abort();clearTimeout(pollT);RUNS=null;PG=null;PEND=null;WATCH=0;pollRuns();if(r.has_pages)api('/repos/'+r.full_name+'/pages').then(x=>{if(R===r){PG=x;if(!VF)renderMain()}}).catch(()=>{});BRS=[BR];renderRepos();renderRecent();renderInsp();loadDir();setStat();
+ P.recent=[{a:A.login,n:r.full_name,r:snapRepo(r)},...(P.recent||[]).map(x=>typeof x==='string'?{a:A.login,n:x}:x).filter(x=>!(x.a===A.login&&x.n===r.full_name))].slice(0,8);sp();R=r;BR=b0||r.default_branch||'main';PATH=p0;VF=null;SEL.clear();vctl?.abort();clearTimeout(pollT);RUNS=null;PG=null;PEND=null;WATCH=0;pollRuns();if(r.has_pages)api('/repos/'+r.full_name+'/pages').then(x=>{if(R===r){PG=x;if(!VF)renderMain()}}).catch(()=>{});BRS=[BR];renderRepos();renderRecent();renderInsp();loadDir();setStat();
  rp('/branches?per_page=100').then(b=>{BRS=b.map(x=>x.name);if(!BRS.includes(BR))BRS.unshift(BR);renderMain()}).catch(()=>{});
  if(innerWidth<=700){document.body.classList.add('noside');syncRail()}}
 async function loadDir(){
@@ -563,12 +605,13 @@ async function loadDir(){
  catch(e){d0=[];if(e.status!==404)toast('Could not read folder: '+e.message,'err')}
  if(R!==r0||PATH!==p0||BR!==b0)return;DIR=d0;SEL=new Set([...SEL].filter(p=>d0.some(f=>f.path===p)));
  renderMain();setStat();if(DIR.length)loadDates(DIR)}
-function go(p){VF=null;PATH=p;SEL.clear();loadDir()}
+function go(p){VF=null;MS=null;MSN++;FR=null;FRSHOWN=false;FSN++;PATH=p;SEL.clear();loadDir()}
 
 /* ---------- main ---------- */
 const main=$('#main');
 function renderMain(){
  syncHash();main.replaceChildren();if(R)main.setAttribute('data-drop','Drop to upload into '+(PATH||R.name+' (repository root)'));if(R&&VF)return renderViewer();
+ if((R&&MS)||FR)return renderSearchMain();
  if(!R){const st=(d,t,b)=>el('div',{class:'step'+(d?' done':'')},el('span',{class:'k'},d?ic('check'):''),el('span',{},t),...(b?[el('span',{class:'sp'}),b]:[]));
   main.append(el('div',{class:'card'},el('h2',{text:'Push many files in one commit'}),el('p',{class:'mute',text:'Upload past the 100-file web limit and keep empty folders with a placeholder file.'}),
   st(ACCTS.length,'Save a GitHub token',ACCTS.length?null:el('button',{class:'btn',text:'Add token',onclick:()=>setView('acct')})),
@@ -1060,10 +1103,10 @@ function renderViewer(){
   main.append(el('div',{class:'bar'},...fileNav(f),cm,wrap,fb,el('button',{class:'btn',text:'Cancel',onclick:()=>{if(dirty()&&!confirm('Discard your unsaved changes?'))return;VF.edit=false;renderViewer()}}),sv),
    el('div',{class:'mute',style:'padding:6px 16px;border-bottom:1px solid var(--line)',text:`Editing ${f.path}. Saving makes a commit on ${BR}.`}),ta);ta.focus();return}
  const canW=!(R.permissions&&R.permissions.push===false);
- const items=[{t:'File history',ic:'clock',fn:openHistory},{sep:1},{t:'Copy raw path',ic:'copy',fn:()=>copy(rawUrl(f),'Raw file path copied')},{t:'Copy repo path',ic:'link',fn:()=>copy(f.path,'Repo path copied')},{t:'Open on GitHub',ic:'ext',fn:()=>openTab(ghUrl('blob',f.path))},...(canW?[{sep:1},{t:'Rename',ic:'rename',fn:()=>renamePath(f)},{t:'Delete',ic:'trash',danger:1,fn:()=>deletePath(f)}]:[])];
+ const items=[{t:'File history',ic:'clock',fn:openHistory},{sep:1},{t:'Copy raw path',ic:'copy',fn:()=>copy(rawUrl(f),'Raw file path copied')},{t:'Copy repo path',ic:'copy',fn:()=>copy(f.path,'Repo path copied')},{t:'Open on GitHub',ic:'ext',fn:()=>openTab(ghUrl('blob',f.path))},...(canW?[{sep:1},{t:'Rename',ic:'rename',fn:()=>renamePath(f)},{t:'Delete',ic:'trash',danger:1,fn:()=>deletePath(f)}]:[])];
  const mb=el('button',{class:'ib',type:'button',title:'More actions','aria-label':'More actions','aria-haspopup':'menu',onclick:e=>{const r=e.currentTarget.getBoundingClientRect();showMenu(Math.max(4,r.right-210),r.bottom+4,items,e.currentTarget)}},ic('dots'));
  const vbar=el('div',{class:'bar'},...fileNav(f),el('small',{class:'mute',text:sz(f.size||0)}),el('span',{class:'sp'}),
-  ...(k==='text'?[...(VF.why?[]:[tb('edit','Edit',{cls:'btn p',onclick:()=>{VF.edit=true;VF.cm='Update '+f.name;renderViewer()}})]),tb('clip','Copy text',{onclick:()=>copy(VF.crlf?VF.text.replace(/\n/g,'\r\n'):VF.text,'Text copied')})]:[]),
+  ...(k==='text'?[...(VF.why?[]:[tb('edit','Edit',{cls:'btn p',onclick:()=>{VF.edit=true;VF.cm='Update '+f.name;renderViewer()}})]),tb('copy','Copy text',{onclick:()=>copy(VF.crlf?VF.text.replace(/\n/g,'\r\n'):VF.text,'Text copied')})]:[]),
   tb('down','Download',{onclick:()=>downloadItem(f)}),mb);main.append(vbar);fitBar(vbar);
  if(k==='text'){const n=[VF.note,VF.why&&'Read-only: '+VF.why+'.'].filter(Boolean).join(' ');main.append(el('div',{class:'vstrip'},el('span',{text:f.path+(n?' · '+n:''),title:n||f.path}),el('button',{class:'btn',type:'button',title:'View earlier versions of this file',onclick:openHistory},ic('clock'),'History'),wrap));main.append(el('pre',{class:'code'+(P.wrap?' wrap':''),tabindex:'0','aria-label':'File contents',text:VF.text}));return}
  const m={load:'Loading…',big:`${f.name} is ${sz(f.size)}, above your ${sz(+P.viewMax)} preview limit. Only the first ${sz(+P.viewMax)} would be loaded.`,bin:'This looks like a binary file, so it is not shown as text.',empty:'This file is empty.',err:'Could not load the file: '+(VF.msg||'')}[k];
@@ -1243,7 +1286,7 @@ function setView(v){const b=document.body.classList;if(!b.contains('noside')&&VI
  rail.addEventListener('pointerout',e=>{const b=e.target.closest('.ib');if(b&&!b.contains(e.relatedTarget))close(b)});
  rail.addEventListener('focusin',e=>{const b=e.target.closest('.ib');if(b&&b.matches(':focus-visible'))open(b)});
  rail.addEventListener('focusout',e=>{const b=e.target.closest('.ib');if(b)close(b)})})();
-$('#rRepo').onclick=()=>setView('repo');$('#rAcct').onclick=()=>setView('acct');$('#rRecent').onclick=()=>setView('recent');$('#rn').onclick=newRepo;
+$('#rRepo').onclick=()=>setView('repo');$('#rAcct').onclick=()=>setView('acct');$('#rRecent').onclick=()=>setView('recent');$('#rcc').onclick=()=>{P.recent=[];sp();renderRecent()};$('#rn').onclick=newRepo;
 function newRepo(){
  if(!A)return toast('Add a token first.','err');
  const d=$('#nr'),nm=el('input',{type:'text',placeholder:'my-new-repo','aria-label':'Repository name'}),ds=el('input',{type:'text',placeholder:'Description (optional)','aria-label':'Description'}),
@@ -1276,7 +1319,7 @@ resizer($('#rzS'),$('#side'),'sideW',220,600,320,1);
 {const sd=$('#side');let y0=null;sd.addEventListener('touchstart',e=>{y0=innerWidth<=700&&(e.target===sd||e.target.closest('.ph'))?e.touches[0].clientY:null},{passive:true});sd.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>60){document.body.classList.add('noside');syncRail()}y0=null},{passive:true})}resizer($('#rzI'),$('#insp'),'inspW',320,560,380,-1);
 
 /* ---------- settings (registry drives rendering and search) ---------- */
-const CATS=[['accounts','Accounts'],['appearance','Appearance'],['upload','Upload'],['viewer','File viewer'],['data','Data'],['about','About']];
+const CATS=[['accounts','Accounts'],['appearance','Appearance'],['upload','Upload'],['search','Search'],['viewer','File viewer'],['data','Data'],['about','About']];
 const sel=(key,l,h,k,o)=>({c:'appearance',key,l,h,k,t:'select',o});
 const S=[
  {c:'accounts',l:'Saved tokens',h:'Tokens stay in this browser. Pick one from the header to switch account.',k:'pat token login account sign in github',t:'accounts'},
@@ -1289,6 +1332,7 @@ const S=[
  sel('radius','Corners','Roundness of buttons and cards.','radius shape',[['sharp','Sharp'],['subtle','Subtle'],['rounded','Rounded'],['pill','Pill']]),
  sel('fs','Text size','Base font size.','font larger bigger',[['13','Small'],['14','Default'],['16','Large'],['18','Extra large']]),
  sel('motion','Motion','Turn off panel animation.','animation reduce',[['system','System'],['reduced','Reduced']]),
+ {c:'search',key:'smax',l:'Maximum search results',h:'How many matching files and folders are listed. Raise it if a search says some matches are not shown.',k:'search results limit cap files folders',t:'number'},
  {c:'upload',key:'keep',l:'Placeholder file name',h:'Added inside empty folders, since Git cannot store them.',k:'gitkeep empty folder',t:'text'},
  {c:'upload',key:'per',l:'Files per commit',h:'Larger uploads are split into several commits of this size.',k:'batch limit 100',t:'number'},
  {c:'upload',key:'par',l:'Parallel uploads',h:'Lower this if GitHub reports rate limits.',k:'concurrency speed',t:'select',o:[['2','2'],['4','4'],['8','8']]},
